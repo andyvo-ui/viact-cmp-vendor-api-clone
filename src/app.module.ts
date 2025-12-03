@@ -1,0 +1,78 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { APP_GUARD, APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
+import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
+import { CacheModule } from '@nestjs/cache-manager';
+import { DatabaseModule } from './database/database.module';
+import { AuthModule } from './auth/auth.module';
+import { UsersModule } from './users/users.module';
+import { HealthModule } from './health/health.module';
+import { LoggerModule } from './logger/logger.module';
+import { OrganizationsModule } from './organizations/organizations.module';
+import { ThirdPartyKeyPairsModule } from './third-party-key-pairs/third-party-key-pairs.module';
+import { OAuth2Guard } from './auth/guards/oauth2.guard';
+import { PermissionsGuard } from './auth/guards/permissions.guard';
+import { PayloadSizeGuard } from './common/guards/payload-size.guard';
+import { HttpExceptionFilter } from './common/filters/http-exception.filter';
+import { ThrottlerExceptionFilter } from './common/guards/throttler-exception.filter';
+import { ResponseInterceptor } from './common/interceptors/response.interceptor';
+import { RedisConfig } from './config/redis.config';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: `.${process.env.NODE_ENV || 'development'}.env`,
+    }),
+    LoggerModule,
+    ThrottlerModule.forRootAsync({
+      imports: [ConfigModule],
+      useFactory: (configService: ConfigService) => [
+        {
+          ttl: configService.get<number>('RATE_LIMIT_TTL', 1) * 1000, // Convert to milliseconds
+          limit: configService.get<number>('RATE_LIMIT_LIMIT', 500),
+        },
+      ],
+      inject: [ConfigService],
+    }),
+    CacheModule.registerAsync(RedisConfig),
+    DatabaseModule,
+    AuthModule,
+    UsersModule,
+    OrganizationsModule,
+    ThirdPartyKeyPairsModule,
+    HealthModule,
+  ],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: OAuth2Guard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: PermissionsGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: PayloadSizeGuard,
+    },
+    {
+      provide: APP_FILTER,
+      useClass: ThrottlerExceptionFilter,
+    },
+    {
+      provide: APP_FILTER,
+      useClass: HttpExceptionFilter,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: ResponseInterceptor,
+    },
+  ],
+})
+export class AppModule {}
+

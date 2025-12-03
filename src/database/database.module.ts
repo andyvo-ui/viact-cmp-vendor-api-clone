@@ -1,0 +1,48 @@
+import { Module } from '@nestjs/common';
+import { SequelizeModule } from '@nestjs/sequelize';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { User } from './models/user.model';
+import { ThirdPartyKeyPair } from './models/third-party-key-pair.model';
+import { ThirdPartyGrantedPermission } from './models/third-party-granted-permission.model';
+import { OAuthAccessToken } from './models/oauth-access-token.model';
+import { OAuthRefreshToken } from './models/oauth-refresh-token.model';
+import { OAuthAuthorizationCode } from './models/oauth-authorization-code.model';
+import { Organization } from './models/organization.model';
+
+@Module({
+  imports: [
+    SequelizeModule.forRootAsync({
+      imports: [ConfigModule],
+      useFactory: (configService: ConfigService) => ({
+        dialect: 'mysql',
+        host: configService.get('DB_HOST'),
+        port: configService.get<number>('DB_PORT'),
+        username: configService.get('DB_USERNAME'),
+        password: configService.get('DB_PASSWORD'),
+        database: configService.get('DB_DATABASE'),
+        models: [
+          User,
+          ThirdPartyKeyPair,
+          ThirdPartyGrantedPermission,
+          OAuthAccessToken,
+          OAuthRefreshToken,
+          OAuthAuthorizationCode,
+          Organization,
+        ],
+        autoLoadModels: true,
+        synchronize: configService.get<boolean>('DB_SYNC', false),
+        logging: configService.get<boolean>('DB_LOGGING', false) ? console.log : false,
+        pool: {
+          max: 10,
+          min: 0,
+          acquire: 30000,
+          idle: 10000,
+        },
+      }),
+      inject: [ConfigService],
+    }),
+  ],
+})
+export class DatabaseModule {}
+
+

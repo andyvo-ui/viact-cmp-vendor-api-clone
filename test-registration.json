@@ -1,0 +1,24 @@
+{
+  "email": "test@example.com",
+  "password": "TestPassword123!",
+  "firstName": "Test",
+  "lastName": "User",
+  "organizationFullName": "Test Construction Company",
+  "organizationName": "Test Company",
+  "organizationNameEn": "Test Construction Company",
+  "cicSiteId": 1234567890,
+  "organizationAddress": {
+    "country": "China",
+    "province": "Guangdong",
+    "city": "Shenzhen",
+    "district": "Nanshan",
+    "street": "123 Test Street",
+    "postalCode": "518000",
+    "fullAddress": "123 Test Street, Nanshan District, Shenzhen, Guangdong, China"
+  },
+  "organizationLongitude": 114.0579,
+  "organizationLatitude": 22.5431,
+  "organizationRegionCode": "CN-GD-SZ",
+  "organizationDescription": "Test construction management company"
+}
+
