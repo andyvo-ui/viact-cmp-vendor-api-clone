@@ -117,8 +117,8 @@ export class AuthController {
       type: 'object',
       properties: {
         grant_type: { type: 'string', example: 'client_credentials', enum: ['client_credentials', 'refresh_token', 'authorization_code'] },
-        client_id: { type: 'string', example: 'client_xxx' },
-        client_secret: { type: 'string', example: 'secret_xxx' },
+        client_id: { type: 'string', example: 'client_d9e362f3d0fa11f0b562cebf01679bd1' },
+        client_secret: { type: 'string', example: 'secret_d9e3740ed0fa11f0b562cebf01679bd1d9e3744ad0fa11f0b562cebf01679bd1' },
         code: { type: 'string', example: '', description: 'Authorization code (required for authorization_code grant type)' },
         redirect_uri: { type: 'string', example: 'https://example.com/callback', description: 'Redirect URI (optional, must match the one used when generating the code)' },
         code_verifier: { type: 'string', example: '', description: 'PKCE code verifier (required if code_challenge was provided)' },

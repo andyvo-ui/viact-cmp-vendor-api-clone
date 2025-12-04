@@ -10,6 +10,7 @@ import { HealthModule } from './health/health.module';
 import { LoggerModule } from './logger/logger.module';
 import { OrganizationsModule } from './organizations/organizations.module';
 import { ThirdPartyKeyPairsModule } from './third-party-key-pairs/third-party-key-pairs.module';
+import { SmartMonitoringDevicesModule } from './smart-monitoring/smart-monitoring-devices.module';
 import { OAuth2Guard } from './auth/guards/oauth2.guard';
 import { PermissionsGuard } from './auth/guards/permissions.guard';
 import { PayloadSizeGuard } from './common/guards/payload-size.guard';
@@ -41,17 +42,18 @@ import { RedisConfig } from './config/redis.config';
     UsersModule,
     OrganizationsModule,
     ThirdPartyKeyPairsModule,
+    SmartMonitoringDevicesModule,
     HealthModule,
   ],
   providers: [
-    {
-      provide: APP_GUARD,
-      useClass: OAuth2Guard,
-    },
-    {
-      provide: APP_GUARD,
-      useClass: PermissionsGuard,
-    },
+    // {
+    //   provide: APP_GUARD,
+    //   useClass: OAuth2Guard,
+    // },
+    // {
+    //   provide: APP_GUARD,
+    //   useClass: PermissionsGuard,
+    // },
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,

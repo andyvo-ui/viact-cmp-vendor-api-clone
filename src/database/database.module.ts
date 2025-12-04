@@ -8,6 +8,9 @@ import { OAuthAccessToken } from './models/oauth-access-token.model';
 import { OAuthRefreshToken } from './models/oauth-refresh-token.model';
 import { OAuthAuthorizationCode } from './models/oauth-authorization-code.model';
 import { Organization } from './models/organization.model';
+import { SmartMonitoringDevice } from './models/smart-monitoring-device.model';
+import { SmartMonitoringDeviceMeasurement } from './models/smart-monitoring-device-measurement.model';
+import { SmartMonitoringDeviceAlert } from './models/smart-monitoring-device-alert.model';
 
 @Module({
   imports: [
@@ -28,6 +31,9 @@ import { Organization } from './models/organization.model';
           OAuthRefreshToken,
           OAuthAuthorizationCode,
           Organization,
+          SmartMonitoringDevice,
+          SmartMonitoringDeviceMeasurement,
+          SmartMonitoringDeviceAlert,
         ],
         autoLoadModels: true,
         synchronize: configService.get<boolean>('DB_SYNC', false),
