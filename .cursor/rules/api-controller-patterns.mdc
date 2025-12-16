@@ -1,0 +1,105 @@
+---
+globs: src/modules/**/*.controller.ts
+---
+
+# API Controller Patterns
+
+## Controller Types & Naming
+The project uses specialized controllers for different contexts:
+
+### Controller Naming Conventions
+- `[module].controller.ts` - Standard user-facing REST APIs
+- `cognito.[module].controller.ts` - AWS Cognito integration endpoints
+- `keycloak.[module].controller.ts` - Keycloak integration endpoints
+- `ops.[module].controller.ts` - Operations/admin APIs
+- `internal.[module].controller.ts` - Internal service APIs
+
+## Controller Structure
+
+### Standard Controller Pattern
+```typescript
+import { Controller, Get, Post, Put, Delete, Body, Param, Query } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { Auth, AuthUser, AuthCompany } from '../../decorators';
+import { CreateEntityDto, UpdateEntityDto, EntityPayloadDto } from './dtos';
+
+@Controller('api/entities')
+@ApiTags('Entities')
+@Auth() // Apply authentication to entire controller
+export class EntityController {
+  
+  constructor(private readonly entityService: EntityService) {}
+
+  @Get()
+  @ApiOperation({ summary: 'List entities' })
+  @ApiResponse({ type: [EntityPayloadDto] })
+  async findAll(@AuthCompany() company: any): Promise<EntityPayloadDto[]> {
+    return this.entityService.findAll(company.id);
+  }
+
+  @Post()
+  @ApiOperation({ summary: 'Create entity' })
+  @ApiResponse({ type: EntityPayloadDto })
+  async create(
+    @Body() createDto: CreateEntityDto,
+    @AuthUser() user: any,
+    @AuthCompany() company: any
+  ): Promise<EntityPayloadDto> {
+    return this.entityService.create(createDto, user.id, company.id);
+  }
+}
+```
+
+## Authentication Patterns
+
+### Route-Level Authentication
+```typescript
+@Controller('api/users')
+export class UsersController {
+  
+  @Get('public')
+  // No auth decorator - public endpoint
+  getPublicInfo() {}
+
+  @Get('profile')
+  @Auth() // Standard user auth
+  getProfile(@AuthUser() user: any) {}
+
+  @Get('admin')
+  @OpsAuth() // Operations team only
+  getAdminData() {}
+
+  @Get('internal')
+  @InternalAuth() // Service-to-service
+  getInternalData() {}
+}
+```
+
+## Swagger Documentation
+- Always use `@ApiTags()` for controller grouping
+- Use `@ApiOperation()` for endpoint descriptions
+- Use `@ApiResponse()` with proper DTO types
+- Include `@ApiProperty()` in all DTOs for proper documentation
+
+## Response Patterns
+- Return DTOs, not raw models
+- Use proper HTTP status codes
+- Include error handling with proper exception filters
+- Consistent response structure across endpoints
+
+## Validation & Transformation
+- Always validate input with DTOs
+- Use class-validator decorators
+- Transform responses using DTOs
+- Handle pagination with shared DTOs from [src/modules/shared/dtos/](mdc:src/modules/shared/dtos/)
+
+## Testing Endpoints
+Each controller should include a test endpoint for smoke testing:
+```typescript
+@Get('admin/test')
+@OpsAuth()
+@ApiOperation({ summary: 'Test endpoint for monitoring' })
+async test(): Promise<{ status: string }> {
+  return { status: 'ok' };
+}
+```

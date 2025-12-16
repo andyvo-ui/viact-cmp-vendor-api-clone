@@ -1,0 +1,43 @@
+---
+globs: src/modules/**/*.ts
+---
+
+# NestJS Module Structure Guide
+
+## Module Organization
+Each module follows this structure:
+```
+modules/[module-name]/
+├── [module-name].controller.ts     # Main REST controller
+├── [module-name].module.ts         # Module definition
+├── [module-name].service.ts        # Business logic service
+├── dtos/                          # Data Transfer Objects
+├── models/                        # Sequelize models
+├── interfaces/                    # TypeScript interfaces
+├── enums/                         # Enums specific to module
+└── [specialized-controllers].ts   # cognito, keycloak, ops, internal controllers
+```
+
+## Controller Patterns
+- **Main Controller**: `[module].controller.ts` - Standard user-facing APIs
+- **Cognito Controller**: `cognito.[module].controller.ts` - AWS Cognito integration
+- **Keycloak Controller**: `keycloak.[module].controller.ts` - Keycloak integration  
+- **Ops Controller**: `ops.[module].controller.ts` - Operations/admin APIs
+- **Internal Controller**: `internal.[module].controller.ts` - Internal service APIs
+
+## Service Patterns
+- One service per model/entity
+- Business logic in services, not controllers
+- Use dependency injection for other services
+- Follow single responsibility principle
+
+## Module Dependencies
+- Import shared services from [src/modules/shared/](mdc:src/modules/shared/)
+- Use guards from [src/guards/](mdc:src/guards/)
+- Use decorators from [src/decorators/](mdc:src/decorators/)
+- Import database module for Sequelize models
+
+## Testing Structure
+- `[module].service.spec.ts` for unit tests
+- E2E tests in [test/](mdc:test/) directory
+- Use `admin/test` endpoints for smoke tests

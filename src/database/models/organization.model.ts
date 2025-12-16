@@ -1,3 +1,4 @@
+import { Op } from 'sequelize';
 import {
   Table,
   Column,
@@ -80,7 +81,8 @@ export class Organization extends Model {
     type: DataType.BIGINT,
     allowNull: true,
     unique: true,
-    comment: 'Universal industry-standard key (CIC Site ID) - preferred for cross-platform compatibility',
+    comment:
+      'Universal industry-standard key (CIC Site ID) - preferred for cross-platform compatibility',
   })
   cicSiteId: number;
 
@@ -221,10 +223,8 @@ export class Organization extends Model {
    */
   async getAncestors(): Promise<Organization[]> {
     if (!this.path) return [];
-    const siteIds = this.path
-      .split('/')
-      .filter(id => id && id !== this.siteId);
-    
+    const siteIds = this.path.split('/').filter((id) => id && id !== this.siteId);
+
     if (siteIds.length === 0) return [];
 
     return Organization.findAll({
@@ -242,13 +242,16 @@ export class Organization extends Model {
     return Organization.findAll({
       where: {
         path: {
-          $like: `${this.path}%`,
+          [Op.like]: `${this.path}%`,
         },
         siteId: {
-          $ne: this.siteId,
+          [Op.ne]: this.siteId,
         },
       },
-      order: [['level', 'ASC'], ['siteId', 'ASC']],
+      order: [
+        ['level', 'ASC'],
+        ['siteId', 'ASC'],
+      ],
     });
   }
 
@@ -281,13 +284,12 @@ export class Organization extends Model {
    */
   toJSON() {
     const values = { ...this.get() };
-    
+
     // Include computed subOrgs if children are loaded
     if (this.children && this.children.length > 0) {
-      values.subOrgs = this.children.map(child => child.toJSON());
+      values.subOrgs = this.children.map((child) => child.toJSON());
     }
-    
+
     return values;
   }
 }
-

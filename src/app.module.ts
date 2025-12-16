@@ -11,6 +11,8 @@ import { LoggerModule } from './logger/logger.module';
 import { OrganizationsModule } from './organizations/organizations.module';
 import { ThirdPartyKeyPairsModule } from './third-party-key-pairs/third-party-key-pairs.module';
 import { SmartMonitoringDevicesModule } from './smart-monitoring/smart-monitoring-devices.module';
+import { AiMonitoringModule } from './ai-monitoring/ai-monitoring.module';
+import { TowerCraneModule } from './tower-crane/tower-crane.module';
 import { OAuth2Guard } from './auth/guards/oauth2.guard';
 import { PermissionsGuard } from './auth/guards/permissions.guard';
 import { PayloadSizeGuard } from './common/guards/payload-size.guard';
@@ -43,6 +45,8 @@ import { RedisConfig } from './config/redis.config';
     OrganizationsModule,
     ThirdPartyKeyPairsModule,
     SmartMonitoringDevicesModule,
+    AiMonitoringModule,
+    TowerCraneModule,
     HealthModule,
   ],
   providers: [

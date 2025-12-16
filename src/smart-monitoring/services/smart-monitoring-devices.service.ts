@@ -73,11 +73,11 @@ export class SmartMonitoringDevicesService {
     ];
 
     // Validate all siteIds exist in the database (reusing OrganizationsService)
-    await this.validateSiteIds(uniqueSiteIds);
+    await this.organizationsService.validateSiteIds(uniqueSiteIds);
 
     // Validate all cicSiteIds exist in the database if provided (reusing OrganizationsService)
     if (uniqueCicSiteIds.length > 0) {
-      await this.validateCicSiteIds(uniqueCicSiteIds);
+      await this.organizationsService.validateCicSiteIds(uniqueCicSiteIds);
     }
 
     // Process each device in the batch
@@ -90,65 +90,6 @@ export class SmartMonitoringDevicesService {
     return results;
   }
 
-  /**
-   * Validate that all siteIds exist in the organizations table
-   * Reuses OrganizationsService.findOne() for validation
-   */
-  private async validateSiteIds(siteIds: string[]): Promise<void> {
-    const invalidSiteIds: string[] = [];
-
-    // Check each siteId
-    for (const siteId of siteIds) {
-      try {
-        // Reuse OrganizationsService.findOne() to check if siteId exists
-        await this.organizationsService.findOne(siteId);
-      } catch (error) {
-        if (error instanceof NotFoundException) {
-          invalidSiteIds.push(siteId);
-        } else {
-          // Re-throw if it's not a NotFoundException
-          throw error;
-        }
-      }
-    }
-
-    // If any siteIds are invalid, throw a BadRequestException with all invalid IDs
-    if (invalidSiteIds.length > 0) {
-      throw new BadRequestException(
-        `Invalid siteId(s): ${invalidSiteIds.join(', ')}. Please ensure all siteIds exist in the organizations table.`,
-      );
-    }
-  }
-
-  /**
-   * Validate that all cicSiteIds exist in the organizations table
-   * Reuses OrganizationsService.findByCicSiteId() for validation
-   */
-  private async validateCicSiteIds(cicSiteIds: number[]): Promise<void> {
-    const invalidCicSiteIds: number[] = [];
-
-    // Check each cicSiteId
-    for (const cicSiteId of cicSiteIds) {
-      try {
-        // Reuse OrganizationsService.findByCicSiteId() to check if cicSiteId exists
-        await this.organizationsService.findByCicSiteId(cicSiteId);
-      } catch (error) {
-        if (error instanceof NotFoundException) {
-          invalidCicSiteIds.push(cicSiteId);
-        } else {
-          // Re-throw if it's not a NotFoundException
-          throw error;
-        }
-      }
-    }
-
-    // If any cicSiteIds are invalid, throw a BadRequestException with all invalid IDs
-    if (invalidCicSiteIds.length > 0) {
-      throw new BadRequestException(
-        `Invalid cicSiteId(s): ${invalidCicSiteIds.join(', ')}. Please ensure all cicSiteIds exist in the organizations table.`,
-      );
-    }
-  }
 
   /**
    * Query devices with filtering and pagination

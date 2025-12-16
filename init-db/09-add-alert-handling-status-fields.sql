@@ -6,3 +6,4 @@ ADD COLUMN `alertStatus` INT NULL DEFAULT 0 COMMENT 'Handle status (0-Unprocesse
 ADD COLUMN `handleTime` DATETIME NULL COMMENT 'Handle Time (ISO 8601), Required when the status is processed' AFTER `alertStatus`;
 
 
+

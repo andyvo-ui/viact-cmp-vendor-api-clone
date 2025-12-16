@@ -1,0 +1,97 @@
+---
+globs: src/modules/**/dtos/*.ts,src/modules/shared/dtos/*.ts
+---
+
+# DTO Patterns and Conventions
+
+## DTO Structure
+DTOs are organized in `dtos/` folder within each module and follow these patterns:
+
+## Naming Conventions
+- **Create DTOs**: `create.[entity].param.dto.ts`
+- **Update DTOs**: `update.[entity].param.dto.ts`
+- **List DTOs**: `list.[entity].param.dto.ts`
+- **Payload DTOs**: `[entity].payload.dto.ts`
+- **Action DTOs**: `[action].[entity].param.dto.ts`
+
+## DTO Inheritance Patterns
+- DTOs extend from Model using PickType, OmitType, PartialType
+- Update DTOs extend from Create DTOs with additional fields
+- Use `@IsOptional()` for optional fields in update DTOs
+
+## Example DTO Structure
+```typescript
+import { PickType, OmitType, PartialType } from '@nestjs/mapped-types';
+import { IsString, IsOptional } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
+import { ModelName } from '../models/model-name';
+
+export class CreateModelDto extends PickType(ModelName, ['field1', 'field2']) {
+  @ApiProperty()
+  @IsString()
+  additionalField: string;
+}
+
+export class UpdateModelDto extends PartialType(CreateModelDto) {
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  optionalField?: string;
+}
+```
+
+## Validation Rules
+- Always use class-validator decorators
+- Include Swagger @ApiProperty() decorations
+- Use proper TypeScript types
+- Include validation messages where appropriate
+
+## Common DTO Types
+- **Param DTOs**: Request parameters and body validation
+- **Payload DTOs**: Response data structure
+- **List DTOs**: Pagination and filtering parameters
+
+## API Response Schema Rules
+- **ALWAYS use DTOs for @ApiResponse type**: Create dedicated payload DTOs instead of inline schema
+- **NEVER use inline schema objects**: Replace all `schema: { type: "object", properties: {...} }` with proper DTOs
+- **Create specific DTOs for each response**: Even simple responses should have their own DTO class
+- **Include proper @ApiProperty decorations**: All DTO fields must have Swagger documentation
+
+### Example of CORRECT API Response
+```typescript
+// Create a DTO first
+export class MessagePayloadDto {
+  @ApiProperty({ description: "Success message", example: "Operation completed" })
+  message: string;
+}
+
+// Use DTO in controller
+@ApiResponse({
+  status: 200,
+  description: "Operation successful",
+  type: MessagePayloadDto,
+})
+async someEndpoint(): Promise<MessagePayloadDto> {
+  return { message: "Operation completed" };
+}
+```
+
+### Example of INCORRECT API Response (DO NOT USE)
+```typescript
+// WRONG - Don't use inline schema
+@ApiResponse({
+  status: 200,
+  description: "Operation successful",
+  schema: {
+    type: "object",
+    properties: {
+      message: { type: "string", example: "Operation completed" },
+    },
+  },
+})
+```
+
+## Shared DTOs
+Common DTOs are in [src/modules/shared/dtos/](mdc:src/modules/shared/dtos/):
+- `paging.param.dto.ts` - Pagination parameters
+- `paging.response.dto.ts` - Paginated response structure

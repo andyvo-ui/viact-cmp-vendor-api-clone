@@ -1,0 +1,67 @@
+---
+globs: src/guards/*.ts,src/decorators/*.ts
+---
+
+# Authentication & Guards Patterns
+
+## Guard Types
+The project uses multiple authentication strategies:
+
+### JWT Guards
+- `jwt.rest.guard.ts` - Standard JWT authentication
+- `jwt.device.keycloak.rest.guard.ts` - Device authentication via Keycloak
+- `jwt.ops.keycloak.rest.guard.ts` - Operations authentication via Keycloak
+
+### Authorization Guards
+- `permission.guard.ts` - Permission-based access control
+- `role.guard.ts` - Role-based access control
+- `role.cognito.guard.ts` - AWS Cognito role authorization
+- `role.keycloak.guard.ts` - Keycloak role authorization
+- `internal.guard.ts` - Internal service authentication
+
+## Custom Decorators
+Authentication decorators in [src/decorators/](mdc:src/decorators/):
+
+### Token Decorators
+- `@AccessToken()` - Extract access token from request
+- `@AuthUser()` - Extract authenticated user from request
+- `@AuthCompany()` - Extract company context from auth
+
+### Authentication Decorators
+- `@Auth()` - Standard user authentication
+- `@DeviceAuth()` - Device authentication
+- `@InternalAuth()` - Internal service authentication
+- `@OpsAuth()` - Operations authentication
+
+## Usage Patterns
+
+### Controller Authentication
+```typescript
+@Controller('api/resource')
+@Auth() // Apply to entire controller
+export class ResourceController {
+  
+  @Get()
+  @OpsAuth() // Override for specific endpoint
+  getResources() {}
+}
+```
+
+### Extracting User Data
+```typescript
+@Get('profile')
+getProfile(@AuthUser() user: any, @AuthCompany() company: any) {
+  // user and company extracted from JWT
+}
+```
+
+## Guard Configuration
+Guards are configured globally and use:
+- JWT strategy from [src/guards/jwt.strategy.ts](mdc:src/guards/jwt.strategy.ts)
+- Keycloak integration for external auth
+- AWS Cognito integration for user management
+
+## Permission System
+- Permission-based access control using database-stored permissions
+- Role-based hierarchical permissions
+- Company-scoped permissions for multi-tenant architecture

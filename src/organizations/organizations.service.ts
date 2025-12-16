@@ -174,6 +174,18 @@ export class OrganizationsService {
   }
 
   /**
+   * Find multiple organizations by a list of siteIds.
+   */
+  async findManyBySiteIds(siteIds: string[]): Promise<Organization[]> {
+    if (!Array.isArray(siteIds) || siteIds.length === 0) {
+      return [];
+    }
+    return this.organizationModel.findAll({
+      where: { siteId: siteIds },
+    });
+  }
+
+  /**
    * Find organization by cicSiteId
    */
   async findByCicSiteId(cicSiteId: number, includeChildren: boolean = false): Promise<Organization> {
@@ -199,6 +211,18 @@ export class OrganizationsService {
     }
 
     return organization;
+  }
+
+  /**
+   * Find multiple organizations by a list of cicSiteIds.
+   */
+  async findManyByCicSiteIds(cicSiteIds: number[]): Promise<Organization[]> {
+    if (!Array.isArray(cicSiteIds) || cicSiteIds.length === 0) {
+      return [];
+    }
+    return this.organizationModel.findAll({
+      where: { cicSiteId: cicSiteIds },
+    });
   }
 
   /**
@@ -352,6 +376,62 @@ export class OrganizationsService {
       descendant.level = pathSegments.length - 1;
       
       await descendant.save();
+    }
+  }
+
+  /**
+   * Validate that all siteIds exist in the organizations table
+   * @param siteIds Array of siteIds to validate
+   * @param requireCicSiteId If true, also validates that all organizations have cicSiteId
+   */
+  async validateSiteIds(siteIds: string[], requireCicSiteId: boolean = false): Promise<void> {
+    if (!Array.isArray(siteIds) || siteIds.length === 0) {
+      return;
+    }
+
+    const organizations = await this.findManyBySiteIds(siteIds);
+    const existingSiteIdSet = new Set(organizations.map((org) => org.siteId));
+    const invalidSiteIds = siteIds.filter((siteId) => !existingSiteIdSet.has(siteId));
+
+    if (invalidSiteIds.length > 0) {
+      throw new BadRequestException(
+        `Invalid siteId(s): ${invalidSiteIds.join(', ')}. Please ensure all siteIds exist in the organizations table.`,
+      );
+    }
+
+    // Also validate that all organizations have cicSiteId if required
+    if (requireCicSiteId) {
+      const organizationsWithoutCicSiteId = organizations.filter((org) => !org.cicSiteId);
+      if (organizationsWithoutCicSiteId.length > 0) {
+        const siteIdsWithoutCicSiteId = organizationsWithoutCicSiteId.map((org) => org.siteId);
+        throw new BadRequestException(
+          `Organization(s) with siteId(s) ${siteIdsWithoutCicSiteId.join(', ')} do not have cicSiteId`,
+        );
+      }
+    }
+  }
+
+  /**
+   * Validate that all cicSiteIds exist in the organizations table
+   * @param cicSiteIds Array of cicSiteIds to validate
+   */
+  async validateCicSiteIds(cicSiteIds: number[]): Promise<void> {
+    if (!Array.isArray(cicSiteIds) || cicSiteIds.length === 0) {
+      return;
+    }
+
+    const organizations = await this.findManyByCicSiteIds(cicSiteIds);
+    const existingCicSiteIdSet = new Set(
+      organizations
+        .map((org) => org.cicSiteId)
+        .filter((id): id is number => id !== null && id !== undefined),
+    );
+    const invalidCicSiteIds = cicSiteIds.filter((id) => !existingCicSiteIdSet.has(id));
+
+    if (invalidCicSiteIds.length > 0) {
+      throw new BadRequestException(
+        `Invalid cicSiteId(s): ${invalidCicSiteIds.join(', ')}. Please ensure all cicSiteIds exist in the organizations table.`,
+      );
     }
   }
 }

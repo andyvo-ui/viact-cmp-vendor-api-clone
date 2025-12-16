@@ -1,0 +1,86 @@
+---
+globs: src/modules/**/models/*.ts
+---
+
+# Sequelize Model Patterns
+
+## Model Structure
+All Sequelize models follow these conventions:
+
+### Base Requirements
+- Must include class-validator decorators for validation
+- Must include Swagger API documentation with @ApiProperty()
+- Must include timestamps: createdAt, updatedAt
+- Use TypeScript strict typing
+
+### Example Model Structure
+```typescript
+import { Table, Column, Model, DataType, CreatedAt, UpdatedAt } from 'sequelize-typescript';
+import { ApiProperty } from '@nestjs/swagger';
+import { IsString, IsNotEmpty, IsOptional } from 'class-validator';
+
+@Table({
+  tableName: 'model_name',
+  timestamps: true,
+})
+export class ModelName extends Model<ModelName> {
+  
+  @ApiProperty({ description: 'Primary identifier' })
+  @Column({
+    type: DataType.UUID,
+    defaultValue: DataType.UUIDV4,
+    primaryKey: true,
+  })
+  id: string;
+
+  @ApiProperty({ description: 'Model name' })
+  @IsString()
+  @IsNotEmpty()
+  @Column({
+    type: DataType.STRING,
+    allowNull: false,
+  })
+  name: string;
+
+  @ApiProperty({ description: 'Optional description', required: false })
+  @IsString()
+  @IsOptional()
+  @Column({
+    type: DataType.TEXT,
+    allowNull: true,
+  })
+  description?: string;
+
+  @ApiProperty()
+  @CreatedAt
+  createdAt: Date;
+
+  @ApiProperty()
+  @UpdatedAt
+  updatedAt: Date;
+}
+```
+
+## Model Relationships
+Define associations using Sequelize decorators:
+- `@BelongsTo()` for foreign key relationships
+- `@HasMany()` for one-to-many relationships
+- `@HasOne()` for one-to-one relationships
+- `@BelongsToMany()` for many-to-many with junction tables
+
+## Database Configuration
+- Models are registered in [src/database/database.module.ts](mdc:src/database/database.module.ts)
+- Database constants in [src/database/datatabase.const.ts](mdc:src/database/datatabase.const.ts)
+- Use environment-based configuration
+
+## Model Validation
+- All fields that require validation must use class-validator decorators
+- Required fields: `@IsNotEmpty()`, `@IsString()`, etc.
+- Optional fields: `@IsOptional()` combined with type validators
+- Custom validation for business rules
+
+## Naming Conventions
+- Table names: snake_case
+- Model class names: PascalCase
+- Column names: camelCase in TypeScript, snake_case in database
+- Foreign keys: follow `{model}_id` pattern

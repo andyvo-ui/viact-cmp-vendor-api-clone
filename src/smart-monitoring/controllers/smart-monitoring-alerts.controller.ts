@@ -24,7 +24,7 @@ import { UpdateAlertHandlingStatusDto } from '../dto/update-alert-handling-statu
  * Controller for managing Smart Monitoring Device Alert data
  */
 @ApiTags('Smart Monitoring Device Alerts')
-@Controller('measurementTypes/Smart_Monitoring_Device/alerts')
+@Controller('measurementTypes/Smart_Monitoring_Device')
 // @UseGuards(OAuth2Guard, PermissionsGuard)
 @ApiBearerAuth()
 export class SmartMonitoringAlertsController {
@@ -35,7 +35,7 @@ export class SmartMonitoringAlertsController {
   /**
    * Push alert data (batch operation)
    */
-  @Post()
+  @Post('alerts')
   @RequirePermissions(PERMISSIONS.SMART_MONITORING_DEVICE_ALERT.CREATE)
   @ApiOperation({
     summary: 'Push alert data',

@@ -11,6 +11,10 @@ import { Organization } from './models/organization.model';
 import { SmartMonitoringDevice } from './models/smart-monitoring-device.model';
 import { SmartMonitoringDeviceMeasurement } from './models/smart-monitoring-device-measurement.model';
 import { SmartMonitoringDeviceAlert } from './models/smart-monitoring-device-alert.model';
+import { AiMonitoringDevice } from './models/ai-monitoring-device.model';
+import { TowerCraneDevice } from './models/tower-crane-device.model';
+import { TowerCraneDeviceAlert } from './models/tower-crane-alert.model';
+import { TowerCraneMeasurement } from './models/tower-crane-measurement.model';
 
 @Module({
   imports: [
@@ -34,8 +38,12 @@ import { SmartMonitoringDeviceAlert } from './models/smart-monitoring-device-ale
           SmartMonitoringDevice,
           SmartMonitoringDeviceMeasurement,
           SmartMonitoringDeviceAlert,
+          AiMonitoringDevice,
+          TowerCraneDevice,
+          TowerCraneDeviceAlert,
+          TowerCraneMeasurement,
         ],
-        autoLoadModels: true,
+        autoLoadModels: configService.get<string>('NODE_ENV') === 'development' ? true : false,
         synchronize: configService.get<boolean>('DB_SYNC', false),
         logging: configService.get<boolean>('DB_LOGGING', false) ? console.log : false,
         pool: {

@@ -7,6 +7,7 @@ import { SmartMonitoringDevicesService } from './smart-monitoring-devices.servic
 import { PushAlertsBatchDto } from '../dto/push-alerts-batch.dto';
 import { UpdateAlertHandlingStatusDto } from '../dto/update-alert-handling-status.dto';
 import { AlertType, AlertTypeLabels, AlertTypesRequiringNum } from '../enums/alert-type.enum';
+import { AlertStatus } from '../../common/enums/alert-status.enum';
 
 /**
  * Service for managing Smart Monitoring Device Alert data
@@ -185,12 +186,12 @@ export class SmartMonitoringAlertsService {
 
 		// Validate all siteIds exist in the database
 		if (uniqueSiteIds.length > 0) {
-			await this.validateSiteIds(uniqueSiteIds);
+			await this.organizationsService.validateSiteIds(uniqueSiteIds);
 		}
 
 		// Validate all cicSiteIds exist in the database if provided
 		if (uniqueCicSiteIds.length > 0) {
-			await this.validateCicSiteIds(uniqueCicSiteIds);
+			await this.organizationsService.validateCicSiteIds(uniqueCicSiteIds);
 		}
 
 		// Validate all deviceSns exist in the database
@@ -222,61 +223,6 @@ export class SmartMonitoringAlertsService {
 		return results;
 	}
 
-	/**
-	 * Validate that all siteIds exist in the organizations table
-	 */
-	private async validateSiteIds(siteIds: string[]): Promise<void> {
-		const invalidSiteIds: string[] = [];
-
-		// Check each siteId
-		for (const siteId of siteIds) {
-			try {
-				await this.organizationsService.findOne(siteId);
-			} catch (error) {
-				if (error instanceof NotFoundException) {
-					invalidSiteIds.push(siteId);
-				} else {
-					// Re-throw if it's not a NotFoundException
-					throw error;
-				}
-			}
-		}
-
-		// If any siteIds are invalid, throw a BadRequestException with all invalid IDs
-		if (invalidSiteIds.length > 0) {
-			throw new BadRequestException(
-				`Invalid siteId(s): ${invalidSiteIds.join(', ')}. Please ensure all siteIds exist in the organizations table.`,
-			);
-		}
-	}
-
-	/**
-	 * Validate that all cicSiteIds exist in the organizations table
-	 */
-	private async validateCicSiteIds(cicSiteIds: number[]): Promise<void> {
-		const invalidCicSiteIds: number[] = [];
-
-		// Check each cicSiteId
-		for (const cicSiteId of cicSiteIds) {
-			try {
-				await this.organizationsService.findByCicSiteId(cicSiteId);
-			} catch (error) {
-				if (error instanceof NotFoundException) {
-					invalidCicSiteIds.push(cicSiteId);
-				} else {
-					// Re-throw if it's not a NotFoundException
-					throw error;
-				}
-			}
-		}
-
-		// If any cicSiteIds are invalid, throw a BadRequestException with all invalid IDs
-		if (invalidCicSiteIds.length > 0) {
-			throw new BadRequestException(
-				`Invalid cicSiteId(s): ${invalidCicSiteIds.join(', ')}. Please ensure all cicSiteIds exist in the organizations table.`,
-			);
-		}
-	}
 
 	/**
 	 * Validate that all deviceSns exist in the smart_monitoring_devices table
@@ -349,7 +295,7 @@ export class SmartMonitoringAlertsService {
 		const results: SmartMonitoringDeviceAlert[] = [];
 		for (const updateDto of alerts) {
 			// Validate handleTime is provided when status is 2 (Processed)
-			if (updateDto.alertStatus === 2 && !updateDto.handleTime) {
+			if (updateDto.alertStatus === AlertStatus.PROCESSED && !updateDto.handleTime) {
 				throw new BadRequestException(
 					`handleTime is required when alertStatus is 2 (Processed) for alertId: ${updateDto.alertId}`,
 				);

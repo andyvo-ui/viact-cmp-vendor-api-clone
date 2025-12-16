@@ -1,0 +1,57 @@
+---
+alwaysApply: true
+---
+
+# Viact UMS NestJS Project Architecture
+
+## Project Overview
+This is a multi-tenant User Management System (UMS) built with NestJS, supporting multiple authentication providers and role-based access control.
+
+## Core Architecture
+
+### Application Entry Points
+- [src/main.ts](mdc:src/main.ts) - Application bootstrap
+- [src/app.module.ts](mdc:src/app.module.ts) - Root module
+- [src/application/app.ts](mdc:src/application/app.ts) - App configuration
+- [src/application/setup-swagger.ts](mdc:src/application/setup-swagger.ts) - API documentation
+
+### Directory Structure
+- `src/modules/` - Feature modules (users, companies, auth, etc.)
+- `src/guards/` - Authentication and authorization guards  
+- `src/decorators/` - Custom parameter decorators
+- `src/filters/` - Global exception filters
+- `src/common/` - Shared utilities and constants
+- `src/database/` - Database configuration
+- `src/templates/` - Email templates
+
+### Key Technologies
+- **Framework**: NestJS with TypeScript
+- **Database**: Sequelize ORM with PostgreSQL
+- **Authentication**: Multi-provider (JWT, Keycloak, AWS Cognito)
+- **Validation**: class-validator and class-transformer
+- **Documentation**: Swagger/OpenAPI
+- **Message Queue**: RabbitMQ and MQTT support
+
+### Multi-Tenant Architecture
+- Company-scoped data access
+- Role-based permissions per company
+- Separate authentication contexts (user, device, ops, internal)
+
+### Authentication Strategies
+1. **Standard Auth** - JWT for regular users
+2. **Device Auth** - Keycloak for IoT devices  
+3. **Ops Auth** - Keycloak for operations team
+4. **Internal Auth** - Service-to-service authentication
+
+### Shared Services
+Located in [src/modules/shared/](mdc:src/modules/shared/):
+- Configuration management
+- External service integrations (Keycloak, Cognito)
+- Common DTOs and interfaces
+
+### Development Patterns
+- One module per domain entity
+- Controllers handle HTTP concerns only
+- Services contain business logic
+- Models define data structure and validation
+- DTOs for input/output validation and documentation
