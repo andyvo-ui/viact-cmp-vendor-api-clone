@@ -33,19 +33,19 @@ export class MobilePlantAlertsController {
     type: [PushMobilePlantAlertDto],
     examples: {
       example1: {
-        summary: 'Single alert with siteId',
+        summary: 'Too close distance warning',
         value: [
           {
             siteId: '1696483888072',
-            deviceSn: 'HCMJAE91J00061266',
+            deviceSn: 'MP-SN-001',
             pushTime: '2025-04-21T15:41:43+08:00',
             alertId: '434803328403',
-            alertType: 4,
-            alertLevel: 0,
+            alertType: 1,
+            alertLevel: 1,
             alertMessage: {
-              'en-HK': 'smoking behaviour',
-              'zh-HK': '抽烟行爲',
-              'zh-CN': '抽烟行为',
+              'en-HK': 'Too close distance warning',
+              'zh-HK': '距離過近警告',
+              'zh-CN': '距离过近警告',
             },
             alertTime: '2025-04-21T15:41:43+08:00',
             metadata: {
@@ -55,7 +55,8 @@ export class MobilePlantAlertsController {
                 phone: '65460369',
               },
               triggerPersonnel: 'Jack',
-              imageUrl: 'https://xxxx.jpeg',
+              imageUrl: 'https://example.com/alert-image.jpeg',
+              alertDistance: '10m',
             },
           },
         ],

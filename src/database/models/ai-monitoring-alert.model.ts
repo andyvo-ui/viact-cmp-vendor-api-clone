@@ -68,7 +68,7 @@ export class AiMonitoringDeviceAlert extends Model {
 
   @Column({
     type: DataType.STRING(255),
-    allowNull: false,
+    allowNull: true,
     comment: 'Site ID',
   })
   @Index

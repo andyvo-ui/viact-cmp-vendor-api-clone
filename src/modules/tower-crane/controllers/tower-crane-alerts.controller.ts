@@ -40,12 +40,12 @@ export class TowerCraneAlertsController {
             deviceSn: 'HCMJAE91J00061266',
             pushTime: '2025-04-21T15:41:43+08:00',
             alertId: '434803328403',
-            alertType: 4,
+            alertType: 1,
             alertLevel: 0,
             alertMessage: {
-              'en-HK': 'smoking behaviour',
-              'zh-HK': '抽烟行爲',
-              'zh-CN': '抽烟行为',
+              'en-HK': 'There are people in the lifting range',
+              'zh-HK': '起重範圍內有人員',
+              'zh-CN': '起重范围内有人员',
             },
             alertTime: '2025-04-21T15:41:43+08:00',
             metadata: {
