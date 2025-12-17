@@ -17,12 +17,10 @@ This is a multi-tenant User Management System (UMS) built with NestJS, supportin
 
 ### Directory Structure
 - `src/modules/` - Feature modules (users, companies, auth, etc.)
-- `src/guards/` - Authentication and authorization guards  
 - `src/decorators/` - Custom parameter decorators
 - `src/filters/` - Global exception filters
 - `src/common/` - Shared utilities and constants
 - `src/database/` - Database configuration
-- `src/templates/` - Email templates
 
 ### Key Technologies
 - **Framework**: NestJS with TypeScript

@@ -93,5 +93,5 @@ async someEndpoint(): Promise<MessagePayloadDto> {
 
 ## Shared DTOs
 Common DTOs are in [src/modules/shared/dtos/](mdc:src/modules/shared/dtos/):
-- `paging.param.dto.ts` - Pagination parameters
+- `paging.dto.ts` - Pagination parameters
 - `paging.response.dto.ts` - Paginated response structure

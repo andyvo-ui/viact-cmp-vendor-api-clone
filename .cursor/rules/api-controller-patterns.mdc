@@ -93,13 +93,5 @@ export class UsersController {
 - Transform responses using DTOs
 - Handle pagination with shared DTOs from [src/modules/shared/dtos/](mdc:src/modules/shared/dtos/)
 
-## Testing Endpoints
-Each controller should include a test endpoint for smoke testing:
-```typescript
-@Get('admin/test')
-@OpsAuth()
-@ApiOperation({ summary: 'Test endpoint for monitoring' })
-async test(): Promise<{ status: string }> {
-  return { status: 'ok' };
-}
-```
+## Get list API
+- Must create new DTO extends the decorators/pagination.dto.ts
