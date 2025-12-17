@@ -30,6 +30,16 @@ export interface AiMonitoringDeviceMetadata {
       fields: ['siteId', 'cicSiteId', 'deviceSn'],
     },
     {
+      name: 'uk_ai_monitoring_site_id_sn',
+      unique: true,
+      fields: ['siteId', 'deviceSn'],
+    },
+    {
+      name: 'uk_ai_monitoring_cic_site_id_sn',
+      unique: true,
+      fields: ['cicSiteId', 'deviceSn'],
+    },
+    {
       name: 'idx_ai_monitoring_machine_id',
       fields: ['machineId'],
     },

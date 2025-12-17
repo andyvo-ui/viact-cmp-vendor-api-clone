@@ -110,7 +110,7 @@ export class TowerCraneMeasurementsService {
 
     // Validate all siteIds exist in the database
     if (uniqueSiteIds.length > 0) {
-      await this.organizationsService.validateSiteIds(uniqueSiteIds, true);
+      await this.organizationsService.validateSiteIds(uniqueSiteIds);
     }
 
     // Validate all cicSiteIds exist in the database if provided
@@ -126,10 +126,13 @@ export class TowerCraneMeasurementsService {
     // Process each measurement DTO in the batch
     const payload = measurements.map((dto) => ({
       ...dto,
+      measurementType: dto.measurement.type,
+      dataType: dto.measurement.dataType,
+      value: dto.measurement.value,
+      unit: dto.measurement.unit,
+      metadata: dto.metadata,
       pushTime: new Date(dto.pushTime),
     }));
     await this.measurementModel.bulkCreate(payload);
   }
-
-
 }

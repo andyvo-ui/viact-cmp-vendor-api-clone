@@ -12,9 +12,13 @@ import { SmartMonitoringDevice } from './models/smart-monitoring-device.model';
 import { SmartMonitoringDeviceMeasurement } from './models/smart-monitoring-device-measurement.model';
 import { SmartMonitoringDeviceAlert } from './models/smart-monitoring-device-alert.model';
 import { AiMonitoringDevice } from './models/ai-monitoring-device.model';
+import { AiMonitoringDeviceAlert } from './models/ai-monitoring-alert.model';
 import { TowerCraneDevice } from './models/tower-crane-device.model';
 import { TowerCraneDeviceAlert } from './models/tower-crane-alert.model';
 import { TowerCraneMeasurement } from './models/tower-crane-measurement.model';
+import { MobilePlantDevice } from './models/mobile-plant-device.model';
+import { MobilePlantDeviceAlert } from './models/mobile-plant-alert.model';
+import { MobilePlantMeasurement } from './models/mobile-plant-measurement.model';
 
 @Module({
   imports: [
@@ -39,9 +43,13 @@ import { TowerCraneMeasurement } from './models/tower-crane-measurement.model';
           SmartMonitoringDeviceMeasurement,
           SmartMonitoringDeviceAlert,
           AiMonitoringDevice,
+          AiMonitoringDeviceAlert,
           TowerCraneDevice,
           TowerCraneDeviceAlert,
           TowerCraneMeasurement,
+          MobilePlantDevice,
+          MobilePlantDeviceAlert,
+          MobilePlantMeasurement,
         ],
         autoLoadModels: configService.get<string>('NODE_ENV') === 'development' ? true : false,
         synchronize: configService.get<boolean>('DB_SYNC', false),

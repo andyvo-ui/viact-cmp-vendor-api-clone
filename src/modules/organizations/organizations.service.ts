@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  ConflictException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { Op } from 'sequelize';
 import { v4 as uuidv4 } from 'uuid';
@@ -36,7 +41,9 @@ export class OrganizationsService {
         where: { cicSiteId: createDto.cicSiteId },
       });
       if (existingCic) {
-        throw new ConflictException(`Organization with cicSiteId '${createDto.cicSiteId}' already exists`);
+        throw new ConflictException(
+          `Organization with cicSiteId '${createDto.cicSiteId}' already exists`,
+        );
       }
     }
 
@@ -48,7 +55,9 @@ export class OrganizationsService {
     if (createDto.parentId) {
       parent = await this.organizationModel.findByPk(createDto.parentId);
       if (!parent) {
-        throw new NotFoundException(`Parent organization with siteId '${createDto.parentId}' not found`);
+        throw new NotFoundException(
+          `Parent organization with siteId '${createDto.parentId}' not found`,
+        );
       }
       level = parent.level + 1;
       path = `${parent.path}${siteId}/`;
@@ -188,7 +197,10 @@ export class OrganizationsService {
   /**
    * Find organization by cicSiteId
    */
-  async findByCicSiteId(cicSiteId: number, includeChildren: boolean = false): Promise<Organization> {
+  async findByCicSiteId(
+    cicSiteId: number,
+    includeChildren: boolean = false,
+  ): Promise<Organization> {
     const queryOptions: any = {
       where: { cicSiteId },
     };
@@ -241,19 +253,22 @@ export class OrganizationsService {
           [Op.ne]: siteId,
         },
       },
-      order: [['level', 'ASC'], ['siteId', 'ASC']],
+      order: [
+        ['level', 'ASC'],
+        ['siteId', 'ASC'],
+      ],
     });
 
     // Build the tree structure
     const orgMap = new Map<string, Organization>();
     orgMap.set(organization.siteId, organization);
 
-    descendants.forEach(desc => {
+    descendants.forEach((desc) => {
       orgMap.set(desc.siteId, desc);
     });
 
     // Attach children to their parents
-    descendants.forEach(desc => {
+    descendants.forEach((desc) => {
       if (desc.parentId && orgMap.has(desc.parentId)) {
         const parent = orgMap.get(desc.parentId);
         if (!parent.children) {
@@ -291,13 +306,15 @@ export class OrganizationsService {
     // If cicSiteId is being updated, check for uniqueness
     if (updateDto.cicSiteId && updateDto.cicSiteId !== organization.cicSiteId) {
       const existingCic = await this.organizationModel.findOne({
-        where: { 
+        where: {
           cicSiteId: updateDto.cicSiteId,
           siteId: { [Op.ne]: siteId },
         },
       });
       if (existingCic) {
-        throw new ConflictException(`Organization with cicSiteId '${updateDto.cicSiteId}' already exists`);
+        throw new ConflictException(
+          `Organization with cicSiteId '${updateDto.cicSiteId}' already exists`,
+        );
       }
     }
 
@@ -311,7 +328,9 @@ export class OrganizationsService {
         // Moving to a new parent
         const newParent = await this.organizationModel.findByPk(updateDto.parentId);
         if (!newParent) {
-          throw new NotFoundException(`Parent organization with siteId '${updateDto.parentId}' not found`);
+          throw new NotFoundException(
+            `Parent organization with siteId '${updateDto.parentId}' not found`,
+          );
         }
 
         // Prevent circular references
@@ -364,17 +383,20 @@ export class OrganizationsService {
 
     for (const descendant of descendants) {
       // Calculate new path based on the updated parent path
-      const oldPathPrefix = descendant.path.substring(0, descendant.path.indexOf(descendant.siteId));
+      const oldPathPrefix = descendant.path.substring(
+        0,
+        descendant.path.indexOf(descendant.siteId),
+      );
       const newPathPrefix = organization.path;
-      
+
       // Find where descendant's path diverges from organization's old path
       const relativePath = descendant.path.substring(organization.path.length);
       descendant.path = `${newPathPrefix}${relativePath}`;
-      
+
       // Update level
-      const pathSegments = descendant.path.split('/').filter(s => s);
+      const pathSegments = descendant.path.split('/').filter((s) => s);
       descendant.level = pathSegments.length - 1;
-      
+
       await descendant.save();
     }
   }
@@ -384,7 +406,7 @@ export class OrganizationsService {
    * @param siteIds Array of siteIds to validate
    * @param requireCicSiteId If true, also validates that all organizations have cicSiteId
    */
-  async validateSiteIds(siteIds: string[], requireCicSiteId: boolean = false): Promise<void> {
+  async validateSiteIds(siteIds: string[]): Promise<void> {
     if (!Array.isArray(siteIds) || siteIds.length === 0) {
       return;
     }
@@ -395,19 +417,8 @@ export class OrganizationsService {
 
     if (invalidSiteIds.length > 0) {
       throw new BadRequestException(
-        `Invalid siteId(s): ${invalidSiteIds.join(', ')}. Please ensure all siteIds exist in the organizations table.`,
+        `Invalid siteId(s): ${invalidSiteIds.join(', ')}. Please ensure all siteIds exist.`,
       );
-    }
-
-    // Also validate that all organizations have cicSiteId if required
-    if (requireCicSiteId) {
-      const organizationsWithoutCicSiteId = organizations.filter((org) => !org.cicSiteId);
-      if (organizationsWithoutCicSiteId.length > 0) {
-        const siteIdsWithoutCicSiteId = organizationsWithoutCicSiteId.map((org) => org.siteId);
-        throw new BadRequestException(
-          `Organization(s) with siteId(s) ${siteIdsWithoutCicSiteId.join(', ')} do not have cicSiteId`,
-        );
-      }
     }
   }
 
@@ -430,9 +441,8 @@ export class OrganizationsService {
 
     if (invalidCicSiteIds.length > 0) {
       throw new BadRequestException(
-        `Invalid cicSiteId(s): ${invalidCicSiteIds.join(', ')}. Please ensure all cicSiteIds exist in the organizations table.`,
+        `Invalid cicSiteId(s): ${invalidCicSiteIds.join(', ')}. Please ensure all cicSiteIds exist.`,
       );
     }
   }
 }
-
