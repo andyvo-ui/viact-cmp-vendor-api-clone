@@ -122,4 +122,33 @@ export class AiMonitoringDevicesService {
 
     return results;
   }
+
+  /**
+   * Find a single AI Monitoring device by its deviceSn.
+   */
+  async findByDeviceSn(deviceSn: string): Promise<AiMonitoringDevice | null> {
+    return this.aiMonitoringDeviceModel.findOne({ where: { deviceSn } });
+  }
+
+  /**
+   * Find multiple AI Monitoring devices by their deviceSn.
+   */
+  async findManyByDeviceSn(deviceSn: string[]): Promise<AiMonitoringDevice[]> {
+    return this.aiMonitoringDeviceModel.findAll({ where: { deviceSn: deviceSn } });
+  }
+
+  /**
+   * Validate that all deviceSns exist in the ai_monitoring_devices table
+   */
+  async validateDeviceSns(deviceSns: string[]): Promise<void> {
+    const existingDevices = await this.findManyByDeviceSn(deviceSns);
+    const existingDeviceSnSet = new Set(existingDevices.map((d) => d.deviceSn));
+    const missingDeviceSns = deviceSns.filter((sn) => !existingDeviceSnSet.has(sn));
+
+    if (missingDeviceSns.length > 0) {
+      throw new BadRequestException(
+        `AI Monitoring device(s) with deviceSn(s) ${missingDeviceSns.join(', ')} do not exist`,
+      );
+    }
+  }
 }

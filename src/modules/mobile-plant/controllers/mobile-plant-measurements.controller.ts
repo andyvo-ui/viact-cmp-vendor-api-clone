@@ -8,7 +8,7 @@ import { PERMISSIONS } from 'src/common/constants/permissions.constant';
 /**
  * Controller for managing Mobile Plant device measurements
  */
-@ApiTags('Mobile Plant Measurements')
+@ApiTags('Mobile Plant')
 @Controller('measurementTypes/Mobile_Plant/measurements')
 // @UseGuards(OAuth2Guard, PermissionsGuard)
 @ApiBearerAuth()

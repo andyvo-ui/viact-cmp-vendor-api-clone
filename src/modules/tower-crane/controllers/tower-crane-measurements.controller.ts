@@ -9,7 +9,7 @@ import { PERMISSIONS } from 'src/common/constants/permissions.constant';
  * Controller for managing Tower Crane device measurements
  * 15.2HW-TC-002 Push measurements data
  */
-@ApiTags('Tower Crane Measurements')
+@ApiTags('Tower Crane')
 @Controller('measurementTypes/Tower_Crane/measurements')
 // @UseGuards(OAuth2Guard, PermissionsGuard)
 @ApiBearerAuth()

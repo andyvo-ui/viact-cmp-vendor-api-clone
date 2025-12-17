@@ -7,7 +7,7 @@ import { PushAiMonitoringDeviceDto } from '../dto/push.ai-monitoring-device.para
  * Controller for managing AI Monitoring device data
  * 17.1HW-AC-001 Push devices data
  */
-@ApiTags('AI Monitoring Devices')
+@ApiTags('AI Monitoring')
 @Controller('measurementTypes/AI_Monitoring/devices')
 // @UseGuards(OAuth2Guard, PermissionsGuard)
 @ApiBearerAuth()

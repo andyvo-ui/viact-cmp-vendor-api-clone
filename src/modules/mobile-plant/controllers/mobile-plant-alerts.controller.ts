@@ -11,7 +11,7 @@ import { PERMISSIONS } from 'src/common/constants/permissions.constant';
  * Controller for managing Mobile Plant device alerts
  * Based on AI Monitoring alerts controller
  */
-@ApiTags('Mobile Plant Alerts')
+@ApiTags('Mobile Plant')
 @Controller('measurementTypes/Mobile_Plant')
 // @UseGuards(OAuth2Guard, PermissionsGuard)
 @ApiBearerAuth()

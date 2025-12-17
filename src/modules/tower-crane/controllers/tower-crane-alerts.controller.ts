@@ -11,7 +11,7 @@ import { PERMISSIONS } from 'src/common/constants/permissions.constant';
  * Controller for managing Tower Crane device alerts
  * Based on AI Monitoring alerts controller
  */
-@ApiTags('Tower Crane Alerts')
+@ApiTags('Tower Crane')
 @Controller('measurementTypes/Tower_Crane')
 // @UseGuards(OAuth2Guard, PermissionsGuard)
 @ApiBearerAuth()
@@ -94,7 +94,7 @@ export class TowerCraneAlertsController {
   @Post('alertsMedia')
   @RequirePermissions(PERMISSIONS.TOWER_CRANE_ALERT.UPDATE)
   @ApiOperation({
-    summary: 'Push Tower Crane alert video data (15.3HW-TC-004)',
+    summary: 'Push Tower Crane alert video data (15.4HW-TC-004)',
     description:
       'Attach video evidence to existing Tower Crane alerts by providing accessible URLs. Supports bulk uploads for multiple alerts in a single request.',
   })
@@ -169,7 +169,7 @@ export class TowerCraneAlertsController {
   @Post('alertsHandlingStatus')
   @RequirePermissions(PERMISSIONS.TOWER_CRANE_ALERT.UPDATE)
   @ApiOperation({
-    summary: 'Push Tower Crane alert handling status (15.3HW-TC-005)',
+    summary: 'Push Tower Crane alert handling status (15.5HW-TC-005)',
     description: 'Update the handling status of multiple Tower Crane alerts in a single request.',
   })
   @ApiBody({

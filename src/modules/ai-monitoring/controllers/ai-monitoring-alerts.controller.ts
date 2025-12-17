@@ -9,7 +9,7 @@ import { UpdateAiAlertHandlingStatusDto } from '../dto/update.ai-alert-handling-
  * Controller for managing AI Monitoring device alerts
  * API 17.3HW-AC-003 Push alerts data
  */
-@ApiTags('AI Monitoring Alerts')
+@ApiTags('AI Monitoring')
 @Controller('measurementTypes/AI_Monitoring')
 // @UseGuards(OAuth2Guard, PermissionsGuard)
 @ApiBearerAuth()

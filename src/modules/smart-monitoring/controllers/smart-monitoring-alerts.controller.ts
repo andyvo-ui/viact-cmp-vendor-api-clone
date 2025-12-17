@@ -23,7 +23,7 @@ import { UpdateAlertHandlingStatusDto } from '../dto/update.alert-handling-statu
 /**
  * Controller for managing Smart Monitoring Device Alert data
  */
-@ApiTags('Smart Monitoring Device Alerts')
+@ApiTags('Smart Monitoring')
 @Controller('measurementTypes/Smart_Monitoring_Device')
 // @UseGuards(OAuth2Guard, PermissionsGuard)
 @ApiBearerAuth()
@@ -38,7 +38,7 @@ export class SmartMonitoringAlertsController {
   @Post('alerts')
   @RequirePermissions(PERMISSIONS.SMART_MONITORING_DEVICE_ALERT.CREATE)
   @ApiOperation({
-    summary: 'Push alert data',
+    summary: 'Push alert data (CIC 14.3HW-SW-003)',
     description: 'Insert smart monitoring device alert data in batch. Each alert requires either siteId or cicSiteId. Request body is an array of alert objects.',
   })
   @ApiResponse({

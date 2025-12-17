@@ -22,7 +22,7 @@ import { PushMeasurementsBatchDto } from '../dto/push.measurements-batch.param.d
  * Controller for managing Smart Monitoring Device Measurement data
  * CIC 14.2HW-SW-002 Push measurements data
  */
-@ApiTags('Smart Monitoring Device Measurements')
+@ApiTags('Smart Monitoring')
 @Controller('measurementTypes/Smart_Monitoring_Device/measurements')
 @UseGuards(OAuth2Guard, PermissionsGuard)
 @ApiBearerAuth()

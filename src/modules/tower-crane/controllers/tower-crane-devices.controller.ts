@@ -8,7 +8,7 @@ import { PERMISSIONS } from 'src/common/constants/permissions.constant';
 /**
  * Controller for managing Tower Crane device data
  */
-@ApiTags('Tower Crane Devices')
+@ApiTags('Tower Crane')
 @Controller('measurementTypes/Tower_Crane/devices')
 // @UseGuards(OAuth2Guard, PermissionsGuard)
 @ApiBearerAuth()

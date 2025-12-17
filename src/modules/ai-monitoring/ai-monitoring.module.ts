@@ -2,24 +2,27 @@ import { Module } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
 import { AiMonitoringDevicesController } from './controllers/ai-monitoring-devices.controller';
 import { AiMonitoringAlertsController } from './controllers/ai-monitoring-alerts.controller';
+import { AiMonitoringMeasurementsController } from './controllers/ai-monitoring-measurements.controller';
 import { AiMonitoringDevicesService } from './services/ai-monitoring-devices.service';
 import { AiMonitoringAlertsService } from './services/ai-monitoring-alerts.service';
+import { AiMonitoringMeasurementsService } from './services/ai-monitoring-measurements.service';
 import { AiMonitoringDevice } from 'src/database/models/ai-monitoring-device.model';
 import { AiMonitoringDeviceAlert } from 'src/database/models/ai-monitoring-alert.model';
+import { AiMonitoringMeasurement } from 'src/database/models/ai-monitoring-measurement.model';
 import { AuthModule } from '../../auth/auth.module';
 import { OrganizationsModule } from '../organizations/organizations.module';
 
 /**
- * Module for AI Monitoring device data and alerts
+ * Module for AI Monitoring device data, alerts, and measurements
  */
 @Module({
   imports: [
-    SequelizeModule.forFeature([AiMonitoringDevice, AiMonitoringDeviceAlert]),
+    SequelizeModule.forFeature([AiMonitoringDevice, AiMonitoringDeviceAlert, AiMonitoringMeasurement]),
     AuthModule,
     OrganizationsModule,
   ],
-  controllers: [AiMonitoringDevicesController, AiMonitoringAlertsController],
-  providers: [AiMonitoringDevicesService, AiMonitoringAlertsService],
-  exports: [AiMonitoringDevicesService, AiMonitoringAlertsService],
+  controllers: [AiMonitoringDevicesController, AiMonitoringAlertsController, AiMonitoringMeasurementsController],
+  providers: [AiMonitoringDevicesService, AiMonitoringAlertsService, AiMonitoringMeasurementsService],
+  exports: [AiMonitoringDevicesService, AiMonitoringAlertsService, AiMonitoringMeasurementsService],
 })
 export class AiMonitoringModule {}

@@ -28,7 +28,7 @@ import { PERMISSIONS } from 'src/common/constants/permissions.constant';
  * Controller for managing Smart Monitoring Device data
  * CIC 14.1HW-SW-001 Push devices data
  */
-@ApiTags('Smart Monitoring Devices')
+@ApiTags('Smart Monitoring')
 @Controller('measurementTypes/Smart_Monitoring_Device/devices')
 // @UseGuards(OAuth2Guard, PermissionsGuard)
 @ApiBearerAuth()
