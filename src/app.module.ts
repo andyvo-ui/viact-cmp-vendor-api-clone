@@ -14,6 +14,7 @@ import { SmartMonitoringDevicesModule } from './modules/smart-monitoring/smart-m
 import { AiMonitoringModule } from './modules/ai-monitoring/ai-monitoring.module';
 import { TowerCraneModule } from './modules/tower-crane/tower-crane.module';
 import { MobilePlantModule } from './modules/mobile-plant/mobile-plant.module';
+import { ConfinedSpaceMonitoringModule } from './modules/confined-space-monitoring/confined-space-monitoring.module';
 import { OAuth2Guard } from './auth/guards/oauth2.guard';
 import { PermissionsGuard } from './auth/guards/permissions.guard';
 import { PayloadSizeGuard } from './common/guards/payload-size.guard';
@@ -49,6 +50,7 @@ import { RedisConfig } from './config/redis.config';
     AiMonitoringModule,
     TowerCraneModule,
     MobilePlantModule,
+    ConfinedSpaceMonitoringModule,
     HealthModule,
   ],
   providers: [

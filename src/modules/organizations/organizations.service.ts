@@ -445,4 +445,96 @@ export class OrganizationsService {
       );
     }
   }
+
+  /**
+   * Batch resolve organization IDs - fetches all organizations once and resolves using JavaScript
+   * This is more efficient than calling MySQL multiple times
+   * @param requests Array of objects with siteId and/or cicSiteId
+   * @returns Array of resolved { siteId, cicSiteId } objects in the same order as input
+   */
+  async batchResolveOrganizationIds(
+    requests: Array<{ siteId?: string; cicSiteId?: number }>,
+  ): Promise<Array<{ siteId: string; cicSiteId: number }>> {
+    if (!Array.isArray(requests) || requests.length === 0) {
+      return [];
+    }
+
+    const uniqueSiteIds = [
+      ...new Set(
+        requests.map((req) => req.siteId).filter((id): id is string => id !== undefined),
+      ),
+    ];
+
+    const uniqueCicSiteIds = [
+      ...new Set(
+        requests
+          .map((req) => req.cicSiteId)
+          .filter((id): id is number => id !== undefined && id !== null),
+      ),
+    ];
+
+    const allIds = [...uniqueSiteIds, ...uniqueCicSiteIds.map(String)];
+    if (allIds.length === 0) {
+      throw new BadRequestException('Either siteId or cicSiteId is required for each request');
+    }
+
+    const [orgsBySiteId, orgsByCicSiteId] = await Promise.all([
+      uniqueSiteIds.length > 0 ? this.findManyBySiteIds(uniqueSiteIds) : Promise.resolve([]),
+      uniqueCicSiteIds.length > 0
+        ? this.findManyByCicSiteIds(uniqueCicSiteIds)
+        : Promise.resolve([]),
+    ]);
+
+    const siteIdMap = new Map<string, Organization>();
+    const cicSiteIdMap = new Map<number, Organization>();
+
+    orgsBySiteId.forEach((org) => {
+      siteIdMap.set(org.siteId, org);
+      if (org.cicSiteId) {
+        cicSiteIdMap.set(org.cicSiteId, org);
+      }
+    });
+
+    orgsByCicSiteId.forEach((org) => {
+      siteIdMap.set(org.siteId, org);
+      if (org.cicSiteId) {
+        cicSiteIdMap.set(org.cicSiteId, org);
+      }
+    });
+
+    return requests.map((req) => {
+      if (!req.siteId && !req.cicSiteId) {
+        throw new BadRequestException('Either siteId or cicSiteId is required');
+      }
+
+      let org: Organization | undefined;
+
+      if (req.siteId) {
+        org = siteIdMap.get(req.siteId);
+        if (!org) {
+          throw new BadRequestException(
+            `Invalid siteId: ${req.siteId}. Please ensure the siteId exists in the organizations table.`,
+          );
+        }
+      } else if (req.cicSiteId) {
+        org = cicSiteIdMap.get(req.cicSiteId);
+        if (!org) {
+          throw new BadRequestException(
+            `Invalid cicSiteId: ${req.cicSiteId}. Please ensure the cicSiteId exists in the organizations table.`,
+          );
+        }
+      }
+
+      if (!org!.cicSiteId) {
+        throw new BadRequestException(
+          `Organization with siteId '${org!.siteId}' does not have a cicSiteId`,
+        );
+      }
+
+      return {
+        siteId: org!.siteId,
+        cicSiteId: org!.cicSiteId,
+      };
+    });
+  }
 }

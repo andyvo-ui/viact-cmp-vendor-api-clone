@@ -291,3 +291,4 @@ CREATE TABLE `ai_monitoring_measurements` (
 - Created database migration script
 - Added device validation methods to AiMonitoringDevicesService
 
+

@@ -42,3 +42,4 @@ export class AiMonitoringMeasurementDto {
   unit: string;
 }
 
+

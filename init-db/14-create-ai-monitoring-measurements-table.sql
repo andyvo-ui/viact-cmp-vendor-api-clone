@@ -21,3 +21,4 @@ CREATE TABLE IF NOT EXISTS `ai_monitoring_measurements` (
   INDEX `idx_device_sn_push_time` (`deviceSn`, `pushTime`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='AI Monitoring Measurement data - 17.2HW-AC-002 Push measurements data';
 
+

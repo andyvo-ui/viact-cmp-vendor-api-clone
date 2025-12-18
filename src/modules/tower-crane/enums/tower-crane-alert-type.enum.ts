@@ -21,3 +21,4 @@ export const TowerCraneAlertTypeLabels: Record<TowerCraneAlertType, string> = {
   [TowerCraneAlertType.OTHERS]: 'Others',
 };
 
+

@@ -1,0 +1,144 @@
+import {
+  IsString,
+  IsOptional,
+  IsNumber,
+  IsNotEmpty,
+  ValidateNested,
+  IsInt,
+  Min,
+  Max,
+  IsEnum,
+} from 'class-validator';
+import { Type } from 'class-transformer';
+import { ApiProperty } from '@nestjs/swagger';
+import { AlertMessageDto } from 'src/common/dto/alert-message.dto';
+import { AlertMetadataDto } from 'src/common/dto/alert-metadata.dto';
+import { ConfinedSpaceAlertType } from '../enums/alert-type.enum';
+
+/**
+ * DTO for pushing a single alert record
+ * CIC 18.3HW-GD-003 Push alerts data
+ */
+export class PushAlertDto {
+  @ApiProperty({
+    description: 'Site ID - either siteId or cicSiteId is required',
+    example: 'ORG-VIACT-001',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  siteId?: string;
+
+  @ApiProperty({
+    description: 'CIC Site ID - either siteId or cicSiteId is required',
+    example: 1000000001,
+    required: false,
+  })
+  @IsNumber()
+  @IsOptional()
+  cicSiteId?: number;
+
+  @ApiProperty({
+    description: 'Device Serial Number',
+    example: 'ac0003a0456',
+  })
+  @IsString()
+  @IsNotEmpty()
+  deviceSn: string;
+
+  @ApiProperty({
+    description: 'Device Name',
+    example: 'ADT33',
+  })
+  @IsString()
+  @IsNotEmpty()
+  deviceName: string;
+
+  @ApiProperty({
+    description: 'Push Time (ISO 8601)',
+    example: '2025-01-05T05:15:37+08:00',
+  })
+  @IsString()
+  @IsNotEmpty()
+  pushTime: string;
+
+  @ApiProperty({
+    description: 'Unique Alert ID',
+    example: '4304984343',
+  })
+  @IsString()
+  @IsNotEmpty()
+  alertId: string;
+
+  @ApiProperty({
+    description: 'Alert Level: 0-Low, 1-Medium, 2-High',
+    example: 0,
+    enum: [0, 1, 2],
+  })
+  @IsInt()
+  @Min(0)
+  @Max(2)
+  alertLevel: number;
+
+  @ApiProperty({
+    description: 'Alert Type',
+    example: ConfinedSpaceAlertType.HUMIDITY,
+    enum: ConfinedSpaceAlertType,
+    enumName: 'ConfinedSpaceAlertType',
+  })
+  @IsEnum(ConfinedSpaceAlertType)
+  alertType: ConfinedSpaceAlertType;
+
+  @ApiProperty({
+    description: 'Alert Message in multiple languages',
+    type: AlertMessageDto,
+  })
+  @ValidateNested()
+  @Type(() => AlertMessageDto)
+  @IsNotEmpty()
+  alertMessage: AlertMessageDto;
+
+  @ApiProperty({
+    description: 'Alert Time (ISO 8601)',
+    example: '2025-01-05T05:15:37+08:00',
+  })
+  @IsString()
+  @IsNotEmpty()
+  alertTime: string;
+
+  @ApiProperty({
+    description: 'Alert Number (measured value)',
+    example: 296.0,
+  })
+  @IsNumber()
+  alertNum: number;
+
+  @ApiProperty({
+    description: 'Alert Threshold - Upper Limit',
+    example: 250.0,
+    required: false,
+  })
+  @IsNumber()
+  @IsOptional()
+  thresholdMax?: number;
+
+  @ApiProperty({
+    description: 'Alert Threshold - Lower Limit',
+    example: 50.0,
+    required: false,
+  })
+  @IsNumber()
+  @IsOptional()
+  thresholdMin?: number;
+
+  @ApiProperty({
+    description: 'Optional metadata (notifyRecipient)',
+    type: AlertMetadataDto,
+    required: false,
+  })
+  @ValidateNested()
+  @Type(() => AlertMetadataDto)
+  @IsOptional()
+  metadata?: AlertMetadataDto;
+}
+
