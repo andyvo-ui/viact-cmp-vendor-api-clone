@@ -23,6 +23,9 @@ import { MobilePlantMeasurement } from './models/mobile-plant-measurement.model'
 import { ConfinedSpaceDevice } from './models/confined-space-device.model';
 import { ConfinedSpaceAlert } from './models/confined-space-alert.model';
 import { ConfinedSpaceMeasurement } from './models/confined-space-measurement.model';
+import { LockKeyDevice } from './models/lock-key-device.model';
+import { LockKeyAlert } from './models/lock-key-alert.model';
+import { LockKeyMeasurement } from './models/lock-key-measurement.model';
 
 @Module({
   imports: [
@@ -58,6 +61,9 @@ import { ConfinedSpaceMeasurement } from './models/confined-space-measurement.mo
           ConfinedSpaceDevice,
           ConfinedSpaceAlert,
           ConfinedSpaceMeasurement,
+          LockKeyDevice,
+          LockKeyAlert,
+          LockKeyMeasurement,
         ],
         autoLoadModels: configService.get<string>('NODE_ENV') === 'development' ? true : false,
         synchronize: configService.get<boolean>('DB_SYNC', false),

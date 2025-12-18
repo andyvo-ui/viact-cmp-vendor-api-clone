@@ -3,7 +3,7 @@ import { InjectModel } from '@nestjs/sequelize';
 import { ConfinedSpaceAlert } from 'src/database/models/confined-space-alert.model';
 import { PushAlertDto } from '../dto/push.alert.param.dto';
 import { PushAlertVideoDto } from '../dto/push.alert-video.param.dto';
-import { UpdateAlertHandlingStatusDto } from '../dto/update.alert-handling-status.param.dto';
+import { UpdateAlertHandlingStatusDto } from 'src/common/dto/update.alert-handling-status.param.dto';
 import { AlertStatus } from 'src/common/enums/alert-status.enum';
 import { OrganizationsService } from '../../organizations/organizations.service';
 

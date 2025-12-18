@@ -5,7 +5,7 @@ import { PushAlertDto } from '../dto/push.alert.param.dto';
 import { OrganizationsService } from 'src/modules/organizations/organizations.service';
 import { SmartMonitoringDevicesService } from './smart-monitoring-devices.service';
 import { PushAlertsBatchDto } from '../dto/push.alerts-batch.param.dto';
-import { UpdateAlertHandlingStatusDto } from '../dto/update.alert-handling-status.param.dto';
+import { UpdateAlertHandlingStatusDto } from 'src/common/dto/update.alert-handling-status.param.dto';
 import { AlertType, AlertTypeLabels, AlertTypesRequiringNum } from '../enums/alert-type.enum';
 import { AlertStatus } from 'src/common/enums/alert-status.enum';
 

@@ -1,9 +1,10 @@
 import { IsString, IsInt, IsNotEmpty, ValidateIf, IsEnum } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
-import { AlertStatus } from 'src/common/enums/alert-status.enum';
+import { AlertStatus } from '../enums/alert-status.enum';
 
 /**
- * DTO for updating a single alert's handling status
+ * Common DTO for updating alert handling status
+ * Used across all monitoring modules (Smart Monitoring, AI Monitoring, Confined Space, Lock & Key, etc.)
  */
 export class UpdateAlertHandlingStatusDto {
   @ApiProperty({
@@ -15,7 +16,7 @@ export class UpdateAlertHandlingStatusDto {
   alertId: string;
 
   @ApiProperty({
-    description: 'Handle status (0-Unprocessed, 1-Processing, 2-Processed)',
+    description: 'Alert Status: 0-Unprocessed, 1-Processing, 2-Processed',
     example: AlertStatus.PROCESSED,
     enum: AlertStatus,
     enumName: 'AlertStatus',
@@ -34,7 +35,7 @@ export class UpdateAlertHandlingStatusDto {
   pushTime: string;
 
   @ApiProperty({
-    description: 'Handle Time (ISO 8601), Required when the status is processed',
+    description: 'Handle Time (ISO 8601) - Required when alertStatus is 2 (Processed)',
     example: '2025-01-01T19:00:02+08:00',
     required: false,
   })
@@ -43,3 +44,4 @@ export class UpdateAlertHandlingStatusDto {
   @IsNotEmpty({ message: 'handleTime is required when alertStatus is 2 (Processed)' })
   handleTime?: string;
 }
+

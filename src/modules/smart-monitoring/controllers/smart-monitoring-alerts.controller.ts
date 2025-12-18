@@ -18,7 +18,7 @@ import { PermissionsGuard } from 'src/auth/guards/permissions.guard';
 import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 import { PERMISSIONS } from 'src/common/constants/permissions.constant';
 import { PushAlertsBatchDto } from '../dto/push.alerts-batch.param.dto';
-import { UpdateAlertHandlingStatusDto } from '../dto/update.alert-handling-status.param.dto';
+import { UpdateAlertHandlingStatusDto } from 'src/common/dto/update.alert-handling-status.param.dto';
 
 /**
  * Controller for managing Smart Monitoring Device Alert data

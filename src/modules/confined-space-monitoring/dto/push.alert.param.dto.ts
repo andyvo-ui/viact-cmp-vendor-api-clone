@@ -4,15 +4,13 @@ import {
   IsNumber,
   IsNotEmpty,
   ValidateNested,
-  IsInt,
-  Min,
-  Max,
   IsEnum,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
 import { AlertMessageDto } from 'src/common/dto/alert-message.dto';
 import { AlertMetadataDto } from 'src/common/dto/alert-metadata.dto';
+import { AlertLevel } from 'src/common/enums/alert-level.enum';
 import { ConfinedSpaceAlertType } from '../enums/alert-type.enum';
 
 /**
@@ -71,14 +69,13 @@ export class PushAlertDto {
   alertId: string;
 
   @ApiProperty({
-    description: 'Alert Level: 0-Low, 1-Medium, 2-High',
-    example: 0,
-    enum: [0, 1, 2],
+    description: 'Alert Level: 0-Notification, 1-Major, 2-Critical',
+    example: AlertLevel.NOTIFICATION,
+    enum: AlertLevel,
+    enumName: 'AlertLevel',
   })
-  @IsInt()
-  @Min(0)
-  @Max(2)
-  alertLevel: number;
+  @IsEnum(AlertLevel)
+  alertLevel: AlertLevel;
 
   @ApiProperty({
     description: 'Alert Type',

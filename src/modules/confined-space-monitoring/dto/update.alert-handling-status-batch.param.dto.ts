@@ -1,7 +1,7 @@
 import { IsArray, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
-import { UpdateAlertHandlingStatusDto } from './update.alert-handling-status.param.dto';
+import { UpdateAlertHandlingStatusDto } from 'src/common/dto/update.alert-handling-status.param.dto';
 
 /**
  * DTO for batch updating alert handling status

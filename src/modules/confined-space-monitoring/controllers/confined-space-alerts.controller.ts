@@ -3,7 +3,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody } from '@nes
 import { ConfinedSpaceAlertsService } from '../services/confined-space-alerts.service';
 import { PushAlertDto } from '../dto/push.alert.param.dto';
 import { PushAlertVideoDto } from '../dto/push.alert-video.param.dto';
-import { UpdateAlertHandlingStatusDto } from '../dto/update.alert-handling-status.param.dto';
+import { UpdateAlertHandlingStatusDto } from 'src/common/dto/update.alert-handling-status.param.dto';
 
 /**
  * Controller for managing Confined Space device alerts

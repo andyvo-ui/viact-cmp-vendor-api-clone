@@ -1,5 +1,7 @@
 import { Table, Column, Model, DataType, CreatedAt, UpdatedAt, Index } from 'sequelize-typescript';
 import { ConfinedSpaceAlertType } from 'src/modules/confined-space-monitoring/enums/alert-type.enum';
+import { AlertLevel } from 'src/common/enums/alert-level.enum';
+import { AlertStatus } from 'src/common/enums/alert-status.enum';
 
 /**
  * Alert message in multiple languages
@@ -100,10 +102,10 @@ export class ConfinedSpaceAlert extends Model {
   @Column({
     type: DataType.INTEGER,
     allowNull: false,
-    comment: 'Alert Level: 0-Low, 1-Medium, 2-High',
+    comment: 'Alert Level: 0-Notification, 1-Major, 2-Critical',
   })
   @Index
-  alertLevel: number;
+  alertLevel: AlertLevel;
 
   @Column({
     type: DataType.INTEGER,
@@ -177,7 +179,7 @@ export class ConfinedSpaceAlert extends Model {
     comment: 'Alert Status: 0-Unprocessed, 1-Processing, 2-Processed',
   })
   @Index
-  alertStatus: number;
+  alertStatus: AlertStatus;
 
   @Column({
     type: DataType.DATE,
