@@ -26,6 +26,8 @@ import { ConfinedSpaceMeasurement } from './models/confined-space-measurement.mo
 import { LockKeyDevice } from './models/lock-key-device.model';
 import { LockKeyAlert } from './models/lock-key-alert.model';
 import { LockKeyMeasurement } from './models/lock-key-measurement.model';
+import { EPermit } from './models/e-permit.model';
+import { EPermitAlert } from './models/e-permit-alert.model';
 
 @Module({
   imports: [
@@ -64,6 +66,8 @@ import { LockKeyMeasurement } from './models/lock-key-measurement.model';
           LockKeyDevice,
           LockKeyAlert,
           LockKeyMeasurement,
+          EPermit,
+          EPermitAlert,
         ],
         autoLoadModels: configService.get<string>('NODE_ENV') === 'development' ? true : false,
         synchronize: configService.get<boolean>('DB_SYNC', false),

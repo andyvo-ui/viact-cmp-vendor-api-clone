@@ -11,7 +11,6 @@ export * from './push.alert.param.dto';
 export * from './push.alerts-batch.param.dto';
 export * from './push.alert-video.param.dto';
 export * from './push.alert-videos-batch.param.dto';
-export * from './update.alert-handling-status.param.dto';
 export * from './update.alert-handling-status-batch.param.dto';
 export * from './list.device.param.dto';
 
