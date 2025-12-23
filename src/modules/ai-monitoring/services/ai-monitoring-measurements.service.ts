@@ -136,5 +136,3 @@ export class AiMonitoringMeasurementsService {
     await this.measurementModel.bulkCreate(payload);
   }
 }
-
-

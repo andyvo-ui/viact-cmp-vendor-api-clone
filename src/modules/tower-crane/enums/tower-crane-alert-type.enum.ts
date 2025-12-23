@@ -15,10 +15,10 @@ export enum TowerCraneAlertType {
  */
 export const TowerCraneAlertTypeLabels: Record<TowerCraneAlertType, string> = {
   [TowerCraneAlertType.PEOPLE_IN_LIFTING_RANGE]: 'There are people in the lifting range',
-  [TowerCraneAlertType.INSUFFICIENT_TIME_FOR_LIFTING_PREPARATION]: 'Insufficient time for lifting preparation',
-  [TowerCraneAlertType.INSUFFICIENT_LIFTING_PREPARATION_HEIGHT]: 'Insufficient lifting preparation height',
+  [TowerCraneAlertType.INSUFFICIENT_TIME_FOR_LIFTING_PREPARATION]:
+    'Insufficient time for lifting preparation',
+  [TowerCraneAlertType.INSUFFICIENT_LIFTING_PREPARATION_HEIGHT]:
+    'Insufficient lifting preparation height',
   [TowerCraneAlertType.LIFTING_HEIGHT_EXCEEDS_LIMIT]: 'Lifting height exceeds the limit',
   [TowerCraneAlertType.OTHERS]: 'Others',
 };
-
-

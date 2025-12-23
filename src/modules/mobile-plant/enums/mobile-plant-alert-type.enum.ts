@@ -28,5 +28,3 @@ export const MobilePlantAlertTypeLabels: Record<MobilePlantAlertType, string> = 
   [MobilePlantAlertType.UPPER_LEFT_APPROACH]: 'Upper left approach warning',
   [MobilePlantAlertType.LOWER_LEFT_APPROACH]: 'Lower left approach warning',
 };
-
-

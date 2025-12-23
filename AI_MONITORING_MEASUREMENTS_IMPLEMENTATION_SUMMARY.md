@@ -292,3 +292,4 @@ CREATE TABLE `ai_monitoring_measurements` (
 - Added device validation methods to AiMonitoringDevicesService
 
 
+

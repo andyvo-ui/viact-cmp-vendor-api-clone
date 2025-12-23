@@ -14,7 +14,8 @@ export class AiMonitoringMeasurementDto {
   type: string;
 
   @ApiProperty({
-    description: 'The format to which the data needs to be converted (String, Number, Integer - case insensitive)',
+    description:
+      'The format to which the data needs to be converted (String, Number, Integer - case insensitive)',
     example: 'String',
     enum: ['String', 'string', 'Number', 'number', 'Integer', 'integer'],
   })
@@ -26,7 +27,8 @@ export class AiMonitoringMeasurementDto {
   dataType: string;
 
   @ApiProperty({
-    description: 'Measurement value. The data is transmitted in string form and then converted by dataType',
+    description:
+      'Measurement value. The data is transmitted in string form and then converted by dataType',
     example: '22.3456, 114.1234',
   })
   @IsString()
@@ -41,5 +43,3 @@ export class AiMonitoringMeasurementDto {
   @IsNotEmpty()
   unit: string;
 }
-
-

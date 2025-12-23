@@ -23,5 +23,3 @@ export class AiMonitoringMeasurementMetadataDto {
   @IsOptional()
   zoneId?: string;
 }
-
-

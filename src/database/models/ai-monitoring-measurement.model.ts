@@ -1,12 +1,4 @@
-import {
-  Table,
-  Column,
-  Model,
-  DataType,
-  CreatedAt,
-  UpdatedAt,
-  Index,
-} from 'sequelize-typescript';
+import { Table, Column, Model, DataType, CreatedAt, UpdatedAt, Index } from 'sequelize-typescript';
 
 /**
  * Measurement metadata structure
@@ -128,5 +120,3 @@ export class AiMonitoringMeasurement extends Model {
     return values;
   }
 }
-
-
