@@ -20,6 +20,7 @@ import { EPermitModule } from './modules/e-permit/e-permit.module';
 import { DigitalTrackingModule } from './modules/digital-tracking/digital-tracking.module';
 import { VrTrainingModule } from './modules/vr-training/vr-training.module';
 import { ScaffoldCouplerMonitoringModule } from './modules/scaffold-coupler-monitoring/scaffold-coupler-monitoring.module';
+import { MewpSgdModule } from './modules/mewp-sgd/mewp-sgd.module';
 import { OAuth2Guard } from './auth/guards/oauth2.guard';
 import { PermissionsGuard } from './auth/guards/permissions.guard';
 import { PayloadSizeGuard } from './common/guards/payload-size.guard';
@@ -61,6 +62,7 @@ import { RedisConfig } from './config/redis.config';
     DigitalTrackingModule,
     VrTrainingModule,
     ScaffoldCouplerMonitoringModule,
+    MewpSgdModule,
     HealthModule,
   ],
   providers: [
