@@ -17,6 +17,7 @@ import { MobilePlantModule } from './modules/mobile-plant/mobile-plant.module';
 import { ConfinedSpaceMonitoringModule } from './modules/confined-space-monitoring/confined-space-monitoring.module';
 import { LockKeySystemModule } from './modules/lock-key-system/lock-key-system.module';
 import { EPermitModule } from './modules/e-permit/e-permit.module';
+import { DigitalTrackingModule } from './modules/digital-tracking/digital-tracking.module';
 import { OAuth2Guard } from './auth/guards/oauth2.guard';
 import { PermissionsGuard } from './auth/guards/permissions.guard';
 import { PayloadSizeGuard } from './common/guards/payload-size.guard';
@@ -55,6 +56,7 @@ import { RedisConfig } from './config/redis.config';
     ConfinedSpaceMonitoringModule,
     LockKeySystemModule,
     EPermitModule,
+    DigitalTrackingModule,
     HealthModule,
   ],
   providers: [

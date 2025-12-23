@@ -28,6 +28,8 @@ import { LockKeyAlert } from './models/lock-key-alert.model';
 import { LockKeyMeasurement } from './models/lock-key-measurement.model';
 import { EPermit } from './models/e-permit.model';
 import { EPermitAlert } from './models/e-permit-alert.model';
+import { DigitalTrackingDevice } from './models/digital-tracking-device.model';
+import { DigitalTrackingAlert } from './models/digital-tracking-alert.model';
 
 @Module({
   imports: [
@@ -68,6 +70,8 @@ import { EPermitAlert } from './models/e-permit-alert.model';
           LockKeyMeasurement,
           EPermit,
           EPermitAlert,
+          DigitalTrackingDevice,
+          DigitalTrackingAlert,
         ],
         autoLoadModels: configService.get<string>('NODE_ENV') === 'development' ? true : false,
         synchronize: configService.get<boolean>('DB_SYNC', false),
