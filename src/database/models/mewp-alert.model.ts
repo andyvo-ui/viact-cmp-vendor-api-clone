@@ -1,6 +1,7 @@
 import { Table, Column, Model, DataType, CreatedAt, UpdatedAt, Index } from 'sequelize-typescript';
 import { AlertLevel } from 'src/common/enums/alert-level.enum';
 import { AlertStatus } from 'src/common/enums/alert-status.enum';
+import { MewpAlertType } from 'src/modules/mewp-sgd/enums/mewp-alert-type.enum';
 
 export interface MewpAlertMessage {
   'en-HK': string;
@@ -109,9 +110,10 @@ export class MewpAlert extends Model {
   @Column({
     type: DataType.INTEGER,
     allowNull: false,
-    comment: 'Alert Type (MEWP SGD specific taxonomy)',
+    
+    comment: 'Alert Type: 1-Low battery, 2-Any obstacles around and above the MEWP, 3-Stop at top, 4-Others',
   })
-  alertType: number;
+  alertType: MewpAlertType;
 
   @Column({
     type: DataType.JSON,

@@ -11,6 +11,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { AlertMessageDto } from 'src/common/dto/alert-message.dto';
 import { AlertMetadataDto } from 'src/common/dto/alert-metadata.dto';
 import { AlertLevel } from 'src/common/enums/alert-level.enum';
+import { MewpAlertType } from '../enums/mewp-alert-type.enum';
 
 /**
  * DTO for pushing a single MEWP SGD alert record
@@ -78,11 +79,12 @@ export class PushMewpAlertDto {
 
   @ApiProperty({
     description: 'Alert Type (MEWP SGD specific taxonomy)',
-    example: 1,
+    example: MewpAlertType.LOW_BATTERY,
+    enum: MewpAlertType,
+    enumName: 'MewpAlertType',
   })
-  @IsNumber()
-  @IsNotEmpty()
-  alertType: number;
+  @IsEnum(MewpAlertType)
+  alertType: MewpAlertType;
 
   @ApiProperty({
     description: 'Alert Message in multiple languages',
