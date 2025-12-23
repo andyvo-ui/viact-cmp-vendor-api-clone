@@ -30,6 +30,7 @@ import { EPermit } from './models/e-permit.model';
 import { EPermitAlert } from './models/e-permit-alert.model';
 import { DigitalTrackingDevice } from './models/digital-tracking-device.model';
 import { DigitalTrackingAlert } from './models/digital-tracking-alert.model';
+import { VrSafetyTrainingSession } from './models/vr-safety-training-session.model';
 
 @Module({
   imports: [
@@ -72,6 +73,7 @@ import { DigitalTrackingAlert } from './models/digital-tracking-alert.model';
           EPermitAlert,
           DigitalTrackingDevice,
           DigitalTrackingAlert,
+          VrSafetyTrainingSession,
         ],
         autoLoadModels: configService.get<string>('NODE_ENV') === 'development' ? true : false,
         synchronize: configService.get<boolean>('DB_SYNC', false),

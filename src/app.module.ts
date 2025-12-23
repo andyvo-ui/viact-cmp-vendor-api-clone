@@ -18,6 +18,7 @@ import { ConfinedSpaceMonitoringModule } from './modules/confined-space-monitori
 import { LockKeySystemModule } from './modules/lock-key-system/lock-key-system.module';
 import { EPermitModule } from './modules/e-permit/e-permit.module';
 import { DigitalTrackingModule } from './modules/digital-tracking/digital-tracking.module';
+import { VrTrainingModule } from './modules/vr-training/vr-training.module';
 import { OAuth2Guard } from './auth/guards/oauth2.guard';
 import { PermissionsGuard } from './auth/guards/permissions.guard';
 import { PayloadSizeGuard } from './common/guards/payload-size.guard';
@@ -57,6 +58,7 @@ import { RedisConfig } from './config/redis.config';
     LockKeySystemModule,
     EPermitModule,
     DigitalTrackingModule,
+    VrTrainingModule,
     HealthModule,
   ],
   providers: [
