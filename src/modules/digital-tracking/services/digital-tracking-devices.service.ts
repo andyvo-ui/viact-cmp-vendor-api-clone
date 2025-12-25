@@ -1,7 +1,7 @@
 import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { DigitalTrackingDevice } from 'src/database/models/digital-tracking-device.model';
-import { OrganizationsService } from 'src/modules/organizations/organizations.service';
+import { SitesService } from 'src/modules/sites/sites.service';
 import { UpsertDigitalTrackingDeviceDto } from 'src/modules/digital-tracking/dto/upsert.digital-tracking-device.param.dto';
 
 /**
@@ -13,7 +13,7 @@ export class DigitalTrackingDevicesService {
   constructor(
     @InjectModel(DigitalTrackingDevice)
     private readonly deviceModel: typeof DigitalTrackingDevice,
-    private readonly organizationsService: OrganizationsService,
+    private readonly sitesService: SitesService,
   ) {}
 
   /**
@@ -25,14 +25,14 @@ export class DigitalTrackingDevicesService {
       throw new BadRequestException('Request body must be a non-empty array of devices');
     }
 
-    const resolvedOrgs = await this.organizationsService.batchResolveOrganizationIds(
+    const resolvedSites = await this.sitesService.batchResolveSiteIds(
       dtos.map((dto) => ({ siteId: dto.siteId, cicSiteId: dto.cicSiteId })),
     );
 
     const resolvedDtos = dtos.map((dto, index) => {
       return {
-        siteId: resolvedOrgs[index].siteId,
-        cicSiteId: resolvedOrgs[index].cicSiteId,
+        siteId: resolvedSites[index].siteId,
+        cicSiteId: resolvedSites[index].cicSiteId,
         deviceSn: dto.deviceSn,
         machineId: dto.machineId,
         machineType: dto.machineType ?? null,

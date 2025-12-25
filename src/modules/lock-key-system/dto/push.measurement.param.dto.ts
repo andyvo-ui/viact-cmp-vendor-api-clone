@@ -17,7 +17,7 @@ import { MeasurementMetadataDto } from './measurement-metadata.dto';
 export class PushMeasurementDto {
   @ApiProperty({
     description: 'Site ID - either siteId or cicSiteId is required',
-    example: 'ORG-VIACT-001',
+    example: 'XPC-CMP',
     required: false,
   })
   @IsString()

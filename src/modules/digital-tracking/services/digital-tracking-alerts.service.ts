@@ -4,7 +4,7 @@ import { DigitalTrackingAlert } from 'src/database/models/digital-tracking-alert
 import { PushDigitalTrackingAlertDto } from '../dto/push.digital-tracking-alert.dto';
 import { UpdateAlertHandlingStatusDto } from 'src/common/dto/update.alert-handling-status.param.dto';
 import { AlertStatus } from 'src/common/enums/alert-status.enum';
-import { OrganizationsService } from 'src/modules/organizations/organizations.service';
+import { SitesService } from 'src/modules/sites/sites.service';
 
 /**
  * Service for managing Digital Tracking Alert data
@@ -18,7 +18,7 @@ export class DigitalTrackingAlertsService {
   constructor(
     @InjectModel(DigitalTrackingAlert)
     private alertModel: typeof DigitalTrackingAlert,
-    private organizationsService: OrganizationsService,
+    private sitesService: SitesService,
   ) {}
 
   private async validateAlertIds(alertIds: string[]): Promise<void> {
@@ -50,14 +50,14 @@ export class DigitalTrackingAlertsService {
 
     await this.validateAlertIds(uniqueAlertIds);
 
-    const resolvedOrgs = await this.organizationsService.batchResolveOrganizationIds(
+    const resolvedSites = await this.sitesService.batchResolveSiteIds(
       alerts.map((dto) => ({ siteId: dto.siteId, cicSiteId: dto.cicSiteId })),
     );
 
     const resolvedAlerts = alerts.map((dto, index) => {
       return {
-        siteId: resolvedOrgs[index].siteId,
-        cicSiteId: resolvedOrgs[index].cicSiteId,
+        siteId: resolvedSites[index].siteId,
+        cicSiteId: resolvedSites[index].cicSiteId,
         deviceSn: dto.deviceSn,
         pushTime: new Date(dto.pushTime),
         alertId: dto.alertId,

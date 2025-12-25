@@ -37,7 +37,7 @@ curl -X GET "http://localhost:3000/organizations?page=1&pageSize=20" \
 ### Get Organization by Internal ID
 
 ```bash
-curl -X GET "http://localhost:3000/organizations/by-site-id/ORG-VIACT-001" \
+curl -X GET "http://localhost:3000/organizations/by-site-id/XPC-CMP" \
   -H "Authorization: Bearer {token}"
 ```
 
@@ -51,7 +51,7 @@ curl -X GET "http://localhost:3000/organizations/by-cic-site-id/1000000001" \
 ### Get Complete Hierarchy Tree
 
 ```bash
-curl -X GET "http://localhost:3000/organizations/ORG-VIACT-001/hierarchy" \
+curl -X GET "http://localhost:3000/organizations/XPC-CMP/hierarchy" \
   -H "Authorization: Bearer {token}"
 ```
 
@@ -135,7 +135,7 @@ GET /organizations?type=3
 
 ```bash
 # Get all children of a specific organization
-GET /organizations?parentId=ORG-VIACT-001
+GET /organizations?parentId=XPC-CMP
 ```
 
 ### Filter by Status
@@ -161,7 +161,7 @@ GET /organizations?rootOnly=true
 ### Include Children
 
 ```bash
-GET /organizations?parentId=ORG-VIACT-001&includeChildren=true
+GET /organizations?parentId=XPC-CMP&includeChildren=true
 ```
 
 ## Organization Types
@@ -242,7 +242,7 @@ GET /organizations?parentId=ORG-VIACT-001&includeChildren=true
   "code": 10000,
   "msg": "success",
   "data": {
-    "siteId": "ORG-VIACT-001",
+    "siteId": "XPC-CMP",
     "cicSiteId": 1000000001,
     "type": 1,
     "fullName": "Viact AI Limited",
@@ -332,10 +332,10 @@ GET /organizations/by-cic-site-id/2000000001
 
 ```bash
 # Get all projects for an organization
-GET /organizations?parentId=ORG-VIACT-001&type=2
+GET /organizations?parentId=XPC-CMP&type=2
 
 # Get all descendants (any depth)
-GET /organizations/ORG-VIACT-001/descendants
+GET /organizations/XPC-CMP/descendants
 ```
 
 ## Code Examples (TypeScript)

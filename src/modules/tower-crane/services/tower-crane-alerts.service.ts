@@ -7,6 +7,7 @@ import { UpdateAiAlertHandlingStatusDto } from '../dto/update-ai-alert-handling-
 import { AlertStatus } from 'src/common/enums/alert-status.enum';
 import { OrganizationsService } from '../../organizations/organizations.service';
 import { TowerCraneDevicesService } from './tower-crane-devices.service';
+import { SitesService } from 'src/modules/sites/sites.service';
 
 /**
  * Service for managing Tower Crane Device Alert data
@@ -20,6 +21,7 @@ export class TowerCraneAlertsService {
     private alertModel: typeof TowerCraneDeviceAlert,
     private organizationsService: OrganizationsService,
     private towerCraneDevicesService: TowerCraneDevicesService,
+    private sitesService: SitesService,
   ) {}
 
   private async createSingleAlert(
@@ -73,14 +75,14 @@ export class TowerCraneAlertsService {
 
     if (alertDto.cicSiteId) {
       try {
-        const organization = await this.organizationsService.findByCicSiteId(alertDto.cicSiteId);
+        const site = await this.sitesService.findByCicSiteId(alertDto.cicSiteId);
         if (!finalSiteId) {
-          finalSiteId = organization.siteId;
+          finalSiteId = site.siteId;
         }
       } catch (error) {
         if (error instanceof NotFoundException) {
           throw new BadRequestException(
-            `Invalid cicSiteId: ${alertDto.cicSiteId}. Please ensure the cicSiteId exists in the organizations table.`,
+            `Invalid cicSiteId: ${alertDto.cicSiteId}. Please ensure the cicSiteId exists in the companies table.`,
           );
         }
         throw error;
@@ -131,11 +133,11 @@ export class TowerCraneAlertsService {
     const uniqueDeviceSns = [...new Set(alerts.map((dto) => dto.deviceSn))];
 
     if (uniqueSiteIds.length > 0) {
-      await this.organizationsService.validateSiteIds(uniqueSiteIds);
+      await this.sitesService.validateSiteIds(uniqueSiteIds);
     }
 
     if (uniqueCicSiteIds.length > 0) {
-      await this.organizationsService.validateCicSiteIds(uniqueCicSiteIds);
+      await this.sitesService.validateCicSiteIds(uniqueCicSiteIds);
     }
 
     // Validate that all referenced Tower Crane devices exist

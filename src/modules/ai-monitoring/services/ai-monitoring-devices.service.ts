@@ -2,6 +2,7 @@ import { Injectable, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { AiMonitoringDevice } from 'src/database/models/ai-monitoring-device.model';
 import { OrganizationsService } from '../../organizations/organizations.service';
+import { SitesService } from 'src/modules/sites/sites.service';
 import { PushAiMonitoringDeviceDto } from '../dto/push.ai-monitoring-device.param.dto';
 
 /**
@@ -14,73 +15,8 @@ export class AiMonitoringDevicesService {
     @InjectModel(AiMonitoringDevice)
     private readonly aiMonitoringDeviceModel: typeof AiMonitoringDevice,
     private readonly organizationsService: OrganizationsService,
+    private readonly sitesService: SitesService,
   ) {}
-
-  /**
-   * Validate organization based on siteId or cicSiteId and return normalized IDs.
-   */
-  private async resolveOrganizationIds(
-    dto: PushAiMonitoringDeviceDto,
-  ): Promise<{ siteId: string; cicSiteId?: number }> {
-    const org = await this.organizationsService.findOne(dto.siteId);
-
-    if (dto.cicSiteId && org.cicSiteId && org.cicSiteId !== dto.cicSiteId) {
-      throw new BadRequestException(
-        `Provided cicSiteId '${dto.cicSiteId}' does not match organization '${dto.siteId}'`,
-      );
-    }
-
-    return { siteId: org.siteId, cicSiteId: dto.cicSiteId ?? org.cicSiteId };
-  }
-
-  /**
-   * Get all related siteIds for an organization: itself, ancestors, and descendants.
-   */
-  private async getHierarchySiteIds(siteId: string): Promise<string[]> {
-    const org = await this.organizationsService.findOne(siteId);
-    const [ancestors, descendants] = await Promise.all([org.getAncestors(), org.getDescendants()]);
-
-    const ids = new Set<string>();
-    ids.add(org.siteId);
-    ancestors.forEach((a) => ids.add(a.siteId));
-    descendants.forEach((d) => ids.add(d.siteId));
-
-    return Array.from(ids);
-  }
-
-  /**
-   * Upsert (create or update) a single AI Monitoring device data keyed by deviceSn.
-   */
-  async upsertDevice(dto: PushAiMonitoringDeviceDto): Promise<AiMonitoringDevice> {
-    const { siteId, cicSiteId } = await this.resolveOrganizationIds(dto);
-
-    const pushTime = new Date(dto.pushTime);
-    if (isNaN(pushTime.getTime())) {
-      throw new BadRequestException('Invalid pushTime format. Must be ISO 8601');
-    }
-
-    const payload = {
-      siteId,
-      cicSiteId,
-      deviceSn: dto.deviceSn,
-      deviceName: dto.deviceName,
-      machineId: dto.machineId,
-      machineType: dto.machineType,
-      pushTime,
-      metadata: dto.metadata,
-    };
-
-    const existing = await this.aiMonitoringDeviceModel.findOne({
-      where: { deviceSn: dto.deviceSn },
-    });
-
-    if (existing) {
-      await existing.update(payload);
-      return existing;
-    }
-
-    return this.aiMonitoringDeviceModel.create(payload);
-  }
 
   /**
    * Batch upsert AI Monitoring devices.
@@ -92,35 +28,29 @@ export class AiMonitoringDevicesService {
       throw new BadRequestException('Request body must be a non-empty array of devices');
     }
 
-    // Collect all unique siteIds from the batch
-    const uniqueSiteIds = [...new Set(dtos.map((dto) => dto.siteId))];
+    const resolvedSites = await this.sitesService.batchResolveSiteIds(
+      dtos.map((dto) => ({ siteId: dto.siteId, cicSiteId: dto.cicSiteId })),
+    );
 
-    // Collect all unique cicSiteIds from the batch (filter out undefined/null)
-    const uniqueCicSiteIds = [
-      ...new Set(
-        dtos
-          .map((dto) => dto.cicSiteId)
-          .filter((id): id is number => id !== undefined && id !== null),
-      ),
-    ];
+    const payloads: Partial<AiMonitoringDevice>[] = dtos.map((dto, index) => ({
+      ...dto,
+      siteId: resolvedSites[index].siteId,
+      cicSiteId: resolvedSites[index].cicSiteId,
+      pushTime: new Date(dto.pushTime),
+    }));
 
-    // Validate all siteIds exist in the database (reusing OrganizationsService)
-    for (const siteId of uniqueSiteIds) {
-      await this.organizationsService.findOne(siteId);
-    }
-
-    // Validate all cicSiteIds exist in the database if provided (reusing OrganizationsService)
-    for (const cicSiteId of uniqueCicSiteIds) {
-      await this.organizationsService.findByCicSiteId(cicSiteId);
-    }
-
-    const results: AiMonitoringDevice[] = [];
-    for (const dto of dtos) {
-      const device = await this.upsertDevice(dto);
-      results.push(device);
-    }
-
-    return results;
+    return this.aiMonitoringDeviceModel.bulkCreate(payloads, {
+      updateOnDuplicate: [
+        'deviceSn',
+        'siteId',
+        'cicSiteId',
+        'deviceName',
+        'machineId',
+        'machineType',
+        'pushTime',
+        'metadata',
+      ],
+    });
   }
 
   /**

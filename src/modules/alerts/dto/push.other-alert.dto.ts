@@ -12,7 +12,7 @@ import { AlertLevel } from 'src/common/enums/alert-level.enum';
 export class PushOtherAlertDto {
   @ApiProperty({
     description: 'Site ID - either siteId or cicSiteId is required',
-    example: 'ORG-VIACT-001',
+    example: 'XPC-CMP',
     required: false,
   })
   @IsString()

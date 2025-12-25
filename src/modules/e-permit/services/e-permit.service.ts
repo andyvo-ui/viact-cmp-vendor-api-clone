@@ -1,7 +1,7 @@
 import { Injectable, BadRequestException, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { EPermit } from 'src/database/models/e-permit.model';
-import { OrganizationsService } from '../../organizations/organizations.service';
+import { SitesService } from '../../sites/sites.service';
 import { UpsertEPermitDto } from '../dto/upsert-e-permit.dto';
 
 /**
@@ -14,7 +14,7 @@ export class EPermitService {
   constructor(
     @InjectModel(EPermit)
     private readonly ePermitModel: typeof EPermit,
-    private readonly organizationsService: OrganizationsService,
+    private readonly sitesService: SitesService,
   ) {}
 
   /**
@@ -30,15 +30,15 @@ export class EPermitService {
     this.logger.log(`Processing ${dtos.length} e-permit(s) for upsert`);
 
     // Batch resolve organization IDs to minimize database queries
-    const resolvedOrgs = await this.organizationsService.batchResolveOrganizationIds(
+    const resolvedSites = await this.sitesService.batchResolveSiteIds(
       dtos.map((dto) => ({ siteId: dto.siteId, cicSiteId: dto.cicSiteId })),
     );
 
     // Prepare the data for bulk upsert
     const resolvedDtos = dtos.map((dto, index) => {
       return {
-        siteId: resolvedOrgs[index].siteId,
-        cicSiteId: resolvedOrgs[index].cicSiteId,
+        siteId: resolvedSites[index].siteId,
+        cicSiteId: resolvedSites[index].cicSiteId,
         epermitId: dto.epermitId,
         epermitName: dto.epermitName,
         epermitUrl: dto.epermitUrl,

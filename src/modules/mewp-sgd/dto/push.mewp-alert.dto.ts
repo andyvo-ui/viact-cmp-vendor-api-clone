@@ -20,7 +20,7 @@ import { MewpAlertType } from '../enums/mewp-alert-type.enum';
 export class PushMewpAlertDto {
   @ApiProperty({
     description: 'Site ID - either siteId or cicSiteId is required',
-    example: 'ORG-VIACT-001',
+    example: 'XPC-CMP',
     required: false,
   })
   @IsString()

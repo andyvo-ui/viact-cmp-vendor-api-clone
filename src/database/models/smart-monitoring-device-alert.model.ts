@@ -1,12 +1,4 @@
-import {
-  Table,
-  Column,
-  Model,
-  DataType,
-  CreatedAt,
-  UpdatedAt,
-  Index,
-} from 'sequelize-typescript';
+import { Table, Column, Model, DataType, CreatedAt, UpdatedAt, Index } from 'sequelize-typescript';
 
 /**
  * Alert message structure with multilingual support
@@ -45,11 +37,13 @@ export interface AlertMetadata {
     },
     {
       name: 'idx_site_id',
-      fields: ['siteId'],
+      unique: true,
+      fields: ['siteId', 'alertId'],
     },
     {
       name: 'idx_cic_site_id',
-      fields: ['cicSiteId'],
+      unique: true,
+      fields: ['cicSiteId', 'alertId'],
     },
     {
       name: 'idx_push_time',
@@ -58,11 +52,6 @@ export interface AlertMetadata {
     {
       name: 'idx_alert_time',
       fields: ['alertTime'],
-    },
-    {
-      name: 'idx_alert_id',
-      unique: true,
-      fields: ['alertId'],
     },
     {
       name: 'idx_alert_type',
@@ -203,4 +192,3 @@ export class SmartMonitoringDeviceAlert extends Model {
     return values;
   }
 }
-

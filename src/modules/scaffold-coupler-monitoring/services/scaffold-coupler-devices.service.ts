@@ -2,14 +2,14 @@ import { Injectable, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { ScaffoldCouplerDevice } from 'src/database/models/scaffold-coupler-device.model';
 import { PushScaffoldCouplerDeviceDto } from '../dto/push.scaffold-coupler-device.param.dto';
-import { OrganizationsService } from '../../organizations/organizations.service';
+import { SitesService } from '../../sites/sites.service';
 
 @Injectable()
 export class ScaffoldCouplerDevicesService {
   constructor(
     @InjectModel(ScaffoldCouplerDevice)
     private readonly scaffoldCouplerDeviceModel: typeof ScaffoldCouplerDevice,
-    private readonly organizationsService: OrganizationsService,
+    private readonly sitesService: SitesService,
   ) {}
 
   async upsertDevices(devices: PushScaffoldCouplerDeviceDto[]): Promise<void> {
@@ -17,13 +17,13 @@ export class ScaffoldCouplerDevicesService {
       throw new BadRequestException('Request body must be a non-empty array of devices');
     }
 
-    const resolvedOrgs = await this.organizationsService.batchResolveOrganizationIds(
+    const resolvedSites = await this.sitesService.batchResolveSiteIds(
       devices.map((dto) => ({ siteId: dto.siteId, cicSiteId: dto.cicSiteId })),
     );
 
     const records = devices.map((device, index) => ({
-      siteId: resolvedOrgs[index].siteId,
-      cicSiteId: resolvedOrgs[index].cicSiteId,
+      siteId: resolvedSites[index].siteId,
+      cicSiteId: resolvedSites[index].cicSiteId,
       deviceSn: device.deviceSn,
       deviceName: device.deviceName,
       deviceType: device.deviceType,

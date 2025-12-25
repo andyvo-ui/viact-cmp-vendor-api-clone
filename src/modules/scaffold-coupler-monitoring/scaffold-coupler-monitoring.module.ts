@@ -4,7 +4,7 @@ import { ScaffoldCouplerDevice } from 'src/database/models/scaffold-coupler-devi
 import { ScaffoldCouplerMeasurement } from 'src/database/models/scaffold-coupler-measurement.model';
 import { ScaffoldCouplerAlert } from 'src/database/models/scaffold-coupler-alert.model';
 import { AuthModule } from 'src/auth/auth.module';
-import { OrganizationsModule } from '../organizations/organizations.module';
+import { SitesModule } from '../sites/sites.module';
 import { ScaffoldCouplerDevicesController } from './controllers/scaffold-coupler-devices.controller';
 import { ScaffoldCouplerDevicesService } from './services/scaffold-coupler-devices.service';
 import { ScaffoldCouplerMeasurementsController } from './controllers/scaffold-coupler-measurements.controller';
@@ -20,7 +20,7 @@ import { ScaffoldCouplerAlertsService } from './services/scaffold-coupler-alerts
   imports: [
     SequelizeModule.forFeature([ScaffoldCouplerDevice, ScaffoldCouplerMeasurement, ScaffoldCouplerAlert]),
     AuthModule,
-    OrganizationsModule,
+    SitesModule,
   ],
   controllers: [
     ScaffoldCouplerDevicesController,

@@ -5,20 +5,16 @@ import {
   HttpStatus,
   UseGuards,
   ValidationPipe,
+  ParseArrayPipe,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiBearerAuth,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
 import { SmartMonitoringAlertsService } from '../services/smart-monitoring-alerts.service';
 import { OAuth2Guard } from 'src/auth/guards/oauth2.guard';
-import { PermissionsGuard } from 'src/auth/guards/permissions.guard';
+import { PermissionGuard } from 'src/auth/guards/permission.guard';
 import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 import { PERMISSIONS } from 'src/common/constants/permissions.constant';
-import { PushAlertsBatchDto } from '../dto/push.alerts-batch.param.dto';
 import { UpdateAlertHandlingStatusDto } from 'src/common/dto/update.alert-handling-status.param.dto';
+import { PushAlertDto } from '../dto/push.alert.param.dto';
 
 /**
  * Controller for managing Smart Monitoring Device Alert data
@@ -28,9 +24,7 @@ import { UpdateAlertHandlingStatusDto } from 'src/common/dto/update.alert-handli
 // @UseGuards(OAuth2Guard, PermissionsGuard)
 @ApiBearerAuth()
 export class SmartMonitoringAlertsController {
-  constructor(
-    private readonly smartMonitoringAlertsService: SmartMonitoringAlertsService,
-  ) { }
+  constructor(private readonly smartMonitoringAlertsService: SmartMonitoringAlertsService) {}
 
   /**
    * Push alert data (batch operation)
@@ -39,7 +33,8 @@ export class SmartMonitoringAlertsController {
   @RequirePermissions(PERMISSIONS.SMART_MONITORING_DEVICE_ALERT.CREATE)
   @ApiOperation({
     summary: 'Push alert data (CIC 14.3HW-SW-003)',
-    description: 'Insert smart monitoring device alert data in batch. Each alert requires either siteId or cicSiteId. Request body is an array of alert objects.',
+    description:
+      'Insert smart monitoring device alert data in batch. Each alert requires either siteId or cicSiteId. Request body is an array of alert objects.',
   })
   @ApiResponse({
     status: HttpStatus.OK,
@@ -52,7 +47,41 @@ export class SmartMonitoringAlertsController {
       },
     },
   })
-  async pushAlerts(@Body() alerts: PushAlertsBatchDto) {
+  @ApiBody({
+    type: [PushAlertDto],
+    examples: {
+      Sample01: {
+        value: [
+          {
+            siteId: 'XPC-CMP',
+            cicSiteId: 1000000001,
+            deviceSn: 'DEV-SN-12345',
+            pushTime: '2024-12-04T10:30:00Z',
+            alertId: 'ALERT-20241204-001',
+            alertType: 1,
+            alertLevel: 0,
+            alertMessage: {
+              'en-HK': 'There are people in the lifting range',
+              'zh-HK': '起重範圍內有人員',
+              'zh-CN': '起重范围内有人员',
+            },
+            alertTime: '2024-12-04T10:30:00Z',
+            alertNum: 150.5,
+            metadata: {
+              notifyRecipient: {
+                StaffID: '5743763',
+                name: 'Mike',
+                phone: '65460369',
+              },
+              triggerPersonnel: 'Jack',
+              imageUrl: 'https://xxxx.jpeg',
+            },
+          },
+        ],
+      },
+    },
+  })
+  async pushAlerts(@Body(new ParseArrayPipe({ items: PushAlertDto })) alerts: PushAlertDto[]) {
     await this.smartMonitoringAlertsService.createBatch(alerts);
     return {
       code: 10000,
@@ -68,7 +97,8 @@ export class SmartMonitoringAlertsController {
   // @RequirePermissions(PERMISSIONS.SMART_MONITORING_DEVICE_ALERT.UPDATE)
   @ApiOperation({
     summary: 'Push alert handling status (CIC 14.4HW-SW-004)',
-    description: 'Update the handling status of multiple alerts in a single request. Accepts an array of alert IDs with their new status (Unprocessed/Processing/Processed) and timestamps. The endpoint requires a handleTime for completed alerts.',
+    description:
+      'Update the handling status of multiple alerts in a single request. Accepts an array of alert IDs with their new status (Unprocessed/Processing/Processed) and timestamps. The endpoint requires a handleTime for completed alerts.',
   })
   @ApiResponse({
     status: HttpStatus.OK,
@@ -81,9 +111,24 @@ export class SmartMonitoringAlertsController {
       },
     },
   })
+  @ApiBody({
+    type: [UpdateAlertHandlingStatusDto],
+    examples: {
+      Sample01: {
+        value: [
+          {
+            alertId: 'ALERT-20241204-001',
+            alertStatus: 1,
+            pushTime: '2024-12-04T10:30:00Z',
+            handleTime: '2024-12-04T10:30:00Z',
+          },
+        ],
+      },
+    },
+  })
   async pushAlertsHandlingStatus(
-    @Body(new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true }))
-    alerts: UpdateAlertHandlingStatusDto[]
+    @Body(new ParseArrayPipe({ items: UpdateAlertHandlingStatusDto }))
+    alerts: UpdateAlertHandlingStatusDto[],
   ) {
     await this.smartMonitoringAlertsService.updateHandlingStatus(alerts);
     return {
@@ -92,4 +137,3 @@ export class SmartMonitoringAlertsController {
     };
   }
 }
-

@@ -46,7 +46,7 @@ export class ConfinedSpaceMeasurementsController {
       Sample01: {
         value: [
           {
-            siteId: 'ORG-VIACT-001',
+            siteId: 'XPC-CMP',
             cicSiteId: 1000000001,
             deviceSn: 'SN-8655078237',
             pushTime: '2025-01-06T14:40:16+08:00',
@@ -58,7 +58,7 @@ export class ConfinedSpaceMeasurementsController {
             },
           },
           {
-            siteId: 'ORG-VIACT-001',
+            siteId: 'XPC-CMP',
             cicSiteId: 1000000001,
             deviceSn: 'SN-8655078237',
             pushTime: '2025-01-06T14:40:16+08:00',

@@ -10,7 +10,7 @@ import { LockKeyDevice } from 'src/database/models/lock-key-device.model';
 import { LockKeyAlert } from 'src/database/models/lock-key-alert.model';
 import { LockKeyMeasurement } from 'src/database/models/lock-key-measurement.model';
 import { AuthModule } from 'src/auth/auth.module';
-import { OrganizationsModule } from '../organizations/organizations.module';
+import { SitesModule } from '../sites/sites.module';
 
 /**
  * Module for Lock & Key System device data, alerts, and measurements
@@ -24,7 +24,7 @@ import { OrganizationsModule } from '../organizations/organizations.module';
       LockKeyMeasurement,
     ]),
     AuthModule,
-    OrganizationsModule,
+    SitesModule,
   ],
   controllers: [
     LockKeyDevicesController,

@@ -31,6 +31,9 @@ import { EPermitAlert } from './models/e-permit-alert.model';
 import { DigitalTrackingDevice } from './models/digital-tracking-device.model';
 import { DigitalTrackingAlert } from './models/digital-tracking-alert.model';
 import { VrSafetyTrainingSession } from './models/vr-safety-training-session.model';
+import { Company } from './models/company.model';
+// import { CompaniesUsers } from './models/companies-users.model';
+// import { CompanySetting } from './models/company-setting.model';
 
 @Module({
   imports: [
@@ -74,6 +77,9 @@ import { VrSafetyTrainingSession } from './models/vr-safety-training-session.mod
           DigitalTrackingDevice,
           DigitalTrackingAlert,
           VrSafetyTrainingSession,
+          Company,
+          // CompaniesUsers,
+          // CompanySetting,
         ],
         autoLoadModels: configService.get<string>('NODE_ENV') === 'development' ? true : false,
         synchronize: configService.get<boolean>('DB_SYNC', false),
@@ -90,5 +96,3 @@ import { VrSafetyTrainingSession } from './models/vr-safety-training-session.mod
   ],
 })
 export class DatabaseModule {}
-
-

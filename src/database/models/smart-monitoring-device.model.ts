@@ -1,12 +1,4 @@
-import {
-  Table,
-  Column,
-  Model,
-  DataType,
-  CreatedAt,
-  UpdatedAt,
-  Index,
-} from 'sequelize-typescript';
+import { Table, Column, Model, DataType, CreatedAt, UpdatedAt, Index } from 'sequelize-typescript';
 
 /**
  * Worker context information
@@ -29,17 +21,14 @@ export interface WorkerContext {
   timestamps: true,
   indexes: [
     {
-      name: 'idx_device_sn',
-      unique: true,
-      fields: ['deviceSn'],
-    },
-    {
       name: 'idx_site_id',
-      fields: ['siteId'],
+      fields: ['siteId', 'deviceSn'],
+      unique: true,
     },
     {
       name: 'idx_cic_site_id',
-      fields: ['cicSiteId'],
+      fields: ['cicSiteId', 'deviceSn'],
+      unique: true,
     },
     {
       name: 'idx_push_time',
@@ -117,4 +106,3 @@ export class SmartMonitoringDevice extends Model {
     return values;
   }
 }
-

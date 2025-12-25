@@ -1,7 +1,7 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { ScaffoldCouplerMeasurement } from 'src/database/models/scaffold-coupler-measurement.model';
-import { OrganizationsService } from '../../organizations/organizations.service';
+import { SitesService } from '../../sites/sites.service';
 import { PushScaffoldCouplerMeasurementDto } from '../dto/push.scaffold-coupler-measurement.param.dto';
 import { ScaffoldCouplerDevicesService } from './scaffold-coupler-devices.service';
 
@@ -14,7 +14,7 @@ export class ScaffoldCouplerMeasurementsService {
   constructor(
     @InjectModel(ScaffoldCouplerMeasurement)
     private readonly measurementModel: typeof ScaffoldCouplerMeasurement,
-    private readonly organizationsService: OrganizationsService,
+    private readonly sitesService: SitesService,
     private readonly scaffoldCouplerDevicesService: ScaffoldCouplerDevicesService,
   ) {}
 
@@ -28,14 +28,14 @@ export class ScaffoldCouplerMeasurementsService {
       await this.scaffoldCouplerDevicesService.validateDeviceSns(uniqueDeviceSns);
     }
 
-    const resolvedOrgs = await this.organizationsService.batchResolveOrganizationIds(
+    const resolvedSites = await this.sitesService.batchResolveSiteIds(
       measurements.map((dto) => ({ siteId: dto.siteId, cicSiteId: dto.cicSiteId })),
     );
 
     const resolvedMeasurements = measurements.map((dto, index) => {
       return {
-        siteId: resolvedOrgs[index].siteId,
-        cicSiteId: resolvedOrgs[index].cicSiteId,
+        siteId: resolvedSites[index].siteId,
+        cicSiteId: resolvedSites[index].cicSiteId,
         deviceSn: dto.deviceSn,
         pushTime: new Date(dto.pushTime),
         measurementType: dto.measurement.type,

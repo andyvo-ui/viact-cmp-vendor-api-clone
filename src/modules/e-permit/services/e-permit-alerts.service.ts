@@ -4,7 +4,7 @@ import { EPermitAlert } from 'src/database/models/e-permit-alert.model';
 import { PushEPermitAlertDto } from '../dto/push-alert.dto';
 import { UpdateAlertHandlingStatusDto } from 'src/common/dto/update.alert-handling-status.param.dto';
 import { AlertStatus } from 'src/common/enums/alert-status.enum';
-import { OrganizationsService } from '../../organizations/organizations.service';
+import { SitesService } from '../../sites/sites.service';
 
 /**
  * Service for managing E-Permit Alert data
@@ -18,7 +18,7 @@ export class EPermitAlertsService {
   constructor(
     @InjectModel(EPermitAlert)
     private alertModel: typeof EPermitAlert,
-    private organizationsService: OrganizationsService,
+    private sitesService: SitesService,
   ) {}
 
   /**
@@ -55,14 +55,14 @@ export class EPermitAlertsService {
 
     await this.validateAlertIds(uniqueAlertIds);
 
-    const resolvedOrgs = await this.organizationsService.batchResolveOrganizationIds(
+    const resolvedSites = await this.sitesService.batchResolveSiteIds(
       alerts.map((dto) => ({ siteId: dto.siteId, cicSiteId: dto.cicSiteId })),
     );
 
     const resolvedAlerts = alerts.map((dto, index) => {
       return {
-        siteId: resolvedOrgs[index].siteId,
-        cicSiteId: resolvedOrgs[index].cicSiteId,
+        siteId: resolvedSites[index].siteId,
+        cicSiteId: resolvedSites[index].cicSiteId,
         epermitId: dto.epermitId,
         pushTime: new Date(dto.pushTime),
         alertId: dto.alertId,

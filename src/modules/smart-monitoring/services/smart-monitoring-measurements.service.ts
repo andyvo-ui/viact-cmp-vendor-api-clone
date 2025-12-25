@@ -3,6 +3,7 @@ import { InjectModel } from '@nestjs/sequelize';
 import { SmartMonitoringDeviceMeasurement } from 'src/database/models/smart-monitoring-device-measurement.model';
 import { OrganizationsService } from '../../organizations/organizations.service';
 import { SmartMonitoringDevicesService } from './smart-monitoring-devices.service';
+import { SitesService } from 'src/modules/sites/sites.service';
 import { PushMeasurementDto } from '../dto/push.measurement.param.dto';
 import { PushMeasurementsBatchDto } from '../dto/push.measurements-batch.param.dto';
 
@@ -12,193 +13,138 @@ import { PushMeasurementsBatchDto } from '../dto/push.measurements-batch.param.d
  */
 @Injectable()
 export class SmartMonitoringMeasurementsService {
-	constructor(
-		@InjectModel(SmartMonitoringDeviceMeasurement)
-		private measurementModel: typeof SmartMonitoringDeviceMeasurement,
-		private organizationsService: OrganizationsService,
-		private smartMonitoringDevicesService: SmartMonitoringDevicesService,
-	) { }
+  constructor(
+    @InjectModel(SmartMonitoringDeviceMeasurement)
+    private measurementModel: typeof SmartMonitoringDeviceMeasurement,
+    private organizationsService: OrganizationsService,
+    private smartMonitoringDevicesService: SmartMonitoringDevicesService,
+    private sitesService: SitesService,
+  ) {}
 
-	/**
-	 * Normalize dataType to capitalized format (String, Number, Integer)
-	 */
-	private normalizeDataType(dataType: string): string {
-		const normalized = dataType.toLowerCase();
-		if (normalized === 'string') return 'String';
-		if (normalized === 'number') return 'Number';
-		if (normalized === 'integer') return 'Integer';
-		return dataType; // Return as-is if not recognized
-	}
+  /**
+   * Normalize dataType to capitalized format (String, Number, Integer)
+   */
+  private normalizeDataType(dataType: string): string {
+    const normalized = dataType.toLowerCase();
+    if (normalized === 'string') return 'String';
+    if (normalized === 'number') return 'Number';
+    if (normalized === 'integer') return 'Integer';
+    return dataType; // Return as-is if not recognized
+  }
 
-	/**
-	 * Create a single measurement record
-	 * Validates siteId or cicSiteId exists before creating
-	 */
-	private async createSingleMeasurement(
-		siteId: string | undefined,
-		cicSiteId: number | undefined,
-		deviceSn: string,
-		pushTime: Date,
-		measurementItem: any,
-		metadata: any,
-	): Promise<SmartMonitoringDeviceMeasurement> {
-		// Create measurement record
-		const measurement = await this.measurementModel.create({
-			siteId,
-			cicSiteId,
-			deviceSn,
-			pushTime,
-			measurementType: measurementItem.type,
-			dataType: this.normalizeDataType(measurementItem.dataType),
-			value: measurementItem.value,
-			unit: measurementItem.unit,
-			metadata: metadata || null,
-		});
+  /**
+   * Create a single measurement record
+   * Validates siteId or cicSiteId exists before creating
+   */
+  private async createSingleMeasurement(
+    siteId: string | undefined,
+    cicSiteId: number | undefined,
+    deviceSn: string,
+    pushTime: Date,
+    measurementItem: any,
+    metadata: any,
+  ): Promise<SmartMonitoringDeviceMeasurement> {
+    // Create measurement record
+    const measurement = await this.measurementModel.create({
+      siteId,
+      cicSiteId,
+      deviceSn,
+      pushTime,
+      measurementType: measurementItem.type,
+      dataType: this.normalizeDataType(measurementItem.dataType),
+      value: measurementItem.value,
+      unit: measurementItem.unit,
+      metadata: metadata || null,
+    });
 
-		return measurement;
-	}
+    return measurement;
+  }
 
-	/**
-	 * Create measurement records from a DTO
-	 * Validates siteId or cicSiteId exists before creating
-	 * Creates one record per measurement in the measurement array
-	 */
-	async create(measurementDto: PushMeasurementDto): Promise<SmartMonitoringDeviceMeasurement[]> {
-		// Validate that at least one of siteId or cicSiteId is provided
-		if (!measurementDto.siteId && !measurementDto.cicSiteId) {
-			throw new BadRequestException('Either siteId or cicSiteId is required');
-		}
+  /**
+   * Batch create measurement records
+   * Validates all siteIds, cicSiteIds, and deviceSns exist before processing
+   * Processes multiple measurements sequentially
+   */
+  async createBatch(
+    measurements: PushMeasurementDto[],
+  ): Promise<SmartMonitoringDeviceMeasurement[]> {
+    // Collect all unique siteIds from the batch
+    const uniqueSiteIds = [
+      ...new Set(
+        measurements.map((dto) => dto.siteId).filter((id): id is string => id !== undefined),
+      ),
+    ];
 
-		// Validate siteId exists if provided
-		if (measurementDto.siteId) {
-			try {
-				await this.organizationsService.findOne(measurementDto.siteId);
-			} catch (error) {
-				if (error instanceof NotFoundException) {
-					throw new BadRequestException(
-						`Invalid siteId: ${measurementDto.siteId}. Please ensure the siteId exists in the organizations table.`,
-					);
-				}
-				throw error;
-			}
-		}
+    // Collect all unique cicSiteIds from the batch (filter out undefined/null)
+    const uniqueCicSiteIds = [
+      ...new Set(
+        measurements
+          .map((dto) => dto.cicSiteId)
+          .filter((id): id is number => id !== undefined && id !== null),
+      ),
+    ];
 
-		// Validate cicSiteId exists if provided
-		if (measurementDto.cicSiteId) {
-			try {
-				await this.organizationsService.findByCicSiteId(measurementDto.cicSiteId);
-			} catch (error) {
-				if (error instanceof NotFoundException) {
-					throw new BadRequestException(
-						`Invalid cicSiteId: ${measurementDto.cicSiteId}. Please ensure the cicSiteId exists in the organizations table.`,
-					);
-				}
-				throw error;
-			}
-		}
+    // Collect all unique deviceSns from the batch
+    const uniqueDeviceSns = [...new Set(measurements.map((dto) => dto.deviceSn))];
 
-		// Parse pushTime to Date
-		const pushTime = new Date(measurementDto.pushTime);
-		if (isNaN(pushTime.getTime())) {
-			throw new BadRequestException('Invalid pushTime format. Must be ISO 8601 format');
-		}
+    // Validate all siteIds exist in the database
+    if (uniqueSiteIds.length > 0) {
+      await this.sitesService.validateSiteIds(uniqueSiteIds);
+    }
 
-		// Create one record per measurement in the array
-		const results: SmartMonitoringDeviceMeasurement[] = [];
-		for (const measurementItem of measurementDto.measurement) {
-			const measurement = await this.createSingleMeasurement(
-				measurementDto.siteId,
-				measurementDto.cicSiteId,
-				measurementDto.deviceSn,
-				pushTime,
-				measurementItem,
-				measurementDto.metadata,
-			);
-			results.push(measurement);
-		}
+    // Validate all cicSiteIds exist in the database if provided
+    if (uniqueCicSiteIds.length > 0) {
+      await this.sitesService.validateCicSiteIds(uniqueCicSiteIds);
+    }
 
-		return results;
-	}
+    // Validate all deviceSns exist in the database
+    if (uniqueDeviceSns.length > 0) {
+      await this.validateDeviceSns(uniqueDeviceSns);
+    }
 
-	/**
-	 * Batch create measurement records
-	 * Validates all siteIds, cicSiteIds, and deviceSns exist before processing
-	 * Processes multiple measurements sequentially
-	 */
-	async createBatch({ measurements }: PushMeasurementsBatchDto): Promise<SmartMonitoringDeviceMeasurement[]> {
-		// Collect all unique siteIds from the batch
-		const uniqueSiteIds = [
-			...new Set(measurements.map(dto => dto.siteId).filter((id): id is string => id !== undefined)),
-		];
+    const [siteIds, cicSiteIds] = await this.sitesService.batchResolveSiteIds(
+      measurements.map((dto) => ({ siteId: dto.siteId, cicSiteId: dto.cicSiteId })),
+    );
 
-		// Collect all unique cicSiteIds from the batch (filter out undefined/null)
-		const uniqueCicSiteIds = [
-			...new Set(measurements.map(dto => dto.cicSiteId).filter((id): id is number => id !== undefined && id !== null)),
-		];
+    const payloads: Partial<SmartMonitoringDeviceMeasurement>[] = measurements.map(
+      (dto, index) => ({
+        siteId: siteIds[index],
+        cicSiteId: cicSiteIds[index],
+        ...dto,
+        pushTime: new Date(dto.pushTime),
+      }),
+    );
 
-		// Collect all unique deviceSns from the batch
-		const uniqueDeviceSns = [
-			...new Set(measurements.map(dto => dto.deviceSn)),
-		];
+    return this.measurementModel.bulkCreate(payloads, {
+      updateOnDuplicate: ['measurementType', 'dataType', 'value', 'unit', 'metadata', 'pushTime'],
+    });
+  }
 
-		// Validate all siteIds exist in the database
-		if (uniqueSiteIds.length > 0) {
-			await this.organizationsService.validateSiteIds(uniqueSiteIds);
-		}
+  /**
+   * Validate that all deviceSns exist in the smart_monitoring_devices table
+   */
+  private async validateDeviceSns(deviceSns: string[]): Promise<void> {
+    const invalidDeviceSns: string[] = [];
 
-		// Validate all cicSiteIds exist in the database if provided
-		if (uniqueCicSiteIds.length > 0) {
-			await this.organizationsService.validateCicSiteIds(uniqueCicSiteIds);
-		}
+    // Check each deviceSn
+    for (const deviceSn of deviceSns) {
+      try {
+        await this.smartMonitoringDevicesService.findByDeviceSn(deviceSn);
+      } catch (error) {
+        if (error instanceof NotFoundException) {
+          invalidDeviceSns.push(deviceSn);
+        } else {
+          // Re-throw if it's not a NotFoundException
+          throw error;
+        }
+      }
+    }
 
-		// Validate all deviceSns exist in the database
-		if (uniqueDeviceSns.length > 0) {
-			await this.validateDeviceSns(uniqueDeviceSns);
-		}
-
-		// Process each measurement DTO in the batch
-		const results: SmartMonitoringDeviceMeasurement[] = [];
-		for (const dto of measurements) {
-			// Validate that at least one of siteId or cicSiteId is provided
-			if (!dto.siteId && !dto.cicSiteId) {
-				throw new BadRequestException('Either siteId or cicSiteId is required for each measurement');
-			}
-
-			// Create all measurements for this DTO (one per item in the measurement array)
-			const measurements = await this.create(dto);
-			results.push(...measurements);
-		}
-
-		return results;
-	}
-
-
-	/**
-	 * Validate that all deviceSns exist in the smart_monitoring_devices table
-	 */
-	private async validateDeviceSns(deviceSns: string[]): Promise<void> {
-		const invalidDeviceSns: string[] = [];
-
-		// Check each deviceSn
-		for (const deviceSn of deviceSns) {
-			try {
-				await this.smartMonitoringDevicesService.findByDeviceSn(deviceSn);
-			} catch (error) {
-				if (error instanceof NotFoundException) {
-					invalidDeviceSns.push(deviceSn);
-				} else {
-					// Re-throw if it's not a NotFoundException
-					throw error;
-				}
-			}
-		}
-
-		// If any deviceSns are invalid, throw a BadRequestException with all invalid IDs
-		if (invalidDeviceSns.length > 0) {
-			throw new BadRequestException(
-				`Invalid deviceSn(s): ${invalidDeviceSns.join(', ')}. Please ensure all deviceSns exist in the smart_monitoring_devices table.`,
-			);
-		}
-	}
+    // If any deviceSns are invalid, throw a BadRequestException with all invalid IDs
+    if (invalidDeviceSns.length > 0) {
+      throw new BadRequestException(
+        `Invalid deviceSn(s): ${invalidDeviceSns.join(', ')}. Please ensure all deviceSns exist in the smart_monitoring_devices table.`,
+      );
+    }
+  }
 }
-

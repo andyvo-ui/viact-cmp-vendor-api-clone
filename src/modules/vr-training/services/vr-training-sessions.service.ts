@@ -1,7 +1,7 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { VrSafetyTrainingSession } from 'src/database/models/vr-safety-training-session.model';
-import { OrganizationsService } from '../../organizations/organizations.service';
+import { SitesService } from '../../sites/sites.service';
 import { PushVrTrainingSessionDto } from '../dto/push.vr-training-session.dto';
 
 @Injectable()
@@ -9,7 +9,7 @@ export class VrTrainingSessionsService {
   constructor(
     @InjectModel(VrSafetyTrainingSession)
     private readonly sessionModel: typeof VrSafetyTrainingSession,
-    private readonly organizationsService: OrganizationsService,
+    private readonly sitesService: SitesService,
   ) {}
 
   async upsertBatch(sessions: PushVrTrainingSessionDto[]): Promise<void> {
@@ -21,13 +21,13 @@ export class VrTrainingSessionsService {
       throw new BadRequestException('Duplicate trainingId detected in request body');
     }
 
-    const resolvedOrgs = await this.organizationsService.batchResolveOrganizationIds(
+    const resolvedSites = await this.sitesService.batchResolveSiteIds(
       sessions.map((dto) => ({ siteId: dto.siteId, cicSiteId: dto.cicSiteId })),
     );
     const resolvedSessions = sessions.map((dto, index) => ({
       ...dto,
-      siteId: resolvedOrgs[index].siteId,
-      cicSiteId: resolvedOrgs[index].cicSiteId,
+      siteId: resolvedSites[index].siteId,
+      cicSiteId: resolvedSites[index].cicSiteId,
     }));
     const payload = resolvedSessions.map((session) => ({
       siteId: session.siteId,

@@ -1,7 +1,7 @@
 import { Injectable, BadRequestException, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { ConfinedSpaceMeasurement } from 'src/database/models/confined-space-measurement.model';
-import { OrganizationsService } from '../../organizations/organizations.service';
+import { SitesService } from '../../sites/sites.service';
 import { ConfinedSpaceDevicesService } from './confined-space-devices.service';
 import { PushMeasurementDto } from '../dto/push.measurement.param.dto';
 
@@ -16,7 +16,7 @@ export class ConfinedSpaceMeasurementsService {
   constructor(
     @InjectModel(ConfinedSpaceMeasurement)
     private measurementModel: typeof ConfinedSpaceMeasurement,
-    private organizationsService: OrganizationsService,
+    private sitesService: SitesService,
     private confinedSpaceDevicesService: ConfinedSpaceDevicesService,
   ) {}
 
@@ -34,14 +34,14 @@ export class ConfinedSpaceMeasurementsService {
       await this.confinedSpaceDevicesService.validateDeviceSns(uniqueDeviceSns);
     }
 
-    const resolvedOrgs = await this.organizationsService.batchResolveOrganizationIds(
+    const resolvedSites = await this.sitesService.batchResolveSiteIds(
       measurements.map((dto) => ({ siteId: dto.siteId, cicSiteId: dto.cicSiteId })),
     );
 
     const resolvedMeasurements = measurements.map((dto, index) => {
       return {
-        siteId: resolvedOrgs[index].siteId,
-        cicSiteId: resolvedOrgs[index].cicSiteId,
+        siteId: resolvedSites[index].siteId,
+        cicSiteId: resolvedSites[index].cicSiteId,
         deviceSn: dto.deviceSn,
         pushTime: new Date(dto.pushTime),
         measurementType: dto.measurement.type,

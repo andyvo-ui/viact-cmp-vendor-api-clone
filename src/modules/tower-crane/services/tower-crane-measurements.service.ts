@@ -3,6 +3,7 @@ import { InjectModel } from '@nestjs/sequelize';
 import { TowerCraneMeasurement } from 'src/database/models/tower-crane-measurement.model';
 import { OrganizationsService } from '../../organizations/organizations.service';
 import { TowerCraneDevicesService } from './tower-crane-devices.service';
+import { SitesService } from 'src/modules/sites/sites.service';
 import { PushTowerCraneMeasurementDto } from '../dto/push.tower-crane-measurement.param.dto';
 
 /**
@@ -18,66 +19,8 @@ export class TowerCraneMeasurementsService {
     private measurementModel: typeof TowerCraneMeasurement,
     private organizationsService: OrganizationsService,
     private towerCraneDevicesService: TowerCraneDevicesService,
+    private sitesService: SitesService,
   ) {}
-
-  /**
-   * Resolve and validate cicSiteId from either siteId or cicSiteId
-   * Returns the resolved cicSiteId
-   */
-  private async resolveCicSiteId(
-    siteId: string | undefined,
-    cicSiteId: number | undefined,
-  ): Promise<number> {
-    // Validate that at least one is provided
-    if (!siteId && !cicSiteId) {
-      throw new BadRequestException('Either siteId or cicSiteId is required');
-    }
-
-    let finalCicSiteId: number | undefined = cicSiteId;
-
-    // If siteId is provided, get the organization and extract cicSiteId
-    if (siteId) {
-      try {
-        const organization = await this.organizationsService.findOne(siteId);
-        if (!organization.cicSiteId) {
-          throw new BadRequestException(
-            `Organization with siteId '${siteId}' does not have a cicSiteId`,
-          );
-        }
-        // Use cicSiteId from organization if not already provided
-        if (!finalCicSiteId) {
-          finalCicSiteId = organization.cicSiteId;
-        }
-      } catch (error) {
-        if (error instanceof NotFoundException) {
-          throw new BadRequestException(
-            `Invalid siteId: ${siteId}. Please ensure the siteId exists in the organizations table.`,
-          );
-        }
-        throw error;
-      }
-    }
-
-    // If cicSiteId is provided, validate it exists
-    if (cicSiteId) {
-      try {
-        await this.organizationsService.findByCicSiteId(cicSiteId);
-      } catch (error) {
-        if (error instanceof NotFoundException) {
-          throw new BadRequestException(
-            `Invalid cicSiteId: ${cicSiteId}. Please ensure the cicSiteId exists in the organizations table.`,
-          );
-        }
-        throw error;
-      }
-    }
-
-    if (!finalCicSiteId) {
-      throw new BadRequestException('Unable to resolve cicSiteId');
-    }
-
-    return finalCicSiteId;
-  }
 
   /**
    * Batch create measurement records
@@ -110,12 +53,12 @@ export class TowerCraneMeasurementsService {
 
     // Validate all siteIds exist in the database
     if (uniqueSiteIds.length > 0) {
-      await this.organizationsService.validateSiteIds(uniqueSiteIds);
+      await this.sitesService.validateSiteIds(uniqueSiteIds);
     }
 
     // Validate all cicSiteIds exist in the database if provided
     if (uniqueCicSiteIds.length > 0) {
-      await this.organizationsService.validateCicSiteIds(uniqueCicSiteIds);
+      await this.sitesService.validateCicSiteIds(uniqueCicSiteIds);
     }
 
     // Validate all deviceSns exist in the database

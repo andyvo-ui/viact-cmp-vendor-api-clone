@@ -11,6 +11,7 @@ import { AiMonitoringDeviceAlert } from 'src/database/models/ai-monitoring-alert
 import { AiMonitoringMeasurement } from 'src/database/models/ai-monitoring-measurement.model';
 import { AuthModule } from '../../auth/auth.module';
 import { OrganizationsModule } from '../organizations/organizations.module';
+import { SitesModule } from '../sites/sites.module';
 
 /**
  * Module for AI Monitoring device data, alerts, and measurements
@@ -20,6 +21,7 @@ import { OrganizationsModule } from '../organizations/organizations.module';
     SequelizeModule.forFeature([AiMonitoringDevice, AiMonitoringDeviceAlert, AiMonitoringMeasurement]),
     AuthModule,
     OrganizationsModule,
+    SitesModule,
   ],
   controllers: [AiMonitoringDevicesController, AiMonitoringAlertsController, AiMonitoringMeasurementsController],
   providers: [AiMonitoringDevicesService, AiMonitoringAlertsService, AiMonitoringMeasurementsService],

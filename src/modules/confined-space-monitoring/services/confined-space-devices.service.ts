@@ -1,7 +1,7 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { ConfinedSpaceDevice } from 'src/database/models/confined-space-device.model';
-import { OrganizationsService } from '../../organizations/organizations.service';
+import { SitesService } from '../../sites/sites.service';
 import { UpsertDeviceDto } from '../dto/upsert.device.param.dto';
 
 /**
@@ -13,7 +13,7 @@ export class ConfinedSpaceDevicesService {
   constructor(
     @InjectModel(ConfinedSpaceDevice)
     private readonly deviceModel: typeof ConfinedSpaceDevice,
-    private readonly organizationsService: OrganizationsService,
+    private readonly sitesService: SitesService,
   ) {}
 
   /**
@@ -25,14 +25,14 @@ export class ConfinedSpaceDevicesService {
       throw new BadRequestException('Request body must be a non-empty array of devices');
     }
 
-    const resolvedOrgs = await this.organizationsService.batchResolveOrganizationIds(
+    const resolvedSites = await this.sitesService.batchResolveSiteIds(
       dtos.map((dto) => ({ siteId: dto.siteId, cicSiteId: dto.cicSiteId })),
     );
 
     const resolvedDtos = dtos.map((dto, index) => {
       return {
-        siteId: resolvedOrgs[index].siteId,
-        cicSiteId: resolvedOrgs[index].cicSiteId,
+        siteId: resolvedSites[index].siteId,
+        cicSiteId: resolvedSites[index].cicSiteId,
         deviceSn: dto.deviceSn,
         deviceName: dto.deviceName,
         spaceName: dto.spaceName,

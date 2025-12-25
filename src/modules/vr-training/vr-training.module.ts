@@ -3,10 +3,10 @@ import { SequelizeModule } from '@nestjs/sequelize';
 import { VrSafetyTrainingSession } from 'src/database/models/vr-safety-training-session.model';
 import { VrTrainingSessionsController } from './controllers/vr-training-sessions.controller';
 import { VrTrainingSessionsService } from './services/vr-training-sessions.service';
-import { OrganizationsModule } from '../organizations/organizations.module';
+import { SitesModule } from '../sites/sites.module';
 
 @Module({
-  imports: [SequelizeModule.forFeature([VrSafetyTrainingSession]), OrganizationsModule],
+  imports: [SequelizeModule.forFeature([VrSafetyTrainingSession]), SitesModule],
   controllers: [VrTrainingSessionsController],
   providers: [VrTrainingSessionsService],
 })

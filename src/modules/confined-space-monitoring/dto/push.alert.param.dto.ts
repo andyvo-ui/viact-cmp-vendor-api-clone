@@ -20,7 +20,7 @@ import { ConfinedSpaceAlertType } from '../enums/alert-type.enum';
 export class PushAlertDto {
   @ApiProperty({
     description: 'Site ID - either siteId or cicSiteId is required',
-    example: 'ORG-VIACT-001',
+    example: 'XPC-CMP',
     required: false,
   })
   @IsString()

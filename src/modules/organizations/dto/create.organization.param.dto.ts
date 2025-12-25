@@ -20,39 +20,12 @@ import { OrganizationType } from 'src/database/models/organization.model';
  */
 export class CreateOrganizationDto {
   @ApiProperty({
-    description: 'Internal system key for the site/organization (auto-generated if not provided)',
-    example: 'ORG-001',
-    required: false,
-  })
-  @IsString()
-  @IsOptional()
-  siteId?: string;
-
-  @ApiProperty({
-    description: 'Universal industry-standard key (CIC Site ID) - preferred for cross-platform compatibility',
-    example: 1234567890,
-    required: false,
-  })
-  @IsNumber()
-  @IsOptional()
-  cicSiteId?: number;
-
-  @ApiProperty({
     description: 'Organization type: 1=Organization, 2=Project, 3=Department',
     example: OrganizationType.ORGANIZATION,
     enum: OrganizationType,
   })
   @IsEnum(OrganizationType)
   type: OrganizationType;
-
-  @ApiProperty({
-    description: 'Parent organization siteId - null for top-level organizations',
-    example: 'ORG-001',
-    required: false,
-  })
-  @IsString()
-  @IsOptional()
-  parentId?: string;
 
   @ApiProperty({
     description: 'Full name of the organization/site',

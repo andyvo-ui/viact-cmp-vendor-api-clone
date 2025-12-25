@@ -101,8 +101,6 @@ export class QueryOrganizationDto {
  * Response DTO for organization with nested subOrgs
  */
 export class OrganizationResponseDto {
-  siteId: string;
-  cicSiteId?: number;
   type: OrganizationType;
   parentId?: string;
   path?: string;

@@ -52,7 +52,7 @@ export class EPermitController {
       Sample01: {
         value: [
           {
-            siteId: 'ORG-VIACT-001',
+            siteId: 'XPC-CMP',
             cicSiteId: 1000000001,
             epermitId: '8403438443',
             epermitName: 'xxx e-permit 1',
@@ -62,7 +62,7 @@ export class EPermitController {
             createTime: '2025-01-03T10:19:32+08:00',
           },
           {
-            siteId: 'ORG-VIACT-001',
+            siteId: 'XPC-CMP',
             cicSiteId: 1000000001,
             epermitId: '8403438444',
             epermitName: 'xxx E-permit2',
@@ -130,7 +130,7 @@ export class EPermitController {
       Sample01: {
         value: [
           {
-            siteId: 'ORG-VIACT-001',
+            siteId: 'XPC-CMP',
             cicSiteId: 1000000001,
             epermitId: '8403438443',
             pushTime: '2025-01-10T15:41:43+08:00',
@@ -152,7 +152,7 @@ export class EPermitController {
             },
           },
           {
-            siteId: 'ORG-VIACT-001',
+            siteId: 'XPC-CMP',
             cicSiteId: 1000000001,
             epermitId: '8403438444',
             pushTime: '2025-01-10T16:00:00+08:00',

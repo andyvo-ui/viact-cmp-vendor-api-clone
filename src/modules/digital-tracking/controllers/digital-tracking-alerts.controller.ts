@@ -46,7 +46,7 @@ export class DigitalTrackingAlertsController {
       Sample01: {
         value: [
           {
-            siteId: 'ORG-VIACT-001',
+            siteId: 'XPC-CMP',
             cicSiteId: 1000000001,
             deviceSn: '9125-0007',
             pushTime: '2025-01-10T15:41:43+08:00',

@@ -1,7 +1,7 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { LockKeyDevice } from 'src/database/models/lock-key-device.model';
-import { OrganizationsService } from '../../organizations/organizations.service';
+import { SitesService } from '../../sites/sites.service';
 import { UpsertDeviceDto } from '../dto/upsert.device.param.dto';
 import { LocationType } from '../enums/location-type.enum';
 
@@ -14,7 +14,7 @@ export class LockKeyDevicesService {
   constructor(
     @InjectModel(LockKeyDevice)
     private readonly deviceModel: typeof LockKeyDevice,
-    private readonly organizationsService: OrganizationsService,
+    private readonly sitesService: SitesService,
   ) {}
 
   /**
@@ -69,14 +69,14 @@ export class LockKeyDevicesService {
 
     dtos.forEach((dto) => this.validateLocationMetadata(dto));
 
-    const resolvedOrgs = await this.organizationsService.batchResolveOrganizationIds(
+    const resolvedSites = await this.sitesService.batchResolveSiteIds(
       dtos.map((dto) => ({ siteId: dto.siteId, cicSiteId: dto.cicSiteId })),
     );
 
     const resolvedDtos = dtos.map((dto, index) => {
       return {
-        siteId: resolvedOrgs[index].siteId,
-        cicSiteId: resolvedOrgs[index].cicSiteId,
+        siteId: resolvedSites[index].siteId,
+        cicSiteId: resolvedSites[index].cicSiteId,
         deviceSn: dto.deviceSn,
         deviceName: dto.deviceName,
         lockType: dto.lockType,

@@ -11,6 +11,7 @@ import { MobilePlantDeviceAlert } from 'src/database/models/mobile-plant-alert.m
 import { MobilePlantMeasurement } from 'src/database/models/mobile-plant-measurement.model';
 import { AuthModule } from 'src/auth/auth.module';
 import { OrganizationsModule } from '../organizations/organizations.module';
+import { SitesModule } from '../sites/sites.module';
 
 /**
  * Module for Mobile Plant device data, alerts, and measurements
@@ -20,6 +21,7 @@ import { OrganizationsModule } from '../organizations/organizations.module';
     SequelizeModule.forFeature([MobilePlantDevice, MobilePlantDeviceAlert, MobilePlantMeasurement]),
     AuthModule,
     OrganizationsModule,
+    SitesModule,
   ],
   controllers: [MobilePlantDevicesController, MobilePlantAlertsController, MobilePlantMeasurementsController],
   providers: [MobilePlantDevicesService, MobilePlantAlertsService, MobilePlantMeasurementsService],

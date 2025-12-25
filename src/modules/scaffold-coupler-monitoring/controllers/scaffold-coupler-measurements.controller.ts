@@ -46,7 +46,7 @@ export class ScaffoldCouplerMeasurementsController {
       Sample01: {
         value: [
           {
-            siteId: 'ORG-VIACT-001',
+            siteId: 'XPC-CMP',
             cicSiteId: 1000000001,
             deviceSn: 'C-N-5-02',
             pushTime: '2025-01-06T14:40:16+08:00',

@@ -45,7 +45,7 @@ export class LockKeyAlertsController {
       Sample01: {
         value: [
           {
-            siteId: 'ORG-VIACT-001',
+            siteId: 'XPC-CMP',
             cicSiteId: 1000000001,
             deviceSn: 'HCMJAE91J00061266',
             pushTime: '2025-04-21T15:41:43+08:00',
@@ -67,7 +67,7 @@ export class LockKeyAlertsController {
             },
           },
           {
-            siteId: 'ORG-VIACT-001',
+            siteId: 'XPC-CMP',
             cicSiteId: 1000000001,
             deviceSn: 'HCMJAE91J00061267',
             pushTime: '2025-04-21T15:41:43+08:00',

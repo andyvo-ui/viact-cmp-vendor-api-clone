@@ -1,8 +1,8 @@
 import { Injectable, BadRequestException, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { TowerCraneDevice } from 'src/database/models/tower-crane-device.model';
-import { OrganizationsService } from '../../organizations/organizations.service';
 import { PushTowerCraneDeviceDto } from '../dto/push.tower-crane-device.param.dto';
+import { SitesService } from 'src/modules/sites/sites.service';
 
 /**
  * Service for managing Tower Crane device data
@@ -14,22 +14,8 @@ export class TowerCraneDevicesService {
   constructor(
     @InjectModel(TowerCraneDevice)
     private readonly towerCraneDeviceModel: typeof TowerCraneDevice,
-    private readonly organizationsService: OrganizationsService,
+    private readonly sitesService: SitesService,
   ) {}
-
-  private async resolveOrganizationIds(
-    dto: PushTowerCraneDeviceDto,
-  ): Promise<{ siteId: string; cicSiteId?: number }> {
-    const org = await this.organizationsService.findOne(dto.siteId);
-
-    if (dto.cicSiteId && org.cicSiteId && org.cicSiteId !== dto.cicSiteId) {
-      throw new BadRequestException(
-        `Provided cicSiteId '${dto.cicSiteId}' does not match organization '${dto.siteId}'`,
-      );
-    }
-
-    return { siteId: org.siteId, cicSiteId: dto.cicSiteId ?? org.cicSiteId };
-  }
 
   async upsertDevices(dtos: PushTowerCraneDeviceDto[]): Promise<TowerCraneDevice[]> {
     if (!Array.isArray(dtos) || dtos.length === 0) {
@@ -45,60 +31,30 @@ export class TowerCraneDevicesService {
       ),
     ];
 
-    // Preload organizations for siteId validation and mapping
-    let siteIdOrganizations: any[] = [];
-    // Validate all siteIds exist using a single query
+    // Validate all siteIds exist in the database
     if (uniqueSiteIds.length > 0) {
-      siteIdOrganizations = await this.organizationsService.findManyBySiteIds(uniqueSiteIds);
-      const existingSiteIdSet = new Set(siteIdOrganizations.map((org) => org.siteId));
-      const invalidSiteIds = uniqueSiteIds.filter((siteId) => !existingSiteIdSet.has(siteId));
-
-      if (invalidSiteIds.length > 0) {
-        throw new BadRequestException(
-          `Invalid siteId(s): ${invalidSiteIds.join(
-            ', ',
-          )}. Please ensure all siteIds exist in the organizations table.`,
-        );
-      }
+      await this.sitesService.validateSiteIds(uniqueSiteIds);
     }
 
-    // Preload organizations for cicSiteId validation and mapping
-    let cicSiteIdOrganizations: any[] = [];
-    // Validate all cicSiteIds exist using a single query
+    // Validate all cicSiteIds exist in the database if provided (reusing SitesService)
     if (uniqueCicSiteIds.length > 0) {
-      cicSiteIdOrganizations =
-        await this.organizationsService.findManyByCicSiteIds(uniqueCicSiteIds);
-      const existingCicSiteIdSet = new Set(
-        cicSiteIdOrganizations
-          .map((org) => org.cicSiteId)
-          .filter((id): id is number => id !== null && id !== undefined),
-      );
-      const invalidCicSiteIds = uniqueCicSiteIds.filter((id) => !existingCicSiteIdSet.has(id));
-
-      if (invalidCicSiteIds.length > 0) {
-        throw new BadRequestException(
-          `Invalid cicSiteId(s): ${invalidCicSiteIds.join(
-            ', ',
-          )}. Please ensure all cicSiteIds exist in the organizations table.`,
-        );
-      }
+      await this.sitesService.validateCicSiteIds(uniqueCicSiteIds);
     }
+
+    const [siteIds, cicSiteIds] = await this.sitesService.batchResolveSiteIds(
+      dtos.map((dto) => ({ siteId: dto.siteId, cicSiteId: dto.cicSiteId })),
+    );
 
     // Prepare payloads for bulk upsert
-    const payloads: Partial<TowerCraneDevice>[] = dtos.map((dto) => {
-      const pushTime = new Date(dto.pushTime);
-      if (isNaN(pushTime.getTime())) {
-        throw new BadRequestException('Invalid pushTime format. Must be ISO 8601');
-      }
-
+    const payloads: Partial<TowerCraneDevice>[] = dtos.map((dto, index) => {
       return {
-        siteId: dto.siteId,
-        cicSiteId: dto.cicSiteId,
+        siteId: siteIds[index],
+        cicSiteId: cicSiteIds[index],
         deviceSn: dto.deviceSn,
         deviceName: dto.deviceName,
         machineId: dto.machineId,
         machineType: dto.machineType,
-        pushTime,
+        pushTime: new Date(dto.pushTime),
         metadata: dto.metadata,
       };
     });

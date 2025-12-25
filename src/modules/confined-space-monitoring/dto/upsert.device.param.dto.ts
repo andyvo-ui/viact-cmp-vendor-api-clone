@@ -19,7 +19,7 @@ import { LocationType } from '../enums/location-type.enum';
 export class UpsertDeviceDto {
   @ApiProperty({
     description: 'Site ID - either siteId or cicSiteId is required',
-    example: 'ORG-VIACT-001',
+    example: 'XPC-CMP',
     required: false,
   })
   @IsString()

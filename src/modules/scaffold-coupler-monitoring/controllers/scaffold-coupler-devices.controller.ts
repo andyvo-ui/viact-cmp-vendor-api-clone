@@ -43,7 +43,7 @@ export class ScaffoldCouplerDevicesController {
         value: [
           {
             deviceSn: 'C-N-5-02',
-            siteId: 'ORG-VIACT-001',
+            siteId: 'XPC-CMP',
             cicSiteId: 1000000001,
             deviceName: 'ADT44',
             deviceType: 1,

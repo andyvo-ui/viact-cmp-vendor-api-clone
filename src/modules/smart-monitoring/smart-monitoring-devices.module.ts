@@ -12,6 +12,7 @@ import { SmartMonitoringDeviceMeasurement } from 'src/database/models/smart-moni
 import { SmartMonitoringDeviceAlert } from 'src/database/models/smart-monitoring-device-alert.model';
 import { AuthModule } from 'src/auth/auth.module';
 import { OrganizationsModule } from '../organizations/organizations.module';
+import { SitesModule } from '../sites/sites.module';
 
 /**
  * Module for managing Smart Monitoring Device data
@@ -27,6 +28,7 @@ import { OrganizationsModule } from '../organizations/organizations.module';
     ]),
     AuthModule,
     OrganizationsModule,
+    SitesModule,
   ],
   controllers: [
     SmartMonitoringDevicesController,

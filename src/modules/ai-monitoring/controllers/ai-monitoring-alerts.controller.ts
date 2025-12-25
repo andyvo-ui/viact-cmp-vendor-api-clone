@@ -1,9 +1,16 @@
-import { Controller, Post, Body, HttpStatus, ParseArrayPipe } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import { Controller, Post, Body, HttpStatus, ParseArrayPipe, UseGuards } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
 import { AiMonitoringAlertsService } from '../services/ai-monitoring-alerts.service';
 import { PushAiAlertDto } from '../dto/push.ai-alert.param.dto';
 import { PushAlertVideoDto } from '../dto/push.alert-video.param.dto';
 import { UpdateAiAlertHandlingStatusDto } from '../dto/update.ai-alert-handling-status.param.dto';
+import { OAuth2Guard } from 'src/auth/guards/oauth2.guard';
+import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
+import { PERMISSIONS } from 'src/common/constants/permissions.constant';
+import { PermissionGuard } from 'src/auth/guards/permission.guard';
+import { SitesService } from 'src/modules/sites/sites.service';
+import { IOAuthUser } from 'src/common/interfaces';
+import { AuthUser } from 'src/common/decorators/auth-user.decorator';
 
 /**
  * Controller for managing AI Monitoring device alerts
@@ -11,17 +18,20 @@ import { UpdateAiAlertHandlingStatusDto } from '../dto/update.ai-alert-handling-
  */
 @ApiTags('AI Monitoring')
 @Controller('measurementTypes/AI_Monitoring')
-// @UseGuards(OAuth2Guard, PermissionsGuard)
 @ApiBearerAuth()
 export class AiMonitoringAlertsController {
-  constructor(private readonly aiMonitoringAlertsService: AiMonitoringAlertsService) {}
+  constructor(
+    private readonly aiMonitoringAlertsService: AiMonitoringAlertsService,
+    private readonly sitesService: SitesService,
+  ) {}
 
   /**
    * Push AI Monitoring alert data (batch)
    * API 17.3HW-AC-003 Push alerts data
    */
+  @UseGuards(OAuth2Guard)
+  @RequirePermissions(PERMISSIONS.AI_MONITORING_ALERT?.CREATE)
   @Post('alerts')
-  // @RequirePermissions(PERMISSIONS.AI_MONITORING_ALERT?.CREATE ?? PERMISSIONS.SMART_MONITORING_ALERT.CREATE)
   @ApiOperation({
     summary: 'Push AI Monitoring alert data (17.3HW-AC-003)',
     description:
@@ -42,8 +52,53 @@ export class AiMonitoringAlertsController {
     status: HttpStatus.BAD_REQUEST,
     description: 'Invalid request data',
   })
-  async pushAlerts(@Body(new ParseArrayPipe({ items: PushAiAlertDto })) alerts: PushAiAlertDto[]) {
-    await this.aiMonitoringAlertsService.createBatch(alerts);
+  @ApiBody({
+    type: [PushAiAlertDto],
+    examples: {
+      Sample01: {
+        value: [
+          {
+            siteId: 'XPC-CMP',
+            cicSiteId: 1000000001,
+            deviceSn: 'DEV-SN-12345',
+            pushTime: '2024-12-04T10:30:00Z',
+            alertId: 'ALERT-20241204-001',
+            alertType: 1,
+            alertLevel: 0,
+            alertMessage: {
+              'en-HK': 'There are people in the lifting range',
+              'zh-HK': '起重範圍內有人員',
+              'zh-CN': '起重范围内有人员',
+            },
+            alertTime: '2024-12-04T10:30:00Z',
+            alertNum: 150.5,
+            metadata: {
+              notifyRecipient: {
+                StaffID: '5743763',
+                name: 'Mike',
+                phone: '65460369',
+              },
+              triggerPersonnel: 'Jack',
+              imageUrl: 'https://xxxx.jpeg',
+            },
+          },
+        ],
+      },
+    },
+  })
+  async pushAlerts(
+    @Body(new ParseArrayPipe({ items: PushAiAlertDto })) alerts: PushAiAlertDto[],
+    @AuthUser() authUser: IOAuthUser,
+  ) {
+    // validate all data must be in the authorized user's site
+    await this.sitesService.isAllDataInsertForUsersSites(
+      alerts.map((dto) => {
+        return { siteId: dto.siteId, cicSiteId: dto.cicSiteId };
+      }),
+      [authUser.siteId],
+    );
+
+    await this.aiMonitoringAlertsService.createBatch(alerts, authUser.siteId);
     return {
       code: 10000,
       msg: 'success',
@@ -54,8 +109,9 @@ export class AiMonitoringAlertsController {
    * Push AI Monitoring alert video data (batch)
    * API 17.4HW-AC-004 Push alert video data
    */
+  @UseGuards(OAuth2Guard, PermissionGuard)
+  @RequirePermissions(PERMISSIONS.AI_MONITORING_ALERT?.UPDATE)
   @Post('alertsMedia')
-  // @RequirePermissions(PERMISSIONS.AI_MONITORING_ALERT?.UPDATE ?? PERMISSIONS.SMART_MONITORING_ALERT.UPDATE)
   @ApiOperation({
     summary: 'Push AI Monitoring alert video data (17.4HW-AC-004)',
     description:
@@ -80,10 +136,25 @@ export class AiMonitoringAlertsController {
     status: HttpStatus.NOT_FOUND,
     description: 'Alert not found',
   })
+  @ApiBody({
+    type: [PushAlertVideoDto],
+    examples: {
+      Sample01: {
+        value: [
+          {
+            alertId: 'ALERT-20241204-001',
+            pushTime: '2024-12-04T10:30:00Z',
+            videoUrl: 'https://xxxx.jpeg',
+          },
+        ],
+      },
+    },
+  })
   async pushAlertVideos(
     @Body(new ParseArrayPipe({ items: PushAlertVideoDto })) videos: PushAlertVideoDto[],
+    @AuthUser() authUser: IOAuthUser,
   ) {
-    await this.aiMonitoringAlertsService.updateAlertsVideo(videos);
+    await this.aiMonitoringAlertsService.updateAlertsVideo(videos, authUser.siteId);
     return {
       code: 10000,
       msg: 'success',
@@ -94,8 +165,9 @@ export class AiMonitoringAlertsController {
    * Push AI Monitoring alert handling status (batch)
    * API 17.6HW-AC-006 Push alert handling status
    */
+  @UseGuards(OAuth2Guard, PermissionGuard)
+  @RequirePermissions(PERMISSIONS.AI_MONITORING_ALERT?.UPDATE)
   @Post('alertsHandlingStatus')
-  // @RequirePermissions(PERMISSIONS.AI_MONITORING_ALERT?.UPDATE ?? PERMISSIONS.SMART_MONITORING_ALERT.UPDATE)
   @ApiOperation({
     summary: 'Push AI Monitoring alert handling status (17.6HW-AC-006)',
     description:
@@ -120,11 +192,27 @@ export class AiMonitoringAlertsController {
     status: HttpStatus.NOT_FOUND,
     description: 'Alert not found',
   })
+  @ApiBody({
+    type: [UpdateAiAlertHandlingStatusDto],
+    examples: {
+      Sample01: {
+        value: [
+          {
+            alertId: 'ALERT-20241204-001',
+            alertStatus: 1,
+            pushTime: '2024-12-04T10:30:00Z',
+            handleTime: '2024-12-04T10:30:00Z',
+          },
+        ],
+      },
+    },
+  })
   async pushAlertsHandlingStatus(
     @Body(new ParseArrayPipe({ items: UpdateAiAlertHandlingStatusDto }))
     alerts: UpdateAiAlertHandlingStatusDto[],
+    @AuthUser() authUser: IOAuthUser,
   ) {
-    await this.aiMonitoringAlertsService.updateHandlingStatus(alerts);
+    await this.aiMonitoringAlertsService.updateHandlingStatus(alerts, authUser.siteId);
     return {
       code: 10000,
       msg: 'success',

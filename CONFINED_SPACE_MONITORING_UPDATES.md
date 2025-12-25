@@ -213,7 +213,7 @@ for (const dto of dtos) {
 ### After (Single Batch Query)
 ```typescript
 // Single batch call - fetches all organizations at once
-const resolvedOrgs = await this.organizationsService.batchResolveOrganizationIds(
+const resolvedSites = await this.organizationsService.batchResolveOrganizationIds(
   dtos.map((dto) => ({ siteId: dto.siteId, cicSiteId: dto.cicSiteId }))
 );
 // Total: 1-2 database queries (regardless of n)

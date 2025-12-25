@@ -20,7 +20,7 @@ Content-Type: application/json
 
 [
   {
-    "siteId": "ORG-VIACT-001",
+    "siteId": "XPC-CMP",
     "cicSiteId": 1000000001,
     "deviceSn": "FS8162402058",
     "deviceName": "CEP01",
@@ -53,7 +53,7 @@ Content-Type: application/json
 
 [
   {
-    "siteId": "ORG-VIACT-001",
+    "siteId": "XPC-CMP",
     "cicSiteId": 1000000001,
     "deviceSn": "SN-8655078237",
     "pushTime": "2025-01-06T14:40:16+08:00",
@@ -86,7 +86,7 @@ Content-Type: application/json
 
 [
   {
-    "siteId": "ORG-VIACT-001",
+    "siteId": "XPC-CMP",
     "cicSiteId": 1000000001,
     "deviceSn": "ac0003a0456",
     "deviceName": "ADT33",

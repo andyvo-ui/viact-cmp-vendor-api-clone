@@ -20,7 +20,7 @@ import { EPermitAlertType } from '../enums/e-permit-alert-type.enum';
 export class PushEPermitAlertDto {
   @ApiProperty({
     description: 'Site ID - either siteId or cicSiteId is required',
-    example: 'ORG-VIACT-001',
+    example: 'XPC-CMP',
     required: false,
   })
   @IsString()

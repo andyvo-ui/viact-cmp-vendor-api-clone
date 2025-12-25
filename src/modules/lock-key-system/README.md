@@ -16,7 +16,7 @@ This module implements the CIC SSSS API baseline Module 19 - Hazardous Areas Acc
 ```json
 [
   {
-    "siteId": "ORG-VIACT-001",
+    "siteId": "XPC-CMP",
     "cicSiteId": 1000000001,
     "lockType": 2,
     "deviceSn": "791405004873",
@@ -37,7 +37,7 @@ This module implements the CIC SSSS API baseline Module 19 - Hazardous Areas Acc
 ```json
 [
   {
-    "siteId": "ORG-VIACT-001",
+    "siteId": "XPC-CMP",
     "cicSiteId": 1000000001,
     "lockType": 2,
     "deviceSn": "791405004874",
@@ -87,7 +87,7 @@ This module implements the CIC SSSS API baseline Module 19 - Hazardous Areas Acc
 ```json
 [
   {
-    "siteId": "ORG-VIACT-001",
+    "siteId": "XPC-CMP",
     "cicSiteId": 1000000001,
     "deviceSn": "SN-8655078237",
     "pushTime": "2025-01-06T14:40:16+08:00",
@@ -102,7 +102,7 @@ This module implements the CIC SSSS API baseline Module 19 - Hazardous Areas Acc
     }
   },
   {
-    "siteId": "ORG-VIACT-001",
+    "siteId": "XPC-CMP",
     "cicSiteId": 1000000001,
     "deviceSn": "SN-8655078237",
     "pushTime": "2025-01-06T14:40:16+08:00",
@@ -146,7 +146,7 @@ This module implements the CIC SSSS API baseline Module 19 - Hazardous Areas Acc
 ```json
 [
   {
-    "siteId": "ORG-VIACT-001",
+    "siteId": "XPC-CMP",
     "cicSiteId": 1000000001,
     "deviceSn": "HCMJAE91J00061266",
     "pushTime": "2025-04-21T15:41:43+08:00",

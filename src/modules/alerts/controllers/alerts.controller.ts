@@ -44,7 +44,7 @@ export class AlertsController {
       Sample01: {
         value: [
           {
-            siteId: 'ORG-VIACT-001',
+            siteId: 'XPC-CMP',
             cicSiteId: 1000000001,
             deviceSn: 'OTHER-SRC-0001',
             pushTime: '2025-01-10T15:41:43+08:00',

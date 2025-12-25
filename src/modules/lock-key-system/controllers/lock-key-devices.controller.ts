@@ -46,7 +46,7 @@ export class LockKeyDevicesController {
         description: 'When locationType is 2, planX and planY are required; longitude/latitude are optional',
         value: [
           {
-            siteId: 'ORG-VIACT-001',
+            siteId: 'XPC-CMP',
             cicSiteId: 1000000001,
             lockType: 2,
             deviceSn: '791405004873',
@@ -67,7 +67,7 @@ export class LockKeyDevicesController {
         description: 'When locationType is 1, longitude and latitude are required; planX/planY are optional',
         value: [
           {
-            siteId: 'ORG-VIACT-001',
+            siteId: 'XPC-CMP',
             cicSiteId: 1000000001,
             lockType: 2,
             deviceSn: '791405004874',

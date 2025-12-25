@@ -51,7 +51,7 @@ export class DigitalTrackingDevicesController {
       Sample01: {
         value: [
           {
-            siteId: 'ORG-VIACT-001',
+            siteId: 'XPC-CMP',
             cicSiteId: 1000000001,
             machineId: '1504855704',
             machineType: 145,

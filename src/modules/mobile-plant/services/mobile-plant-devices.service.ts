@@ -2,6 +2,7 @@ import { Injectable, BadRequestException, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { MobilePlantDevice } from 'src/database/models/mobile-plant-device.model';
 import { OrganizationsService } from '../../organizations/organizations.service';
+import { SitesService } from 'src/modules/sites/sites.service';
 import { PushMobilePlantDeviceDto } from '../dto/push.mobile-plant-device.param.dto';
 
 /**
@@ -15,6 +16,7 @@ export class MobilePlantDevicesService {
     @InjectModel(MobilePlantDevice)
     private readonly mobilePlantDeviceModel: typeof MobilePlantDevice,
     private readonly organizationsService: OrganizationsService,
+    private readonly sitesService: SitesService,
   ) {}
 
   async upsertDevices(dtos: PushMobilePlantDeviceDto[]): Promise<MobilePlantDevice[]> {
@@ -33,11 +35,11 @@ export class MobilePlantDevicesService {
 
     // Preload organizations for siteId validation and mapping
     if (uniqueSiteIds.length > 0) {
-      await this.organizationsService.validateSiteIds(uniqueSiteIds);
+      await this.sitesService.validateSiteIds(uniqueSiteIds);
     }
 
     if (uniqueCicSiteIds.length > 0) {
-      await this.organizationsService.validateCicSiteIds(uniqueCicSiteIds);
+      await this.sitesService.validateCicSiteIds(uniqueCicSiteIds);
     }
 
     // Prepare payloads for bulk upsert

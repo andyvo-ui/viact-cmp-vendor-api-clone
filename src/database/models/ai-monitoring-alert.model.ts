@@ -1,12 +1,4 @@
-import {
-  Table,
-  Column,
-  Model,
-  DataType,
-  CreatedAt,
-  UpdatedAt,
-  Index,
-} from 'sequelize-typescript';
+import { Table, Column, Model, DataType, CreatedAt, UpdatedAt, Index } from 'sequelize-typescript';
 
 /**
  * Alert message structure with multilingual support
@@ -49,12 +41,14 @@ export interface AiAlertMetadata {
     },
     {
       name: 'idx_ai_alert_site_id',
-      fields: ['siteId'],
+      unique: true,
+      fields: ['siteId', 'alertId'],
     },
     {
       name: 'idx_ai_alert_cic_site_id',
-      fields: ['cicSiteId'],
-    }
+      unique: true,
+      fields: ['cicSiteId', 'alertId'],
+    },
   ],
 })
 export class AiMonitoringDeviceAlert extends Model {
@@ -76,7 +70,7 @@ export class AiMonitoringDeviceAlert extends Model {
 
   @Column({
     type: DataType.BIGINT,
-    allowNull: true,
+    allowNull: false,
     comment: 'CIC Site ID - either siteId or cicSiteId is required',
   })
   @Index
@@ -101,8 +95,6 @@ export class AiMonitoringDeviceAlert extends Model {
   @Column({
     type: DataType.STRING(255),
     allowNull: false,
-    unique: true,
-    comment: 'The unique number of the alert',
   })
   @Index
   alertId: string;
@@ -189,4 +181,3 @@ export class AiMonitoringDeviceAlert extends Model {
     return values;
   }
 }
-

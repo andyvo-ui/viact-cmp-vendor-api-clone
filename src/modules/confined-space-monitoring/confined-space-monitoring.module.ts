@@ -10,7 +10,7 @@ import { ConfinedSpaceDevice } from 'src/database/models/confined-space-device.m
 import { ConfinedSpaceAlert } from 'src/database/models/confined-space-alert.model';
 import { ConfinedSpaceMeasurement } from 'src/database/models/confined-space-measurement.model';
 import { AuthModule } from 'src/auth/auth.module';
-import { OrganizationsModule } from '../organizations/organizations.module';
+import { SitesModule } from '../sites/sites.module';
 
 /**
  * Module for Confined Space Monitoring device data, alerts, and measurements
@@ -24,7 +24,7 @@ import { OrganizationsModule } from '../organizations/organizations.module';
       ConfinedSpaceMeasurement,
     ]),
     AuthModule,
-    OrganizationsModule,
+    SitesModule,
   ],
   controllers: [
     ConfinedSpaceDevicesController,

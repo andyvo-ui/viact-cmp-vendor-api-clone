@@ -44,7 +44,7 @@ export class ConfinedSpaceDevicesController {
       Sample01: {
         value: [
           {
-            siteId: 'ORG-VIACT-001',
+            siteId: 'XPC-CMP',
             cicSiteId: 1000000001,
             deviceSn: 'FS8162402058',
             deviceName: 'CEP01',
@@ -58,7 +58,7 @@ export class ConfinedSpaceDevicesController {
             },
           },
           {
-            siteId: 'ORG-VIACT-001',
+            siteId: 'XPC-CMP',
             cicSiteId: 1000000001,
             deviceSn: 'FS8162402059',
             deviceName: 'CEP03',

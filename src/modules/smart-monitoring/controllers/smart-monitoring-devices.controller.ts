@@ -8,6 +8,7 @@ import {
   HttpStatus,
   UseGuards,
   ParseIntPipe,
+  ParseArrayPipe,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -15,14 +16,15 @@ import {
   ApiResponse,
   ApiParam,
   ApiBearerAuth,
+  ApiBody,
 } from '@nestjs/swagger';
 import { SmartMonitoringDevicesService } from '../services/smart-monitoring-devices.service';
 import { UpsertDevicesBatchDto } from '../dto/upsert.devices-batch.param.dto';
 import { QueryDeviceDto } from '../dto/list.device.param.dto';
 import { OAuth2Guard } from 'src/auth/guards/oauth2.guard';
-import { PermissionsGuard } from 'src/auth/guards/permissions.guard';
 import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 import { PERMISSIONS } from 'src/common/constants/permissions.constant';
+import { UpsertDeviceDto } from '../dto';
 
 /**
  * Controller for managing Smart Monitoring Device data
@@ -43,7 +45,8 @@ export class SmartMonitoringDevicesController {
   @RequirePermissions(PERMISSIONS.SMART_MONITORING_DEVICE.CREATE)
   @ApiOperation({
     summary: 'Push device data (CIC 14.1HW-SW-001)',
-    description: 'Insert or update smart monitoring device data in batch. For each device, if deviceSn exists, updates the record; otherwise, creates a new one.',
+    description:
+      'Insert or update smart monitoring device data in batch. For each device, if deviceSn exists, updates the record; otherwise, creates a new one.',
   })
   @ApiResponse({
     status: HttpStatus.OK,
@@ -56,8 +59,47 @@ export class SmartMonitoringDevicesController {
       },
     },
   })
-  async upsertDevice(@Body() batchDto: UpsertDevicesBatchDto) {
-    await this.smartMonitoringDevicesService.upsertBatch(batchDto.devices);
+  @ApiBody({
+    type: [UpsertDeviceDto],
+    examples: {
+      Sample01: {
+        value: [
+          {
+            siteId: 'XPC-CMP',
+            cicSiteId: 1000000001,
+            deviceSn: 'DEV-SN-12345',
+            deviceName: 'Smart Monitoring Device 001',
+            pushTime: '2024-12-04T10:30:00Z',
+            context: {
+              workerName: 'John Doe',
+              phone: '+852-1234-5678',
+              workTrade: 'Electrician',
+              ContractorID: 'CONT-001',
+              ContractorName: 'ABC Construction Ltd',
+              Gender: 'Male',
+              Age: '35',
+            },
+          },
+          {
+            siteId: 'XPC-CMP',
+            cicSiteId: 1000000001,
+            deviceSn: 'DEV-SN-67890',
+            deviceName: 'Smart Monitoring Device 002',
+            pushTime: '2024-12-04T10:35:00Z',
+            context: {
+              workerName: 'Jane Smith',
+              phone: '+852-9876-5432',
+              workTrade: 'Carpenter',
+            },
+          },
+        ],
+      },
+    },
+  })
+  async upsertDevice(
+    @Body(new ParseArrayPipe({ items: UpsertDeviceDto })) devices: UpsertDeviceDto[],
+  ) {
+    await this.smartMonitoringDevicesService.upsertBatch(devices);
     return {
       code: 10000,
       msg: 'success',
@@ -113,4 +155,3 @@ export class SmartMonitoringDevicesController {
     };
   }
 }
-

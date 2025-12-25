@@ -9,7 +9,7 @@ import { EPermitStatus } from '../enums/e-permit-status.enum';
 export class UpsertEPermitDto {
   @ApiProperty({
     description: 'Site ID - either siteId or cicSiteId is required',
-    example: 'ORG-VIACT-001',
+    example: 'XPC-CMP',
     required: false,
   })
   @IsString()

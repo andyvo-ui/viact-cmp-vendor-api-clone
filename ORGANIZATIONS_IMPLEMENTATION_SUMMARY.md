@@ -192,7 +192,7 @@ CREATE TABLE `organizations` (
 ### 2. Dual Identification System
 
 **Why**: Flexibility for both internal operations and external integrations
-- `siteId`: String type allows semantic naming (e.g., "ORG-VIACT-001")
+- `siteId`: String type allows semantic naming (e.g., "XPC-CMP")
 - `cicSiteId`: Long type matches industry standard CIC identifiers
 - Both are unique, enabling lookup by either key
 - Supports gradual migration (cicSiteId optional)
@@ -215,7 +215,7 @@ CREATE TABLE `organizations` (
 ## Example Data Structure
 
 ```
-ORG-VIACT-001 (Viact AI Limited)
+XPC-CMP (Viact AI Limited)
 ├── PROJ-SC-2024-001 (Smart City Phase 1)
 │   ├── DEPT-SC-SAFETY-001 (Safety Department)
 │   ├── DEPT-SC-ENG-002 (Engineering Department)
@@ -236,7 +236,7 @@ ORG-PARTNER-002 (Global Construction Partners Ltd)
 # 1. Create root organization
 POST /organizations
 {
-  "siteId": "ORG-VIACT-001",
+  "siteId": "XPC-CMP",
   "cicSiteId": 1000000001,
   "type": 1,
   "fullName": "Viact AI Limited",
@@ -249,7 +249,7 @@ POST /organizations
   "siteId": "PROJ-SC-2024-001",
   "cicSiteId": 2000000001,
   "type": 2,
-  "parentId": "ORG-VIACT-001",
+  "parentId": "XPC-CMP",
   "fullName": "Smart City Phase 1 Development",
   "projectStatus": "Active",
   "engineeringNo": "ENG-2024-SC-001"
@@ -275,7 +275,7 @@ GET /organizations?rootOnly=true
 GET /organizations?type=2&enableStatus=true
 
 # Get complete hierarchy
-GET /organizations/ORG-VIACT-001/hierarchy
+GET /organizations/XPC-CMP/hierarchy
 
 # Get using CIC ID (preferred for external systems)
 GET /organizations/by-cic-site-id/2000000001

@@ -5,11 +5,10 @@ import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { CacheModule } from '@nestjs/cache-manager';
 import { DatabaseModule } from './database/database.module';
 import { AuthModule } from './auth/auth.module';
-import { UsersModule } from './modules/users/users.module';
 import { HealthModule } from './health/health.module';
 import { LoggerModule } from './logger/logger.module';
 import { OrganizationsModule } from './modules/organizations/organizations.module';
-import { ThirdPartyKeyPairsModule } from './modules/third-party-key-pairs/third-party-key-pairs.module';
+import { SitesModule } from './modules/sites/sites.module';
 import { SmartMonitoringDevicesModule } from './modules/smart-monitoring/smart-monitoring-devices.module';
 import { AiMonitoringModule } from './modules/ai-monitoring/ai-monitoring.module';
 import { TowerCraneModule } from './modules/tower-crane/tower-crane.module';
@@ -22,8 +21,7 @@ import { VrTrainingModule } from './modules/vr-training/vr-training.module';
 import { ScaffoldCouplerMonitoringModule } from './modules/scaffold-coupler-monitoring/scaffold-coupler-monitoring.module';
 import { MewpSgdModule } from './modules/mewp-sgd/mewp-sgd.module';
 import { AlertsModule } from './modules/alerts/alerts.module';
-import { OAuth2Guard } from './auth/guards/oauth2.guard';
-import { PermissionsGuard } from './auth/guards/permissions.guard';
+
 import { PayloadSizeGuard } from './common/guards/payload-size.guard';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { ThrottlerExceptionFilter } from './common/guards/throttler-exception.filter';
@@ -50,9 +48,8 @@ import { RedisConfig } from './config/redis.config';
     CacheModule.registerAsync(RedisConfig),
     DatabaseModule,
     AuthModule,
-    UsersModule,
     OrganizationsModule,
-    ThirdPartyKeyPairsModule,
+    SitesModule,
     SmartMonitoringDevicesModule,
     AiMonitoringModule,
     TowerCraneModule,
@@ -68,14 +65,6 @@ import { RedisConfig } from './config/redis.config';
     HealthModule,
   ],
   providers: [
-    // {
-    //   provide: APP_GUARD,
-    //   useClass: OAuth2Guard,
-    // },
-    // {
-    //   provide: APP_GUARD,
-    //   useClass: PermissionsGuard,
-    // },
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,

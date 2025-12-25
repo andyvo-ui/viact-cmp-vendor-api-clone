@@ -6,7 +6,7 @@ import { EPermitAlertsService } from './services/e-permit-alerts.service';
 import { EPermit } from 'src/database/models/e-permit.model';
 import { EPermitAlert } from 'src/database/models/e-permit-alert.model';
 import { AuthModule } from 'src/auth/auth.module';
-import { OrganizationsModule } from '../organizations/organizations.module';
+import { SitesModule } from '../sites/sites.module';
 
 /**
  * Module for E-Permit (Electronic Permit-to-Work) Management
@@ -19,7 +19,7 @@ import { OrganizationsModule } from '../organizations/organizations.module';
   imports: [
     SequelizeModule.forFeature([EPermit, EPermitAlert]),
     AuthModule,
-    OrganizationsModule,
+    SitesModule,
   ],
   controllers: [EPermitController],
   providers: [EPermitService, EPermitAlertsService],

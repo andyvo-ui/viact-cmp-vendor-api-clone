@@ -127,8 +127,8 @@ Authorization: Bearer {access_token}
         "siteId": "PROJ-SC-2024-001",
         "cicSiteId": 2000000001,
         "type": 2,
-        "parentId": "ORG-VIACT-001",
-        "path": "/ORG-VIACT-001/PROJ-SC-2024-001/",
+        "parentId": "XPC-CMP",
+        "path": "/XPC-CMP/PROJ-SC-2024-001/",
         "level": 1,
         "fullName": "Smart City Phase 1 Development",
         "name": "Smart City Phase 1",
@@ -205,7 +205,7 @@ Authorization: Bearer {access_token}
 
 **Example Request**:
 ```bash
-GET /organizations/ORG-VIACT-001/hierarchy
+GET /organizations/XPC-CMP/hierarchy
 Authorization: Bearer {access_token}
 ```
 
@@ -214,7 +214,7 @@ Authorization: Bearer {access_token}
 {
   "success": true,
   "data": {
-    "siteId": "ORG-VIACT-001",
+    "siteId": "XPC-CMP",
     "cicSiteId": 1000000001,
     "type": 1,
     "fullName": "Viact AI Limited",
@@ -267,7 +267,7 @@ Authorization: Bearer {access_token}
   "success": true,
   "data": [
     {
-      "siteId": "ORG-VIACT-001",
+      "siteId": "XPC-CMP",
       "type": 1,
       "level": 0,
       "fullName": "Viact AI Limited"
@@ -290,7 +290,7 @@ Authorization: Bearer {access_token}
 
 **Example Request**:
 ```bash
-GET /organizations/ORG-VIACT-001/descendants
+GET /organizations/XPC-CMP/descendants
 Authorization: Bearer {access_token}
 ```
 
@@ -436,7 +436,7 @@ GET /organizations/{siteId}/hierarchy
 # Get all ancestors to check authorization hierarchy
 GET /organizations/DEPT-SC-SAFETY-001/ancestors
 
-# Response shows: ORG-VIACT-001 -> PROJ-SC-2024-001 -> DEPT-SC-SAFETY-001
+# Response shows: XPC-CMP -> PROJ-SC-2024-001 -> DEPT-SC-SAFETY-001
 # Check user permissions at each level
 ```
 
@@ -446,10 +446,10 @@ GET /organizations/DEPT-SC-SAFETY-001/ancestors
 
 ```bash
 # Get complete tree for organization
-GET /organizations/ORG-VIACT-001/descendants?type=2
+GET /organizations/XPC-CMP/descendants?type=2
 
 # Or query with filters
-GET /organizations?parentId=ORG-VIACT-001&type=2&enableStatus=true
+GET /organizations?parentId=XPC-CMP&type=2&enableStatus=true
 ```
 
 ### Use Case 4: Cross-Platform Integration

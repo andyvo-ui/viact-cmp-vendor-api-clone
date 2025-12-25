@@ -6,6 +6,7 @@ import { PushAlertVideoDto } from '../dto/push-alert-video.dto';
 import { UpdateAiAlertHandlingStatusDto } from '../dto/update-ai-alert-handling-status.dto';
 import { OrganizationsService } from '../../organizations/organizations.service';
 import { MobilePlantDevicesService } from './mobile-plant-devices.service';
+import { SitesService } from 'src/modules/sites/sites.service';
 
 /**
  * Service for managing Mobile Plant Device Alert data
@@ -19,6 +20,7 @@ export class MobilePlantAlertsService {
     private alertModel: typeof MobilePlantDeviceAlert,
     private organizationsService: OrganizationsService,
     private mobilePlantDevicesService: MobilePlantDevicesService,
+    private sitesService: SitesService,
   ) {}
 
   private async createSingleAlert(
@@ -72,14 +74,14 @@ export class MobilePlantAlertsService {
 
     if (alertDto.cicSiteId) {
       try {
-        const organization = await this.organizationsService.findByCicSiteId(alertDto.cicSiteId);
+        const site = await this.sitesService.findByCicSiteId(alertDto.cicSiteId);
         if (!finalSiteId) {
-          finalSiteId = organization.siteId;
+          finalSiteId = site.siteId;
         }
       } catch (error) {
         if (error instanceof NotFoundException) {
           throw new BadRequestException(
-            `Invalid cicSiteId: ${alertDto.cicSiteId}. Please ensure the cicSiteId exists in the organizations table.`,
+            `Invalid cicSiteId: ${alertDto.cicSiteId}. Please ensure the cicSiteId exists in the companies table.`,
           );
         }
         throw error;
@@ -130,11 +132,11 @@ export class MobilePlantAlertsService {
     const uniqueDeviceSns = [...new Set(alerts.map((dto) => dto.deviceSn))];
 
     if (uniqueSiteIds.length > 0) {
-      await this.organizationsService.validateSiteIds(uniqueSiteIds);
+      await this.sitesService.validateSiteIds(uniqueSiteIds);
     }
 
     if (uniqueCicSiteIds.length > 0) {
-      await this.organizationsService.validateCicSiteIds(uniqueCicSiteIds);
+      await this.sitesService.validateCicSiteIds(uniqueCicSiteIds);
     }
 
     // Validate that all referenced Mobile Plant devices exist

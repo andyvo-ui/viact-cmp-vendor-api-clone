@@ -11,6 +11,7 @@ import { TowerCraneDeviceAlert } from 'src/database/models/tower-crane-alert.mod
 import { TowerCraneMeasurement } from 'src/database/models/tower-crane-measurement.model';
 import { AuthModule } from 'src/auth/auth.module';
 import { OrganizationsModule } from '../organizations/organizations.module';
+import { SitesModule } from '../sites/sites.module';
 
 /**
  * Module for Tower Crane device data, alerts, and measurements
@@ -20,6 +21,7 @@ import { OrganizationsModule } from '../organizations/organizations.module';
     SequelizeModule.forFeature([TowerCraneDevice, TowerCraneDeviceAlert, TowerCraneMeasurement]),
     AuthModule,
     OrganizationsModule,
+    SitesModule,
   ],
   controllers: [TowerCraneDevicesController, TowerCraneAlertsController, TowerCraneMeasurementsController],
   providers: [TowerCraneDevicesService, TowerCraneAlertsService, TowerCraneMeasurementsService],

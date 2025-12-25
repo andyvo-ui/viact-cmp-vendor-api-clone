@@ -7,7 +7,7 @@ import { DigitalTrackingAlert } from 'src/database/models/digital-tracking-alert
 import { DigitalTrackingAlertsService } from './services/digital-tracking-alerts.service';
 import { DigitalTrackingAlertsController } from './controllers/digital-tracking-alerts.controller';
 import { AuthModule } from 'src/auth/auth.module';
-import { OrganizationsModule } from '../organizations/organizations.module';
+import { SitesModule } from '../sites/sites.module';
 
 /**
  * Module for Digital Tracking System device data
@@ -17,7 +17,7 @@ import { OrganizationsModule } from '../organizations/organizations.module';
   imports: [
     SequelizeModule.forFeature([DigitalTrackingDevice, DigitalTrackingAlert]),
     AuthModule,
-    OrganizationsModule,
+    SitesModule,
   ],
   controllers: [DigitalTrackingDevicesController, DigitalTrackingAlertsController],
   providers: [DigitalTrackingDevicesService, DigitalTrackingAlertsService],

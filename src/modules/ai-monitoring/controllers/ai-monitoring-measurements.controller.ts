@@ -1,9 +1,14 @@
-import { Controller, Post, Body, HttpStatus, ParseArrayPipe } from '@nestjs/common';
+import { Controller, Post, Body, HttpStatus, ParseArrayPipe, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
 import { AiMonitoringMeasurementsService } from '../services/ai-monitoring-measurements.service';
 import { PushAiMonitoringMeasurementDto } from '../dto/push.ai-monitoring-measurement.param.dto';
 import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 import { PERMISSIONS } from 'src/common/constants/permissions.constant';
+import { OAuth2Guard } from 'src/auth/guards/oauth2.guard';
+import { PermissionGuard } from 'src/auth/guards/permission.guard';
+import { IOAuthUser } from 'src/common/interfaces';
+import { AuthUser } from 'src/common/decorators/auth-user.decorator';
+import { SitesService } from 'src/modules/sites/sites.service';
 
 /**
  * Controller for managing AI Monitoring device measurements
@@ -11,17 +16,20 @@ import { PERMISSIONS } from 'src/common/constants/permissions.constant';
  */
 @ApiTags('AI Monitoring')
 @Controller('measurementTypes/AI_Monitoring/measurements')
-// @UseGuards(OAuth2Guard, PermissionsGuard)
 @ApiBearerAuth()
 export class AiMonitoringMeasurementsController {
-  constructor(private readonly aiMonitoringMeasurementsService: AiMonitoringMeasurementsService) {}
+  constructor(
+    private readonly aiMonitoringMeasurementsService: AiMonitoringMeasurementsService,
+    private readonly sitesService: SitesService,
+  ) {}
 
   /**
    * Push AI Monitoring measurement data (batch operation)
    * 17.2HW-AC-002 Push measurements data
    */
-  @Post()
+  @UseGuards(OAuth2Guard, PermissionGuard)
   @RequirePermissions(PERMISSIONS.AI_MONITORING_MEASUREMENT.CREATE)
+  @Post()
   @ApiOperation({
     summary: 'Push AI Monitoring measurement data (17.2HW-AC-002)',
     description:
@@ -70,7 +78,16 @@ export class AiMonitoringMeasurementsController {
   async pushMeasurements(
     @Body(new ParseArrayPipe({ items: PushAiMonitoringMeasurementDto }))
     measurements: PushAiMonitoringMeasurementDto[],
+    @AuthUser() authUser: IOAuthUser,
   ) {
+    // validate all data must be in the authorized user's site
+    await this.sitesService.isAllDataInsertForUsersSites(
+      measurements.map((dto) => {
+        return { siteId: dto.siteId, cicSiteId: dto.cicSiteId };
+      }),
+      [authUser.siteId],
+    );
+
     await this.aiMonitoringMeasurementsService.createBatch(measurements);
     return {
       code: 10000,
@@ -78,6 +95,3 @@ export class AiMonitoringMeasurementsController {
     };
   }
 }
-
-
-

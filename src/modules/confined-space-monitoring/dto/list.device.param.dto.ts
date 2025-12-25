@@ -33,7 +33,7 @@ export class QueryDeviceDto {
 
   @ApiProperty({
     description: 'Filter by Site ID',
-    example: 'ORG-VIACT-001',
+    example: 'XPC-CMP',
     required: false,
   })
   @IsString()

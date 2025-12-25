@@ -12,11 +12,11 @@ INSERT INTO `organizations` (
   `enableStatus`, `description`,
   `createdAt`, `updatedAt`
 ) VALUES (
-  'ORG-VIACT-001',
+  'XPC-CMP',
   1000000001,
   1, -- ORGANIZATION
   NULL,
-  '/ORG-VIACT-001/',
+  '/XPC-CMP/',
   0,
   'Viact AI Limited',
   'Viact AI',
@@ -42,8 +42,8 @@ INSERT INTO `organizations` (
   'PROJ-SC-2024-001',
   2000000001,
   2, -- PROJECT
-  'ORG-VIACT-001',
-  '/ORG-VIACT-001/PROJ-SC-2024-001/',
+  'XPC-CMP',
+  '/XPC-CMP/PROJ-SC-2024-001/',
   1,
   'Smart City Phase 1 Development',
   'Smart City Phase 1',
@@ -71,8 +71,8 @@ INSERT INTO `organizations` (
   'PROJ-HSR-2024-002',
   2000000002,
   2, -- PROJECT
-  'ORG-VIACT-001',
-  '/ORG-VIACT-001/PROJ-HSR-2024-002/',
+  'XPC-CMP',
+  '/XPC-CMP/PROJ-HSR-2024-002/',
   1,
   'High-Speed Rail Extension Project',
   'HSR Extension',
@@ -99,7 +99,7 @@ INSERT INTO `organizations` (
   'DEPT-SC-SAFETY-001',
   3, -- DEPARTMENT
   'PROJ-SC-2024-001',
-  '/ORG-VIACT-001/PROJ-SC-2024-001/DEPT-SC-SAFETY-001/',
+  '/XPC-CMP/PROJ-SC-2024-001/DEPT-SC-SAFETY-001/',
   2,
   'Safety and Compliance Department',
   'Safety Dept',
@@ -121,7 +121,7 @@ INSERT INTO `organizations` (
   'DEPT-SC-ENG-002',
   3, -- DEPARTMENT
   'PROJ-SC-2024-001',
-  '/ORG-VIACT-001/PROJ-SC-2024-001/DEPT-SC-ENG-002/',
+  '/XPC-CMP/PROJ-SC-2024-001/DEPT-SC-ENG-002/',
   2,
   'Engineering and Construction Department',
   'Engineering Dept',
@@ -143,7 +143,7 @@ INSERT INTO `organizations` (
   'DEPT-SC-QC-003',
   3, -- DEPARTMENT
   'PROJ-SC-2024-001',
-  '/ORG-VIACT-001/PROJ-SC-2024-001/DEPT-SC-QC-003/',
+  '/XPC-CMP/PROJ-SC-2024-001/DEPT-SC-QC-003/',
   2,
   'Quality Control Department',
   'QC Dept',
@@ -166,7 +166,7 @@ INSERT INTO `organizations` (
   3000000001,
   3, -- DEPARTMENT
   'PROJ-HSR-2024-002',
-  '/ORG-VIACT-001/PROJ-HSR-2024-002/DEPT-HSR-SAFETY-001/',
+  '/XPC-CMP/PROJ-HSR-2024-002/DEPT-HSR-SAFETY-001/',
   2,
   'Rail Safety Department',
   'Rail Safety',
@@ -187,8 +187,8 @@ INSERT INTO `organizations` (
 ) VALUES (
   'PROJ-LEGACY-001',
   2, -- PROJECT
-  'ORG-VIACT-001',
-  '/ORG-VIACT-001/PROJ-LEGACY-001/',
+  'XPC-CMP',
+  '/XPC-CMP/PROJ-LEGACY-001/',
   1,
   'Legacy Project (Completed)',
   'Legacy Project',

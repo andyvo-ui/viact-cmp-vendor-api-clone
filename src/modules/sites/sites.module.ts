@@ -1,0 +1,23 @@
+import { Module } from '@nestjs/common';
+import { SequelizeModule } from '@nestjs/sequelize';
+import { SitesController } from './sites.controller';
+import { SitesService } from './sites.service';
+import { Company } from 'src/database/models/company.model';
+import { Organization } from 'src/database/models/organization.model';
+import { AuthModule } from 'src/auth/auth.module';
+import { CompanySetting } from 'src/database/models/company-setting.model';
+import { CompaniesUsers } from 'src/database/models/companies-users.model';
+
+/**
+ * Module for managing sites
+ */
+@Module({
+  imports: [
+    SequelizeModule.forFeature([Company, CompanySetting, CompaniesUsers, Organization]),
+    AuthModule,
+  ],
+  controllers: [SitesController],
+  providers: [SitesService],
+  exports: [SitesService],
+})
+export class SitesModule {}

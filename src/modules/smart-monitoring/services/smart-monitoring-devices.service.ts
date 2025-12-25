@@ -3,6 +3,7 @@ import { InjectModel } from '@nestjs/sequelize';
 import { Op } from 'sequelize';
 import { SmartMonitoringDevice } from 'src/database/models/smart-monitoring-device.model';
 import { OrganizationsService } from '../../organizations/organizations.service';
+import { SitesService } from 'src/modules/sites/sites.service';
 import { UpsertDeviceDto } from '../dto/upsert.device.param.dto';
 import { QueryDeviceDto } from '../dto/list.device.param.dto';
 
@@ -16,6 +17,7 @@ export class SmartMonitoringDevicesService {
     @InjectModel(SmartMonitoringDevice)
     private smartMonitoringDeviceModel: typeof SmartMonitoringDevice,
     private organizationsService: OrganizationsService,
+    private sitesService: SitesService,
   ) {}
 
   /**
@@ -65,19 +67,23 @@ export class SmartMonitoringDevicesService {
    */
   async upsertBatch(upsertDtos: UpsertDeviceDto[]): Promise<SmartMonitoringDevice[]> {
     // Collect all unique siteIds from the batch
-    const uniqueSiteIds = [...new Set(upsertDtos.map(dto => dto.siteId))];
+    const uniqueSiteIds = [...new Set(upsertDtos.map((dto) => dto.siteId))];
 
     // Collect all unique cicSiteIds from the batch (filter out undefined/null)
     const uniqueCicSiteIds = [
-      ...new Set(upsertDtos.map(dto => dto.cicSiteId).filter((id): id is number => id !== undefined && id !== null)),
+      ...new Set(
+        upsertDtos
+          .map((dto) => dto.cicSiteId)
+          .filter((id): id is number => id !== undefined && id !== null),
+      ),
     ];
 
     // Validate all siteIds exist in the database (reusing OrganizationsService)
-    await this.organizationsService.validateSiteIds(uniqueSiteIds);
+    await this.sitesService.validateSiteIds(uniqueSiteIds);
 
-    // Validate all cicSiteIds exist in the database if provided (reusing OrganizationsService)
+    // Validate all cicSiteIds exist in the database if provided (reusing SitesService)
     if (uniqueCicSiteIds.length > 0) {
-      await this.organizationsService.validateCicSiteIds(uniqueCicSiteIds);
+      await this.sitesService.validateCicSiteIds(uniqueCicSiteIds);
     }
 
     // Process each device in the batch
@@ -89,7 +95,6 @@ export class SmartMonitoringDevicesService {
 
     return results;
   }
-
 
   /**
    * Query devices with filtering and pagination
@@ -134,7 +139,8 @@ export class SmartMonitoringDevicesService {
       ],
     };
 
-    const { rows: data, count: total } = await this.smartMonitoringDeviceModel.findAndCountAll(queryOptions);
+    const { rows: data, count: total } =
+      await this.smartMonitoringDeviceModel.findAndCountAll(queryOptions);
 
     const totalPages = Math.ceil(total / limit);
 
@@ -175,4 +181,3 @@ export class SmartMonitoringDevicesService {
     return device;
   }
 }
-

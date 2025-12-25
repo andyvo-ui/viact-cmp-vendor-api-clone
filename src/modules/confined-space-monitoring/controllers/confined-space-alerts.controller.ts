@@ -46,7 +46,7 @@ export class ConfinedSpaceAlertsController {
       Sample01: {
         value: [
           {
-            siteId: 'ORG-VIACT-001',
+            siteId: 'XPC-CMP',
             cicSiteId: 1000000001,
             deviceSn: 'ac0003a0456',
             deviceName: 'ADT33',

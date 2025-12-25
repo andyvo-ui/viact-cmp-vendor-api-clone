@@ -1,12 +1,4 @@
-import {
-  Table,
-  Column,
-  Model,
-  DataType,
-  CreatedAt,
-  UpdatedAt,
-  Index,
-} from 'sequelize-typescript';
+import { Table, Column, Model, DataType, CreatedAt, UpdatedAt, Index } from 'sequelize-typescript';
 
 /**
  * Metadata for AI Monitoring devices
@@ -25,11 +17,6 @@ export interface AiMonitoringDeviceMetadata {
   timestamps: true,
   indexes: [
     {
-      name: 'uk_ai_monitoring_site_cic_sn',
-      unique: true,
-      fields: ['siteId', 'cicSiteId', 'deviceSn'],
-    },
-    {
       name: 'uk_ai_monitoring_site_id_sn',
       unique: true,
       fields: ['siteId', 'deviceSn'],
@@ -38,22 +25,6 @@ export interface AiMonitoringDeviceMetadata {
       name: 'uk_ai_monitoring_cic_site_id_sn',
       unique: true,
       fields: ['cicSiteId', 'deviceSn'],
-    },
-    {
-      name: 'idx_ai_monitoring_machine_id',
-      fields: ['machineId'],
-    },
-    {
-      name: 'idx_ai_monitoring_site_id',
-      fields: ['siteId'],
-    },
-    {
-      name: 'idx_ai_monitoring_cic_site_id',
-      fields: ['cicSiteId'],
-    },
-    {
-      name: 'idx_ai_monitoring_push_time',
-      fields: ['pushTime'],
     },
   ],
 })
@@ -141,5 +112,3 @@ export class AiMonitoringDevice extends Model {
     return values;
   }
 }
-
-
