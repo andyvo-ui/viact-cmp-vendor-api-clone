@@ -5,16 +5,20 @@ import { ConfigService } from '@nestjs/config';
 import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module';
 import { initializeSentry } from './config/sentry.config';
+import { getRabbitMqMicroserviceConfig } from './config/rabbitmq.config';
 import * as express from 'express';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
-  
+
+  // Connect to RabbitMQ as a microservice for worker controllers
+  // Uses shared configuration to ensure single connection
+  const configService = app.get(ConfigService);
+  app.connectMicroservice(getRabbitMqMicroserviceConfig(configService));
+  await app.startAllMicroservices();
+
   // Use Pino logger
   app.useLogger(app.get(Logger));
-
-  // Get config service
-  const configService = app.get(ConfigService);
 
   // Initialize Sentry
   initializeSentry(configService);
@@ -66,5 +70,3 @@ async function bootstrap() {
 }
 
 bootstrap();
-
-

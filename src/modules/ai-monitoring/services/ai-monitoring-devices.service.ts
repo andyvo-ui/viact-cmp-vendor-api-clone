@@ -1,22 +1,45 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  BadRequestException,
+  Inject,
+  Logger,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
+import { ConfigService } from '@nestjs/config';
 import { AiMonitoringDevice } from 'src/database/models/ai-monitoring-device.model';
 import { OrganizationsService } from '../../organizations/organizations.service';
 import { SitesService } from 'src/modules/sites/sites.service';
 import { PushAiMonitoringDeviceDto } from '../dto/push.ai-monitoring-device.param.dto';
-
+import { SpVendorService } from 'src/sp-vendor/sp-vendor.service';
+import {
+  AI_MONITORING_MESSAGE_TYPES,
+  QUEUE_MESSAGE_PATTERNS,
+} from 'src/common/constants/message-patterns.constant';
+import { IMessageBroker } from 'src/common/interfaces/message-broker.interface';
+import {
+  SpVendorDevicesResponseDataDto,
+  SpVendorDevicesResponseDto,
+} from 'src/sp-vendor/dto/sp-vendor-device.dto';
 /**
  * Service for managing AI Monitoring device data
  * 17.1HW-AC-001 Push devices data
  */
 @Injectable()
 export class AiMonitoringDevicesService {
+  private readonly logger = new Logger(AiMonitoringDevicesService.name);
+  private readonly pageSize: number;
   constructor(
     @InjectModel(AiMonitoringDevice)
     private readonly aiMonitoringDeviceModel: typeof AiMonitoringDevice,
     private readonly organizationsService: OrganizationsService,
     private readonly sitesService: SitesService,
-  ) {}
+    @Inject('MESSAGE_BROKER')
+    private readonly messageBroker: IMessageBroker,
+    private readonly configService: ConfigService,
+  ) {
+    this.pageSize = this.configService.get<number>('SP_PULL_PAGE_SIZE', 200);
+  }
 
   /**
    * Batch upsert AI Monitoring devices.
@@ -80,5 +103,79 @@ export class AiMonitoringDevicesService {
         `AI Monitoring device(s) with deviceSn(s) ${missingDeviceSns.join(', ')} do not exist`,
       );
     }
+  }
+
+  /**
+   * Handle pull AI Monitoring devices from vendor API
+   */
+  async handlePullDevices(siteId: string, category4S: string): Promise<void> {
+    try {
+      this.logger.log(
+        `[SERVICE] Pulling AI Monitoring devices for siteId: ${siteId} category4S: ${category4S}`,
+      );
+
+      const siteVendorConfig = await this.sitesService.getVendorKeysBySite(siteId);
+      console.log('siteVendorConfig', siteVendorConfig);
+      if (!siteVendorConfig) {
+        throw new InternalServerErrorException(`Site with siteId '${siteId}' not found`);
+      }
+
+      let startTime = new Date(
+        siteVendorConfig.lastSyncedAt ||
+          new Date(new Date().setMinutes(new Date().getMinutes() - 5)).toISOString(),
+      ).toISOString();
+      let endTime = new Date().toISOString();
+
+      const spVendor = new SpVendorService({
+        baseUrl: siteVendorConfig.baseUrl,
+        oauth2Url: siteVendorConfig.oauth2Url,
+        clientId: siteVendorConfig.clientId,
+        clientSecret: siteVendorConfig.clientSecret,
+        siteId: siteId,
+      });
+
+      const { data } = await spVendor.getDevices({
+        siteId: siteId,
+        category4S: category4S,
+        pageNum: 1,
+        pageSize: this.pageSize,
+        startTime,
+        endTime,
+      });
+      this.publishDevices(data, siteId);
+
+      // Emit new job to pull next page
+      let pageNum = data.pageNum + 1;
+      while (pageNum <= Math.ceil(data.totalCount / data.pageSize)) {
+        const { data: nextPageData } = await spVendor.getDevices({
+          siteId: siteId,
+          category4S: category4S,
+          pageNum: pageNum,
+          pageSize: this.pageSize,
+          startTime,
+          endTime,
+        });
+        pageNum++;
+        this.publishDevices(nextPageData, siteId);
+      }
+
+      this.logger.log(
+        `[SERVICE] Synced ${pageNum - 1} pages data of ai_monitoring devices for siteId: ${siteId} from ${startTime} to ${endTime}`,
+      );
+    } catch (error) {
+      this.logger.error(`Failed to publish ai_monitoring devices batch: ${error.message}`);
+    }
+  }
+
+  publishDevices(data: SpVendorDevicesResponseDataDto, siteId: string): void {
+    const devices: Partial<AiMonitoringDevice>[] = data.list.map(
+      (device) => device.toCMPDevice() as Partial<AiMonitoringDevice>,
+    );
+
+    this.messageBroker.publish(QUEUE_MESSAGE_PATTERNS.AI_MONITORING_DEVICE, {
+      type: AI_MONITORING_MESSAGE_TYPES.DEVICE,
+      data: devices,
+      siteId: siteId,
+    });
   }
 }

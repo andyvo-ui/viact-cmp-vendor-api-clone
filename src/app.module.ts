@@ -27,6 +27,7 @@ import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { ThrottlerExceptionFilter } from './common/guards/throttler-exception.filter';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor';
 import { RedisConfig } from './config/redis.config';
+// import { MessagingModule } from './common/messaging/messaging.module';
 
 @Module({
   imports: [

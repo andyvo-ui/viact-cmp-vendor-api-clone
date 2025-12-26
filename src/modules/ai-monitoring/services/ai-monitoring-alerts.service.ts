@@ -1,14 +1,21 @@
-import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, Logger, Inject, InternalServerErrorException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
+import { ConfigService } from '@nestjs/config';
 import { AiMonitoringDeviceAlert } from 'src/database/models/ai-monitoring-alert.model';
 import { PushAiAlertDto } from '../dto/push.ai-alert.param.dto';
 import { PushAlertVideoDto } from '../dto/push.alert-video.param.dto';
 import { UpdateAiAlertHandlingStatusDto } from '../dto/update.ai-alert-handling-status.param.dto';
 import { AlertStatus } from 'src/common/enums/alert-status.enum';
-import { OrganizationsService } from '../../organizations/organizations.service';
-import { AiMonitoringDevicesService } from './ai-monitoring-devices.service';
 import { SitesService } from 'src/modules/sites/sites.service';
 import { Op } from 'sequelize';
+import { SpVendorService } from 'src/sp-vendor/sp-vendor.service';
+import { GetSpVendorAlertsDto } from 'src/sp-vendor/dto/get-sp-vendor-alerts.param.dto';
+import { SpVendorAlertsResponseDto, SpVendorAlertDto } from 'src/sp-vendor/dto/sp-vendor-alert.dto';
+import {
+  AI_MONITORING_MESSAGE_TYPES,
+  QUEUE_MESSAGE_PATTERNS,
+} from 'src/common/constants/message-patterns.constant';
+import { IMessageBroker } from 'src/common/interfaces/message-broker.interface';
 
 /**
  * Service for managing AI Monitoring Device Alert data
@@ -17,11 +24,17 @@ import { Op } from 'sequelize';
 @Injectable()
 export class AiMonitoringAlertsService {
   private readonly logger = new Logger(AiMonitoringAlertsService.name);
+  private readonly pageSize: number;
   constructor(
     @InjectModel(AiMonitoringDeviceAlert)
     private alertModel: typeof AiMonitoringDeviceAlert,
     private sitesService: SitesService,
-  ) {}
+    @Inject('MESSAGE_BROKER')
+    private readonly messageBroker: IMessageBroker,
+    private readonly configService: ConfigService,
+  ) {
+    this.pageSize = this.configService.get<number>('SP_PULL_PAGE_SIZE', 200);
+  }
 
   /**
    * Batch create alert records
@@ -106,7 +119,9 @@ export class AiMonitoringAlertsService {
       try {
         const alert = existingAlerts.find((a) => a.alertId === videoDto.alertId);
         if (!alert) {
-          throw new NotFoundException(`Alert with alertId ${videoDto.alertId} not found in site id ${userSiteId}`);
+          throw new NotFoundException(
+            `Alert with alertId ${videoDto.alertId} not found in site id ${userSiteId}`,
+          );
         }
 
         alert.videoUrl = videoDto.videoUrl;
@@ -170,5 +185,76 @@ export class AiMonitoringAlertsService {
         this.logger.error(error);
       }
     }
+  }
+
+  /**
+   * Handle pull AI Monitoring alerts from vendor API
+   */
+  async handlePullAlerts(siteId: string): Promise<void> {
+    try {
+      this.logger.log(`[SERVICE] Pulling AI Monitoring alerts for siteId: ${siteId}`);
+
+      const siteVendorConfig = await this.sitesService.getVendorKeysBySite(siteId);
+      if (!siteVendorConfig) {
+        throw new InternalServerErrorException(`Site with siteId '${siteId}' not found`);
+      }
+
+      let startTime = new Date(
+        siteVendorConfig.lastSyncedAt ||
+          new Date(new Date().setMinutes(new Date().getMinutes() - 5)).toISOString(),
+      ).toISOString();
+      let endTime = new Date().toISOString();
+
+      const spVendor = new SpVendorService({
+        baseUrl: siteVendorConfig.baseUrl,
+        oauth2Url: siteVendorConfig.oauth2Url,
+        clientId: siteVendorConfig.clientId,
+        clientSecret: siteVendorConfig.clientSecret,
+        siteId: siteId,
+      });
+
+      const { data } = await spVendor.getAlerts({
+        siteId: siteId,
+        pageNum: 1,
+        pageSize: this.pageSize,
+        startTime,
+        endTime,
+      });
+      this.publishAlerts(data.list, siteId);
+
+      // Emit new job to pull next page if needed
+      // Note: Vendor API may not return totalCount for alerts, so we check if list is empty
+      let pageNum = 2;
+      while (data.list.length === this.pageSize) {
+        const { data: nextPageData } = await spVendor.getAlerts({
+          siteId: siteId,
+          pageNum: pageNum,
+          pageSize: this.pageSize,
+          startTime,
+          endTime,
+        });
+        if (nextPageData.list.length === 0) {
+          break;
+        }
+        this.publishAlerts(nextPageData.list, siteId);
+        pageNum++;
+      }
+
+      this.logger.log(
+        `[SERVICE] Synced ${pageNum - 1} pages of ai_monitoring alerts for siteId: ${siteId} from ${startTime} to ${endTime}`,
+      );
+    } catch (error) {
+      this.logger.error(`Failed to pull ai_monitoring alerts: ${error.message}`);
+    }
+  }
+
+  publishAlerts(alerts: SpVendorAlertDto[], siteId: string): void {
+    const pushAlerts: PushAiAlertDto[] = alerts.map((alert) => alert.toCMPAlert());
+
+    this.messageBroker.publish(QUEUE_MESSAGE_PATTERNS.AI_MONITORING_ALERT, {
+      type: AI_MONITORING_MESSAGE_TYPES.ALERT,
+      data: pushAlerts,
+      siteId: siteId,
+    });
   }
 }

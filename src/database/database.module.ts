@@ -32,6 +32,7 @@ import { DigitalTrackingDevice } from './models/digital-tracking-device.model';
 import { DigitalTrackingAlert } from './models/digital-tracking-alert.model';
 import { VrSafetyTrainingSession } from './models/vr-safety-training-session.model';
 import { Company } from './models/company.model';
+import { SiteSpVendorKey } from './models/site-sp-vendor-key.model';
 // import { CompaniesUsers } from './models/companies-users.model';
 // import { CompanySetting } from './models/company-setting.model';
 
@@ -78,6 +79,7 @@ import { Company } from './models/company.model';
           DigitalTrackingAlert,
           VrSafetyTrainingSession,
           Company,
+          SiteSpVendorKey,
           // CompaniesUsers,
           // CompanySetting,
         ],

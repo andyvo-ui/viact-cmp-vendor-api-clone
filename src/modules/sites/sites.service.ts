@@ -10,6 +10,7 @@ import { Op } from 'sequelize';
 import { v4 as uuidv4 } from 'uuid';
 import { Company } from 'src/database/models/company.model';
 import { Organization } from 'src/database/models/organization.model';
+import { SiteSpVendorKey } from 'src/database/models/site-sp-vendor-key.model';
 import { CreateSiteDto } from './dto/create.site.param.dto';
 import { UpdateSiteDto } from './dto/update.site.param.dto';
 import { QuerySiteDto } from './dto/list.site.param.dto';
@@ -24,6 +25,8 @@ export class SitesService {
     private companyModel: typeof Company,
     @InjectModel(Organization)
     private organizationModel: typeof Organization,
+    @InjectModel(SiteSpVendorKey)
+    private siteSpVendorKeyModel: typeof SiteSpVendorKey,
   ) {}
 
   /**
@@ -416,5 +419,33 @@ export class SitesService {
       );
     }
     return true;
+  }
+
+  async getAllSiteIds(): Promise<string[]> {
+    const sites = await this.companyModel.findAll({
+      attributes: ['siteId'],
+      where: {
+        siteId: { [Op.ne]: null },
+      },
+    });
+    return sites.map((site) => site.siteId);
+  }
+
+  /**
+   * Get vendor keys by siteId or cicSiteId
+   * @param siteId Optional siteId (external service site identifier)
+   * @param cicSiteId Optional cicSiteId (CIC Site ID)
+   * @returns SiteSpVendorKey if found, null otherwise
+   * @throws BadRequestException if neither siteId nor cicSiteId is provided
+   */
+  async getVendorKeysBySite(siteId?: string, cicSiteId?: number): Promise<SiteSpVendorKey | null> {
+    if (!siteId && !cicSiteId) {
+      throw new BadRequestException('Either siteId or cicSiteId is required');
+    }
+    const vendorKey = await this.siteSpVendorKeyModel.findOne({
+      where: { siteId: siteId },
+    });
+
+    return vendorKey;
   }
 }

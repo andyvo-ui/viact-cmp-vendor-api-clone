@@ -35,7 +35,6 @@ export interface ICompany {
   created_at?: Date;
   updated_at?: Date;
   locale?: unknown;
-  enabled_cards?: unknown;
   location?: unknown;
   settings?: any[];
   sub_logo_url?: string;

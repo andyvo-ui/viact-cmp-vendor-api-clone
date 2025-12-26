@@ -39,7 +39,12 @@ export class OAuth2Guard extends AuthGuard('bearer') {
         }),
       );
 
-      request.user = { ...data, siteId: data.cicSiteId, scope: data.scope.split(' ') };
+      request.user = {
+        ...data,
+        siteId: 'XPC',
+        cicSiteId: 1000000001,
+        scope: data.scope.split(' '),
+      };
       return true;
     } catch (error) {
       throw new UnauthorizedException();

@@ -1,4 +1,13 @@
-import { Controller, Post, Body, HttpStatus, ParseArrayPipe, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  HttpStatus,
+  ParseArrayPipe,
+  UseGuards,
+  Inject,
+  Logger,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
 import { AiMonitoringAlertsService } from '../services/ai-monitoring-alerts.service';
 import { PushAiAlertDto } from '../dto/push.ai-alert.param.dto';
@@ -12,6 +21,12 @@ import { SitesService } from 'src/modules/sites/sites.service';
 import { IOAuthUser } from 'src/common/interfaces';
 import { AuthUser } from 'src/common/decorators/auth-user.decorator';
 
+import {
+  QUEUE_MESSAGE_PATTERNS,
+  AI_MONITORING_MESSAGE_TYPES,
+} from 'src/common/constants/message-patterns.constant';
+import { IMessageBroker } from 'src/common/interfaces/message-broker.interface';
+
 /**
  * Controller for managing AI Monitoring device alerts
  * API 17.3HW-AC-003 Push alerts data
@@ -20,9 +35,13 @@ import { AuthUser } from 'src/common/decorators/auth-user.decorator';
 @Controller('measurementTypes/AI_Monitoring')
 @ApiBearerAuth()
 export class AiMonitoringAlertsController {
+  private readonly logger = new Logger(AiMonitoringAlertsController.name);
+
   constructor(
     private readonly aiMonitoringAlertsService: AiMonitoringAlertsService,
     private readonly sitesService: SitesService,
+    @Inject('MESSAGE_BROKER')
+    private readonly messageBroker: IMessageBroker,
   ) {}
 
   /**
