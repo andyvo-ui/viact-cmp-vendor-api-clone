@@ -7,6 +7,9 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AiMonitoringDevicesController } from './controllers/ai-monitoring-devices.controller';
 import { AiMonitoringAlertsController } from './controllers/ai-monitoring-alerts.controller';
 import { AiMonitoringMeasurementsController } from './controllers/ai-monitoring-measurements.controller';
+import { AiMonitoringAlertsCmpController } from './controllers/ai-monitoring-alerts.cmp.controller';
+import { AiMonitoringDevicesCmpController } from './controllers/ai-monitoring-devices.cmp.controller';
+import { AiMonitoringMeasurementsCmpController } from './controllers/ai-monitoring-measurements.cmp.controller';
 import { AiMonitoringInsertWorker } from './controllers/ai-monitoring.insert.worker';
 import { AiMonitoringDevicesService } from './services/ai-monitoring-devices.service';
 import { AiMonitoringAlertsService } from './services/ai-monitoring-alerts.service';
@@ -51,6 +54,9 @@ import { AiMonitoringPullWorker } from './controllers/ai-monitoring.pull.worker'
     AiMonitoringDevicesController,
     AiMonitoringAlertsController,
     AiMonitoringMeasurementsController,
+    AiMonitoringAlertsCmpController,
+    AiMonitoringDevicesCmpController,
+    AiMonitoringMeasurementsCmpController,
     AiMonitoringInsertWorker,
     AiMonitoringPullWorker,
   ],

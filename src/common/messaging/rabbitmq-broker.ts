@@ -38,17 +38,11 @@ export class RabbitMqBroker implements IMessageBroker, OnModuleInit, OnModuleDes
   }
 
   async publish<T = any>(pattern: string, data: T, options?: PublishOptions): Promise<void> {
-    this.logger.log(`[PUBLISH] Starting publish to pattern: ${pattern}`);
-
     if (!this.client) {
-      this.logger.error('[PUBLISH] Client is not initialized');
       throw new Error('RabbitMQ client is not initialized');
     }
 
     try {
-      this.logger.log(
-        `[PUBLISH] Emitting message to pattern: ${pattern}, data size: ${JSON.stringify(data).length} bytes`,
-      );
       await firstValueFrom(this.client.emit(pattern, data));
       this.logger.log(`[PUBLISH] Successfully published message to pattern: ${pattern}`);
     } catch (error) {

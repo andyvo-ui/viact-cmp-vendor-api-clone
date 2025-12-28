@@ -50,6 +50,17 @@ async function bootstrap() {
     .setDescription('API documentation for Viact CMP Provider')
     .setVersion('1.0')
     .addBearerAuth()
+    .addBearerAuth(
+      {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+        name: 'UMS Auth',
+        description: 'UMS (User Management System) authentication using Bearer token. Token is validated via UMS token introspection endpoint.',
+        in: 'header',
+      },
+      'ums-auth',
+    )
     .addTag('OAuth', 'OAuth2 authentication endpoints')
     .addTag('Users', 'User management endpoints')
     .build();

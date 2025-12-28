@@ -47,6 +47,14 @@ export class AiMonitoringMeasurement extends Model {
   id: number;
 
   @Column({
+    type: DataType.STRING(255),
+    allowNull: false,
+    comment: 'Site ID',
+  })
+  @Index
+  siteId: string;
+
+  @Column({
     type: DataType.BIGINT,
     allowNull: false,
     comment: 'CIC Site ID',

@@ -5,6 +5,7 @@ import { AiMonitoringDeviceAlert } from 'src/database/models/ai-monitoring-alert
 import { PushAiAlertDto } from '../dto/push.ai-alert.param.dto';
 import { PushAlertVideoDto } from '../dto/push.alert-video.param.dto';
 import { UpdateAiAlertHandlingStatusDto } from '../dto/update.ai-alert-handling-status.param.dto';
+import { QueryAiAlertDto } from '../dto/query.ai-alert.param.dto';
 import { AlertStatus } from 'src/common/enums/alert-status.enum';
 import { SitesService } from 'src/modules/sites/sites.service';
 import { Op } from 'sequelize';
@@ -256,5 +257,104 @@ export class AiMonitoringAlertsService {
       data: pushAlerts,
       siteId: siteId,
     });
+  }
+
+  /**
+   * Query alerts with site-based filtering and pagination
+   * Filters by user's siteId or cicSiteId
+   */
+  async findAll(
+    query: QueryAiAlertDto,
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<{
+    data: AiMonitoringDeviceAlert[];
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  }> {
+    const { page = 1, pageSize = 20, ...filters } = query;
+    const offset = (page - 1) * pageSize;
+
+    const where: any = {};
+
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    } else {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+
+    if (filters.deviceSn) {
+      where.deviceSn = filters.deviceSn;
+    }
+
+    if (filters.alertId) {
+      where.alertId = filters.alertId;
+    }
+
+    if (filters.alertType !== undefined) {
+      where.alertType = filters.alertType;
+    }
+
+    if (filters.alertLevel !== undefined) {
+      where.alertLevel = filters.alertLevel;
+    }
+
+    if (filters.alertStatus !== undefined) {
+      where.alertStatus = filters.alertStatus;
+    }
+
+    if (filters.startDate || filters.endDate) {
+      where.alertTime = {};
+      if (filters.startDate) {
+        where.alertTime[Op.gte] = new Date(filters.startDate);
+      }
+      if (filters.endDate) {
+        where.alertTime[Op.lte] = new Date(filters.endDate);
+      }
+    }
+
+    const { rows: data, count: total } = await this.alertModel.findAndCountAll({
+      where,
+      limit: pageSize,
+      offset,
+      order: [['alertTime', 'DESC']],
+    });
+
+    const totalPages = Math.ceil(total / pageSize);
+
+    return {
+      data,
+      total,
+      page,
+      pageSize,
+      totalPages,
+    };
+  }
+
+  /**
+   * Find a single alert by ID with site-based filtering
+   */
+  async findOne(id: number, userSiteId?: string, userCicSiteId?: number): Promise<AiMonitoringDeviceAlert> {
+    const where: any = { id };
+
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    } else {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+
+    const alert = await this.alertModel.findOne({ where });
+
+    if (!alert) {
+      throw new NotFoundException(`Alert with id ${id} not found`);
+    }
+
+    return alert;
   }
 }

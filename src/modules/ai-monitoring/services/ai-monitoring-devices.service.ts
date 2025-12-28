@@ -4,6 +4,7 @@ import {
   Inject,
   Logger,
   InternalServerErrorException,
+  NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { ConfigService } from '@nestjs/config';
@@ -11,6 +12,7 @@ import { AiMonitoringDevice } from 'src/database/models/ai-monitoring-device.mod
 import { OrganizationsService } from '../../organizations/organizations.service';
 import { SitesService } from 'src/modules/sites/sites.service';
 import { PushAiMonitoringDeviceDto } from '../dto/push.ai-monitoring-device.param.dto';
+import { QueryAiDeviceDto } from '../dto/query.ai-device.param.dto';
 import { SpVendorService } from 'src/sp-vendor/sp-vendor.service';
 import {
   AI_MONITORING_MESSAGE_TYPES,
@@ -21,6 +23,7 @@ import {
   SpVendorDevicesResponseDataDto,
   SpVendorDevicesResponseDto,
 } from 'src/sp-vendor/dto/sp-vendor-device.dto';
+import { Op } from 'sequelize';
 /**
  * Service for managing AI Monitoring device data
  * 17.1HW-AC-001 Push devices data
@@ -177,5 +180,90 @@ export class AiMonitoringDevicesService {
       data: devices,
       siteId: siteId,
     });
+  }
+
+  /**
+   * Query devices with site-based filtering and pagination
+   * Filters by user's siteId or cicSiteId
+   */
+  async findAll(
+    query: QueryAiDeviceDto,
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<{
+    data: AiMonitoringDevice[];
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  }> {
+    const { page = 1, pageSize = 20, ...filters } = query;
+    const offset = (page - 1) * pageSize;
+
+    const where: any = {};
+
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    } else {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+
+    if (filters.deviceSn) {
+      where.deviceSn = filters.deviceSn;
+    }
+
+    if (filters.machineId) {
+      where.machineId = filters.machineId;
+    }
+
+    if (filters.machineType !== undefined) {
+      where.machineType = filters.machineType;
+    }
+
+    if (filters.searchName) {
+      where.deviceName = { [Op.like]: `%${filters.searchName}%` };
+    }
+
+    const { rows: data, count: total } = await this.aiMonitoringDeviceModel.findAndCountAll({
+      where,
+      limit: pageSize,
+      offset,
+      order: [['createdAt', 'DESC']],
+    });
+
+    const totalPages = Math.ceil(total / pageSize);
+
+    return {
+      data,
+      total,
+      page,
+      pageSize,
+      totalPages,
+    };
+  }
+
+  /**
+   * Find a single device by ID with site-based filtering
+   */
+  async findOne(id: number, userSiteId?: string, userCicSiteId?: number): Promise<AiMonitoringDevice> {
+    const where: any = { id };
+
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    } else {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+
+    const device = await this.aiMonitoringDeviceModel.findOne({ where });
+
+    if (!device) {
+      throw new NotFoundException(`Device with id ${id} not found`);
+    }
+
+    return device;
   }
 }

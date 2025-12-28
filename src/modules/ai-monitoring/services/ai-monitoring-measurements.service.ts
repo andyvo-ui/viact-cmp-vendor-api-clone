@@ -4,6 +4,8 @@ import { AiMonitoringMeasurement } from 'src/database/models/ai-monitoring-measu
 import { AiMonitoringDevicesService } from './ai-monitoring-devices.service';
 import { SitesService } from 'src/modules/sites/sites.service';
 import { PushAiMonitoringMeasurementDto } from '../dto/push.ai-monitoring-measurement.param.dto';
+import { QueryAiMeasurementDto } from '../dto/query.ai-measurement.param.dto';
+import { Op } from 'sequelize';
 
 /**
  * Service for managing AI Monitoring Device Measurement data
@@ -48,5 +50,90 @@ export class AiMonitoringMeasurementsService {
     }));
 
     await this.measurementModel.bulkCreate(resolvedMeasurements);
+  }
+
+  /**
+   * Query measurements with site-based filtering and pagination
+   * Filters by user's siteId or cicSiteId
+   */
+  async findAll(
+    query: QueryAiMeasurementDto,
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<{
+    data: AiMonitoringMeasurement[];
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  }> {
+    const { page = 1, pageSize = 20, ...filters } = query;
+    const offset = (page - 1) * pageSize;
+
+    const where: any = {};
+
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    } else {
+      throw new BadRequestException('User must have siteId or cicSiteId for measurements');
+    }
+
+    if (filters.deviceSn) {
+      where.deviceSn = filters.deviceSn;
+    }
+
+    if (filters.measurementType) {
+      where.measurementType = filters.measurementType;
+    }
+
+    if (filters.startDate || filters.endDate) {
+      where.pushTime = {};
+      if (filters.startDate) {
+        where.pushTime[Op.gte] = new Date(filters.startDate);
+      }
+      if (filters.endDate) {
+        where.pushTime[Op.lte] = new Date(filters.endDate);
+      }
+    }
+
+    const { rows: data, count: total } = await this.measurementModel.findAndCountAll({
+      where,
+      limit: pageSize,
+      offset,
+      order: [['pushTime', 'DESC']],
+    });
+
+    const totalPages = Math.ceil(total / pageSize);
+
+    return {
+      data,
+      total,
+      page,
+      pageSize,
+      totalPages,
+    };
+  }
+
+  /**
+   * Find a single measurement by ID with site-based filtering
+   */
+  async findOne(id: number, userCicSiteId?: number): Promise<AiMonitoringMeasurement> {
+    const where: any = { id };
+
+    if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    } else {
+      throw new BadRequestException('User must have cicSiteId for measurements');
+    }
+
+    const measurement = await this.measurementModel.findOne({ where });
+
+    if (!measurement) {
+      throw new NotFoundException(`Measurement with id ${id} not found`);
+    }
+
+    return measurement;
   }
 }

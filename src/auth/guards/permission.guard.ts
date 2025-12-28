@@ -15,6 +15,8 @@ export type AuthUser = {
   email: string;
   company?: ICompany;
   company_code?: string;
+  siteId?: string;
+  cicSiteId?: number;
   role?: string;
   org_id?: number;
   org_role?: string;

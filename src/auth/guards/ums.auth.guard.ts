@@ -20,12 +20,10 @@ export class UmsAuthGuard implements CanActivate {
       return false;
     }
 
-    const url = `${process.env.UMS_URL}/api/v1/token/cognito/introspect`;
-
     try {
       const { data } = await firstValueFrom(
         this.httpService.post(
-          `${process.env.UMS_URL}/api/v1/token/cognito/introspect`,
+          `${process.env.CMP_UMS_URL}/api/v1/token/cognito/introspect`,
           {
             token,
             project_id: projectId,
@@ -38,6 +36,9 @@ export class UmsAuthGuard implements CanActivate {
         ),
       );
       request.user = data;
+      // TODO: remove this when UMS updated to return siteId and cicSiteId
+      request.user.siteId = 'CIC_SP1';
+      request.user.cicSiteId = 1;
 
       return data;
     } catch (err) {
