@@ -9,6 +9,7 @@ import { SitesModule } from '../sites/sites.module';
   imports: [SequelizeModule.forFeature([VrSafetyTrainingSession]), SitesModule],
   controllers: [VrTrainingSessionsController],
   providers: [VrTrainingSessionsService],
+  exports: [VrTrainingSessionsService],
 })
 export class VrTrainingModule {}
 

@@ -21,6 +21,7 @@ import { VrTrainingModule } from './modules/vr-training/vr-training.module';
 import { ScaffoldCouplerMonitoringModule } from './modules/scaffold-coupler-monitoring/scaffold-coupler-monitoring.module';
 import { MewpSgdModule } from './modules/mewp-sgd/mewp-sgd.module';
 import { AlertsModule } from './modules/alerts/alerts.module';
+import { DevicesModule } from './modules/devices/devices.module';
 
 import { PayloadSizeGuard } from './common/guards/payload-size.guard';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
@@ -63,6 +64,7 @@ import { RedisConfig } from './config/redis.config';
     ScaffoldCouplerMonitoringModule,
     MewpSgdModule,
     AlertsModule,
+    DevicesModule,
     HealthModule,
   ],
   providers: [

@@ -6,7 +6,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { WorkerContextDto } from './worker-context.dto';
 
 /**
@@ -63,5 +63,20 @@ export class UpsertDeviceDto {
   @Type(() => WorkerContextDto)
   @IsNotEmpty()
   context: WorkerContextDto;
+
+  @ApiPropertyOptional({
+    description: 'Optional metadata (imageUrl, zoneId, coordinateSystem)',
+    example: {
+      imageUrl: 'https://xxxx.jpeg',
+      zoneId: '4390490324',
+      coordinateSystem: 'WGS-84',
+    },
+  })
+  @IsOptional()
+  metadata?: {
+    imageUrl?: string;
+    zoneId?: string;
+    coordinateSystem?: string;
+  };
 }
 
