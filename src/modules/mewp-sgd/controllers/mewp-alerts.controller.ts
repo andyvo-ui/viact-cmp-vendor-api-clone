@@ -53,7 +53,7 @@ export class MewpAlertsController {
             alertId: '434803328403',
             alertLevel: 1,
             alertTime: '2025-01-10T15:41:43+08:00',
-            alertType: 1,
+            alertType: 'low-battery',
             alertMessage: {
               'en-HK': 'Obstacle detected in boom movement path',
               'zh-HK': '在吊臂移動路徑中檢測到障礙物',

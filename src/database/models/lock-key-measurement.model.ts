@@ -27,6 +27,10 @@ export interface LockKeyMeasurementMetadata {
       name: 'idx_lkm_push_time',
       fields: ['pushTime'],
     },
+    {
+      name: 'idx_lkm_observed_at',
+      fields: ['observedAt'],
+    },
   ],
 })
 export class LockKeyMeasurement extends Model {
@@ -69,6 +73,14 @@ export class LockKeyMeasurement extends Model {
   })
   @Index
   pushTime: Date;
+
+  @Column({
+    type: DataType.DATE,
+    allowNull: true,
+    comment: 'Observed Time (ISO 8601) - when the measurement was actually observed',
+  })
+  @Index
+  observedAt: Date;
 
   @Column({
     type: DataType.STRING(100),

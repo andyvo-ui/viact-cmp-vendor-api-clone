@@ -16,7 +16,7 @@ export class PushAlertsBatchDto {
         deviceSn: 'SN-8655078237',
         pushTime: '2025-01-06T14:40:16+08:00',
         alertId: 'ALERT-20250106-001',
-        alertType: 1,
+        alertType: 'abnormal-blood-pressure',
         alertLevel: 0,
         alertMessage: {
           'zh-CN': '血压异常',

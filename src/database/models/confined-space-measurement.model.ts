@@ -16,6 +16,10 @@ import { ConfinedSpaceMeasurementType } from 'src/modules/confined-space-monitor
       name: 'idx_csm_cic_site_id',
       fields: ['cicSiteId'],
     },
+    {
+      name: 'idx_csm_observed_at',
+      fields: ['observedAt'],
+    },
   ],
 })
 export class ConfinedSpaceMeasurement extends Model {
@@ -58,6 +62,14 @@ export class ConfinedSpaceMeasurement extends Model {
   })
   @Index
   pushTime: Date;
+
+  @Column({
+    type: DataType.DATE,
+    allowNull: true,
+    comment: 'Observed Time (ISO 8601) - when the measurement was actually observed',
+  })
+  @Index
+  observedAt: Date;
 
   @Column({
     type: DataType.STRING(100),

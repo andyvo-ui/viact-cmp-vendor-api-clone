@@ -5,6 +5,8 @@ import { EPermitAlertsService } from '../services/e-permit-alerts.service';
 import { UpsertEPermitDto } from '../dto/upsert-e-permit.dto';
 import { PushEPermitAlertDto } from '../dto/push-alert.dto';
 import { UpdateAlertHandlingStatusDto } from 'src/common/dto/update.alert-handling-status.param.dto';
+import { AuthUser } from 'src/common/decorators/auth-user.decorator';
+import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
 
 /**
  * Controller for managing E-Permit data
@@ -91,8 +93,8 @@ export class EPermitController {
    * 20.2SW-PTW-002 Delete E-Permit data
    */
   @Delete('deleteEpermit/:epermitId')
-  async deleteEPermit(@Param('epermitId') epermitId: string) {
-    await this.ePermitService.deleteEPermits([epermitId]);
+  async deleteEPermit(@Param('epermitId') epermitId: string, @AuthUser() user: AuthUserType) {
+    await this.ePermitService.deleteEPermits([epermitId], user.siteId, user.cicSiteId);
     return {
       code: 10000,
       msg: 'success',
@@ -137,7 +139,7 @@ export class EPermitController {
             alertId: '434803328403',
             alertLevel: 1,
             alertTime: '2025-01-10T15:41:43+08:00',
-            alertType: 2,
+            alertType: 'permit-expiring-soon',
             alertMessage: {
               'en-HK': 'Permit expiring in 2 hours',
               'zh-HK': '許可證將於2小時後到期',
@@ -159,7 +161,7 @@ export class EPermitController {
             alertId: '434803328404',
             alertLevel: 2,
             alertTime: '2025-01-10T16:00:00+08:00',
-            alertType: 5,
+            alertType: 'safety-violation',
             alertMessage: {
               'en-HK': 'Safety violation detected',
               'zh-HK': '檢測到安全違規',

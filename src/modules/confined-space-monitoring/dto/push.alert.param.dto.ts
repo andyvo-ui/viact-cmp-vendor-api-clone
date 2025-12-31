@@ -11,7 +11,6 @@ import { ApiProperty } from '@nestjs/swagger';
 import { AlertMessageDto } from 'src/common/dto/alert-message.dto';
 import { AlertMetadataDto } from 'src/common/dto/alert-metadata.dto';
 import { AlertLevel } from 'src/common/enums/alert-level.enum';
-import { ConfinedSpaceAlertType } from '../enums/alert-type.enum';
 
 /**
  * DTO for pushing a single alert record
@@ -79,12 +78,11 @@ export class PushAlertDto {
 
   @ApiProperty({
     description: 'Alert Type',
-    example: ConfinedSpaceAlertType.HUMIDITY,
-    enum: ConfinedSpaceAlertType,
-    enumName: 'ConfinedSpaceAlertType',
+    example: 'humidity',
   })
-  @IsEnum(ConfinedSpaceAlertType)
-  alertType: ConfinedSpaceAlertType;
+  @IsString()
+  @IsNotEmpty()
+  alertType: string;
 
   @ApiProperty({
     description: 'Alert Message in multiple languages',

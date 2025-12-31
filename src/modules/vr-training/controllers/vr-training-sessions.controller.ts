@@ -19,6 +19,8 @@ import {
 } from '@nestjs/swagger';
 import { VrTrainingSessionsService } from '../services/vr-training-sessions.service';
 import { PushVrTrainingSessionDto } from '../dto/push.vr-training-session.dto';
+import { AuthUser } from 'src/common/decorators/auth-user.decorator';
+import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
 
 @ApiTags('VR Safety Training')
 @Controller()
@@ -98,16 +100,19 @@ export class VrTrainingSessionsController {
       },
     },
   })
-  async deleteTrainingSessions(@Query('trainingIds') trainingIdsParam: string) {
+  async deleteTrainingSessions(
+    @Query('trainingIds') trainingIdsParam: string,
+    @AuthUser() user: AuthUserType,
+  ) {
     const trainingIds = trainingIdsParam
       .split(',')
       .map((id) => id.trim())
       .filter((id) => id.length > 0);
-    const cicSiteId = 1000000001;
 
     const deletedCount = await this.vrTrainingSessionsService.deleteByTrainingIds(
       trainingIds,
-      cicSiteId,
+      user.siteId,
+      user.cicSiteId,
     );
     if (deletedCount === 0) {
       throw new NotFoundException('No training sessions found');

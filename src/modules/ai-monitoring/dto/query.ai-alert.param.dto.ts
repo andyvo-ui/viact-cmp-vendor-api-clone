@@ -50,13 +50,12 @@ export class QueryAiAlertDto {
 
   @ApiPropertyOptional({
     description: 'Filter by alert type',
-    example: 1,
+    example: 'smoking-behaviour',
     required: false,
   })
-  @Type(() => Number)
-  @IsInt()
+  @IsString()
   @IsOptional()
-  alertType?: number;
+  alertType?: string;
 
   @ApiPropertyOptional({
     description: 'Filter by alert level (0-Notification, 1-Major, 2-Critical)',

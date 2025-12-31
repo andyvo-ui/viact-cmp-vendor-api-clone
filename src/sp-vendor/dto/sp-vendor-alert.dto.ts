@@ -1,4 +1,13 @@
-import { IsString, IsOptional, IsNumber, IsInt, Min, Max, ValidateNested, IsNotEmpty } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsNumber,
+  IsInt,
+  Min,
+  Max,
+  ValidateNested,
+  IsNotEmpty,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { AlertMessageDto } from 'src/common/dto/alert-message.dto';
@@ -85,11 +94,11 @@ export class SpVendorAlertPropertiesDto {
       this.alertMessage =
         params.alertMessage instanceof AlertMessageDto
           ? params.alertMessage
-          : (params.alertMessage as AlertMessageDto) ?? {
+          : ((params.alertMessage as AlertMessageDto) ?? {
               'en-HK': '',
               'zh-HK': '',
               'zh-CN': '',
-            };
+            });
       this.alertTime = params.alertTime ?? '';
       this.alertNum = params.alertNum;
     }
@@ -330,7 +339,7 @@ export class SpVendorAlertDto {
       'machinery-speeding': AiAlertType.MACHINERY_SPEEDING,
       'not-wearing-safety-belt': AiAlertType.NOT_WEARING_SAFETY_BELT,
       'lifting-height-exceeding-limit': AiAlertType.LIFTING_HEIGHT_EXCEEDING_LIMIT,
-      'others': AiAlertType.OTHERS,
+      others: AiAlertType.OTHERS,
     };
 
     return typeMap[alertTypeString.toLowerCase()] || AiAlertType.OTHERS;
@@ -367,7 +376,7 @@ export class SpVendorAlertDto {
       deviceSn: this.deviceSn,
       pushTime: this.pushAt,
       alertId: this.alertProperties.alertId,
-      alertType: this.mapAlertTypeStringToEnum(this.alertProperties.alertType),
+      alertType: this.alertProperties.alertType,
       alertLevel: this.alertProperties.alertLevel,
       alertMessage: alertMessage,
       alertTime: this.alertProperties.alertTime,

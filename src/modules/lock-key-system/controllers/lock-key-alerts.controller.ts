@@ -52,7 +52,7 @@ export class LockKeyAlertsController {
             alertId: '434803328403',
             alertLevel: 0,
             alertTime: '2025-04-21T15:41:43+08:00',
-            alertType: 1,
+            alertType: 'low-battery',
             alertMessage: {
               'en-HK': 'Low battery power',
               'zh-HK': '低電量',
@@ -74,7 +74,7 @@ export class LockKeyAlertsController {
             alertId: '434803328405',
             alertLevel: 1,
             alertTime: '2025-04-21T15:41:43+08:00',
-            alertType: 1,
+            alertType: 'low-battery',
             alertMessage: {
               'en-HK': 'Low battery power',
               'zh-HK': '低電量',

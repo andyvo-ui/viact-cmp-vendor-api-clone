@@ -58,7 +58,7 @@ export class SmartMonitoringAlertsController {
             deviceSn: 'DEV-SN-12345',
             pushTime: '2024-12-04T10:30:00Z',
             alertId: 'ALERT-20241204-001',
-            alertType: 1,
+            alertType: 'abnormal-body-temperature',
             alertLevel: 0,
             alertMessage: {
               'en-HK': 'There are people in the lifting range',

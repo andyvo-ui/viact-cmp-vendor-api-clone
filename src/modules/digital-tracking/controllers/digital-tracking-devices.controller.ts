@@ -9,6 +9,8 @@ import {
 } from '@nestjs/swagger';
 import { DigitalTrackingDevicesService } from '../services/digital-tracking-devices.service';
 import { UpsertDigitalTrackingDeviceDto } from '../dto/upsert.digital-tracking-device.param.dto';
+import { AuthUser } from 'src/common/decorators/auth-user.decorator';
+import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
 
 /**
  * Controller for managing Digital Tracking System device data
@@ -126,9 +128,12 @@ export class DigitalTrackingDevicesController {
       },
     },
   })
-  async deleteDevice(@Param('deviceSn') deviceSn: string) {
-    const cicSiteId = 1000000001;
-    await this.digitalTrackingDevicesService.deleteDeviceBySn(deviceSn, cicSiteId);
+  async deleteDevice(@Param('deviceSn') deviceSn: string, @AuthUser() user: AuthUserType) {
+    await this.digitalTrackingDevicesService.deleteDeviceBySn(
+      deviceSn,
+      user.siteId,
+      user.cicSiteId,
+    );
     return {
       code: 10000,
       msg: 'success',

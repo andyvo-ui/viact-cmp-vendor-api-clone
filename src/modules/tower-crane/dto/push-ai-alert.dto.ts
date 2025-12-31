@@ -8,13 +8,11 @@ import {
   IsInt,
   Min,
   Max,
-  IsEnum,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
 import { AiAlertMessageDto } from '../../ai-monitoring/dto/ai-alert-message.dto';
 import { AiAlertMetadataDto } from '../../ai-monitoring/dto/ai-alert-metadata.dto';
-import { TowerCraneAlertType } from '../enums/tower-crane-alert-type.enum';
 
 /**
  * DTO for pushing Tower Crane alert data
@@ -67,13 +65,12 @@ export class PushTowerCraneAlertDto {
   alertId: string;
 
   @ApiProperty({
-    description: 'Alert Type (1-5)',
-    example: TowerCraneAlertType.PEOPLE_IN_LIFTING_RANGE,
-    enum: TowerCraneAlertType,
-    enumName: 'TowerCraneAlertType',
+    description: 'Alert Type',
+    example: 'people-in-lifting-range',
   })
-  @IsEnum(TowerCraneAlertType)
-  alertType: TowerCraneAlertType;
+  @IsString()
+  @IsNotEmpty()
+  alertType: string;
 
   @ApiProperty({
     description: 'Alert Level (0-Notification, 1-Major, 2-Critical, default 0)',

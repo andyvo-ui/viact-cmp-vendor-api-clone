@@ -53,7 +53,7 @@ export class DigitalTrackingAlertsController {
             alertId: '434803328403',
             alertLevel: 1,
             alertTime: '2025-01-10T15:41:43+08:00',
-            alertType: 1,
+            alertType: '1',
             alertMessage: {
               'en-HK': 'Equipment certificate expiring in 7 days',
               'zh-HK': '設備證書將於7日後到期',

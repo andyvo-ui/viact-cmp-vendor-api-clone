@@ -8,13 +8,11 @@ import {
   IsInt,
   Min,
   Max,
-  IsEnum,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
 import { AlertMessageDto } from './alert-message.dto';
 import { AlertMetadataDto } from './alert-metadata.dto';
-import { AlertType } from '../enums/alert-type.enum';
 
 /**
  * DTO for pushing alert data
@@ -67,12 +65,11 @@ export class PushAlertDto {
 
   @ApiProperty({
     description: 'Alert Type',
-    example: AlertType.ABNORMAL_BLOOD_PRESSURE,
-    enum: AlertType,
-    enumName: 'AlertType',
+    example: 'abnormal-body-temperature',
   })
-  @IsEnum(AlertType)
-  alertType: AlertType;
+  @IsString()
+  @IsNotEmpty()
+  alertType: string;
 
   @ApiProperty({
     description: 'Alert Level (default 0)',
@@ -114,10 +111,10 @@ export class PushAlertDto {
     required: false,
   })
   @ValidateIf((o: PushAlertDto) => [
-    AlertType.ABNORMAL_BLOOD_PRESSURE,
-    AlertType.ABNORMAL_BODY_TEMPERATURE,
-    AlertType.ABNORMAL_HEARTBEAT,
-    AlertType.LOW_BATTERY,
+    'abnormal-blood-pressure',
+    'abnormal-body-temperature',
+    'abnormal-heartbeat',
+    'low-battery',
   ].includes(o.alertType))
   @IsNumber()
   @IsOptional()

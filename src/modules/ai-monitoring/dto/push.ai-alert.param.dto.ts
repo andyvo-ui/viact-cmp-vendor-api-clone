@@ -8,13 +8,11 @@ import {
   IsInt,
   Min,
   Max,
-  IsEnum,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
 import { AiAlertMessageDto } from './ai-alert-message.dto';
 import { AiAlertMetadataDto } from './ai-alert-metadata.dto';
-import { AiAlertType } from '../enums/ai-alert-type.enum';
 
 /**
  * DTO for pushing AI monitoring alert data
@@ -67,13 +65,12 @@ export class PushAiAlertDto {
   alertId: string;
 
   @ApiProperty({
-    description: 'Alert Type (1-17)',
-    example: AiAlertType.SMOKING_BEHAVIOUR,
-    enum: AiAlertType,
-    enumName: 'AiAlertType',
+    description: 'Alert Type',
+    example: 'smoking-behaviour',
   })
-  @IsEnum(AiAlertType)
-  alertType: AiAlertType;
+  @IsString()
+  @IsNotEmpty()
+  alertType: string;
 
   @ApiProperty({
     description: 'Alert Level (0-Notification, 1-Major, 2-Critical, default 0)',

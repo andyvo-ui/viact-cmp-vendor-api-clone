@@ -46,7 +46,13 @@ export class AiMonitoringMeasurementsService {
       ...dto,
       siteId: resolvedSites[index].siteId,
       cicSiteId: resolvedSites[index].cicSiteId,
+      measurementType: dto.measurement.type,
+      dataType: dto.measurement.dataType,
+      value: dto.measurement.value,
+      unit: dto.measurement.unit,
+      metadata: dto.metadata,
       pushTime: new Date(dto.pushTime),
+      observedAt: dto.observedAt ? new Date(dto.observedAt) : null,
     }));
 
     await this.measurementModel.bulkCreate(resolvedMeasurements);

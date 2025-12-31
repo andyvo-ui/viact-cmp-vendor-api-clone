@@ -30,7 +30,7 @@ export class TowerCraneAlertsService {
     deviceSn: string,
     pushTime: Date,
     alertId: string,
-    alertType: number,
+    alertType: string,
     alertLevel: number,
     alertMessage: any,
     alertTime: Date,

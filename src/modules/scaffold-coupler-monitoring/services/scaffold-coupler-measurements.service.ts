@@ -38,6 +38,7 @@ export class ScaffoldCouplerMeasurementsService {
         cicSiteId: resolvedSites[index].cicSiteId,
         deviceSn: dto.deviceSn,
         pushTime: new Date(dto.pushTime),
+        observedAt: dto.observedAt ? new Date(dto.observedAt) : null,
         measurementType: dto.measurement.type,
         dataType: dto.measurement.dataType,
         value: dto.measurement.value,

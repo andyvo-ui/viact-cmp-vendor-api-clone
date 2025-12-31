@@ -43,6 +43,15 @@ export class PushScaffoldCouplerMeasurementDto {
   pushTime: string;
 
   @ApiProperty({
+    description: 'Observed Time (ISO 8601) - when the measurement was actually observed',
+    example: '2025-01-06T14:40:16+08:00',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  observedAt?: string;
+
+  @ApiProperty({
     description: 'Measurement data',
     type: ScaffoldCouplerMeasurementDto,
   })

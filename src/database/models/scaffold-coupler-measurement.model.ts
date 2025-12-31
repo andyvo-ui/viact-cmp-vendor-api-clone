@@ -15,6 +15,10 @@ import { Table, Column, Model, DataType, CreatedAt, UpdatedAt, Index } from 'seq
       name: 'idx_scm_cic_site_id',
       fields: ['cicSiteId'],
     },
+    {
+      name: 'idx_scm_observed_at',
+      fields: ['observedAt'],
+    },
   ],
 })
 export class ScaffoldCouplerMeasurement extends Model {
@@ -57,6 +61,14 @@ export class ScaffoldCouplerMeasurement extends Model {
   })
   @Index
   pushTime: Date;
+
+  @Column({
+    type: DataType.DATE,
+    allowNull: true,
+    comment: 'Observed Time (ISO 8601) - when the measurement was actually observed',
+  })
+  @Index
+  observedAt: Date;
 
   @Column({
     type: DataType.STRING(100),

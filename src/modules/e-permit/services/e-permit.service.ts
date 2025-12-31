@@ -93,16 +93,25 @@ export class EPermitService {
   /**
    * Delete multiple E-Permits by their epermitIds
    */
-  async deleteEPermits(epermitIds: string[]): Promise<{ deletedCount: number }> {
+  async deleteEPermits(
+    epermitIds: string[],
+    userSiteId: string,
+    userCicSiteId: number,
+  ): Promise<{ deletedCount: number }> {
     if (!Array.isArray(epermitIds) || epermitIds.length === 0) {
       throw new BadRequestException('At least one epermitId must be provided');
     }
 
     this.logger.log(`Deleting ${epermitIds.length} e-permit(s)`);
 
+    console.log('userSiteId', userSiteId);
+    console.log('userCicSiteId', userCicSiteId);
+    console.log('epermitIds', epermitIds);
+
     const deletedCount = await this.ePermitModel.destroy({
       where: {
         epermitId: epermitIds,
+        siteId: userSiteId,
       },
     });
 

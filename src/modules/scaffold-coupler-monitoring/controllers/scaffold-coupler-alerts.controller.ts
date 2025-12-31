@@ -53,7 +53,7 @@ export class ScaffoldCouplerAlertsController {
             alertId: 'SCF-ALERT-0001',
             alertLevel: 1,
             alertTime: '2025-01-10T15:41:43+08:00',
-            alertType: 1,
+            alertType: '1',
             alertMessage: {
               'en-HK': 'Scaffold coupler overload detected',
               'zh-HK': '檢測到腳手架扣件超載',

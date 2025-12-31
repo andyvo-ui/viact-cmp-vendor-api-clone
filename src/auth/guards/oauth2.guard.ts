@@ -41,8 +41,6 @@ export class OAuth2Guard extends AuthGuard('bearer') {
 
       request.user = {
         ...data,
-        siteId: 'XPC',
-        cicSiteId: 1000000001,
         scope: data.scope.split(' '),
       };
       return true;

@@ -6,7 +6,7 @@ import { OrganizationsService } from 'src/modules/organizations/organizations.se
 import { SmartMonitoringDevicesService } from './smart-monitoring-devices.service';
 import { SitesService } from 'src/modules/sites/sites.service';
 import { UpdateAlertHandlingStatusDto } from 'src/common/dto/update.alert-handling-status.param.dto';
-import { AlertType, AlertTypeLabels, AlertTypesRequiringNum } from '../enums/alert-type.enum';
+import { AlertTypeLabels, AlertTypesRequiringNum } from '../enums/alert-type.enum';
 import { AlertStatus } from 'src/common/enums/alert-status.enum';
 
 /**
@@ -23,183 +23,22 @@ export class SmartMonitoringAlertsService {
   ) {}
 
   /**
-   * Create a single alert record
-   * Validates siteId or cicSiteId exists before creating
-   */
-  private async createSingleAlert(
-    siteId: string | undefined,
-    cicSiteId: number | undefined,
-    deviceSn: string,
-    pushTime: Date,
-    alertId: string,
-    alertType: AlertType,
-    alertLevel: number,
-    alertMessage: any,
-    alertTime: Date,
-    alertNum: number | undefined,
-    metadata: any,
-  ): Promise<SmartMonitoringDeviceAlert> {
-    // Create alert record
-    const alert = await this.alertModel.create({
-      siteId,
-      cicSiteId,
-      deviceSn,
-      pushTime,
-      alertId,
-      alertType,
-      alertLevel,
-      alertMessage,
-      alertTime,
-      alertNum: alertNum || null,
-      metadata: metadata || null,
-    });
-
-    return alert;
-  }
-
-  /**
-   * Create alert record from a DTO
-   * Validates siteId or cicSiteId exists before creating
-   */
-  async create(alertDto: PushAlertDto): Promise<SmartMonitoringDeviceAlert> {
-    // Validate that at least one of siteId or cicSiteId is provided
-    if (!alertDto.siteId && !alertDto.cicSiteId) {
-      throw new BadRequestException('Either siteId or cicSiteId is required');
-    }
-
-    let finalSiteId: string | undefined = alertDto.siteId;
-    let finalCicSiteId: number | undefined = alertDto.cicSiteId;
-
-    // Validate siteId exists if provided
-    if (alertDto.siteId) {
-      try {
-        await this.organizationsService.findOne(alertDto.siteId);
-      } catch (error) {
-        if (error instanceof NotFoundException) {
-          throw new BadRequestException(
-            `Invalid siteId: ${alertDto.siteId}. Please ensure the siteId exists in the organizations table.`,
-          );
-        }
-        throw error;
-      }
-    }
-
-    // Validate cicSiteId exists if provided, and look up siteId if only cicSiteId is provided (via sites table)
-    if (alertDto.cicSiteId) {
-      try {
-        const site = await this.sitesService.findByCicSiteId(alertDto.cicSiteId);
-        // If siteId was not provided, use the siteId from the site record
-        if (!finalSiteId) {
-          finalSiteId = site.siteId;
-        }
-      } catch (error) {
-        if (error instanceof NotFoundException) {
-          throw new BadRequestException(
-            `Invalid cicSiteId: ${alertDto.cicSiteId}. Please ensure the cicSiteId exists in the companies table.`,
-          );
-        }
-        throw error;
-      }
-    }
-
-    // Validate deviceSn exists
-    try {
-      await this.smartMonitoringDevicesService.findByDeviceSn(alertDto.deviceSn);
-    } catch (error) {
-      if (error instanceof NotFoundException) {
-        throw new BadRequestException(
-          `Invalid deviceSn: ${alertDto.deviceSn}. Please ensure the deviceSn exists in the smart_monitoring_devices table.`,
-        );
-      }
-      throw error;
-    }
-
-    // Validate alertNum is provided when required
-    if (AlertTypesRequiringNum.includes(alertDto.alertType) && alertDto.alertNum === undefined) {
-      throw new BadRequestException(
-        `alertNum is required when alertType is ${alertDto.alertType} (${AlertTypeLabels[alertDto.alertType]})`,
-      );
-    }
-
-    // Parse pushTime to Date
-    const pushTime = new Date(alertDto.pushTime);
-    if (isNaN(pushTime.getTime())) {
-      throw new BadRequestException('Invalid pushTime format. Must be ISO 8601 format');
-    }
-
-    // Parse alertTime to Date
-    const alertTime = new Date(alertDto.alertTime);
-    if (isNaN(alertTime.getTime())) {
-      throw new BadRequestException('Invalid alertTime format. Must be ISO 8601 format');
-    }
-
-    // Check if alertId already exists
-    const existingAlert = await this.alertModel.findOne({
-      where: { alertId: alertDto.alertId },
-    });
-    if (existingAlert) {
-      throw new BadRequestException(`Alert with alertId ${alertDto.alertId} already exists`);
-    }
-
-    // Create alert record
-    const alert = await this.createSingleAlert(
-      finalSiteId,
-      finalCicSiteId,
-      alertDto.deviceSn,
-      pushTime,
-      alertDto.alertId,
-      alertDto.alertType,
-      alertDto.alertLevel,
-      alertDto.alertMessage,
-      alertTime,
-      alertDto.alertNum,
-      alertDto.metadata,
-    );
-
-    return alert;
-  }
-
-  /**
-   * Batch create alert records
+   * Batch create alert records using bulkInsert for better performance
    * Validates all siteIds, cicSiteIds, and deviceSns exist before processing
-   * Processes multiple alerts sequentially
+   * Uses batch resolveSiteIds to minimize database queries
    */
   async createBatch(alerts: PushAlertDto[]): Promise<SmartMonitoringDeviceAlert[]> {
-    // Collect all unique siteIds from the batch
-    const uniqueSiteIds = [
-      ...new Set(alerts.map((dto) => dto.siteId).filter((id): id is string => id !== undefined)),
-    ];
+    if (!Array.isArray(alerts) || alerts.length === 0) {
+      throw new BadRequestException('Request body must be a non-empty array of alerts');
+    }
 
-    // Collect all unique cicSiteIds from the batch (filter out undefined/null)
-    const uniqueCicSiteIds = [
-      ...new Set(
-        alerts
-          .map((dto) => dto.cicSiteId)
-          .filter((id): id is number => id !== undefined && id !== null),
-      ),
-    ];
-
-    // Collect all unique deviceSns from the batch
     const uniqueDeviceSns = [...new Set(alerts.map((dto) => dto.deviceSn))];
-
-    // Collect all unique alertIds from the batch
     const uniqueAlertIds = [...new Set(alerts.map((dto) => dto.alertId))];
-
-    // Validate all siteIds exist in the database
-    if (uniqueSiteIds.length > 0) {
-      await this.sitesService.validateSiteIds(uniqueSiteIds);
-    }
-
-    // Validate all cicSiteIds exist in the database if provided
-    if (uniqueCicSiteIds.length > 0) {
-      await this.sitesService.validateCicSiteIds(uniqueCicSiteIds);
-    }
 
     // Validate all deviceSns exist in the database
     if (uniqueDeviceSns.length > 0) {
       await this.validateDeviceSns(uniqueDeviceSns);
     }
-
     // Check for duplicate alertIds in the batch
     if (uniqueAlertIds.length !== alerts.length) {
       throw new BadRequestException('Duplicate alertIds found in the batch');
@@ -208,20 +47,31 @@ export class SmartMonitoringAlertsService {
     // Check if any alertIds already exist in the database
     await this.validateAlertIds(uniqueAlertIds);
 
-    // Process each alert DTO in the batch
-    const results: SmartMonitoringDeviceAlert[] = [];
-    for (const dto of alerts) {
-      // Validate that at least one of siteId or cicSiteId is provided
-      if (!dto.siteId && !dto.cicSiteId) {
-        throw new BadRequestException('Either siteId or cicSiteId is required for each alert');
-      }
+    // Resolve all siteIds and cicSiteIds in batch
+    const resolvedSites = await this.sitesService.batchResolveSiteIds(
+      alerts.map((dto) => ({ siteId: dto.siteId, cicSiteId: dto.cicSiteId })),
+    );
 
-      // Create alert
-      const alert = await this.create(dto);
-      results.push(alert);
-    }
+    // Prepare all alerts for bulk insert
+    const resolvedAlerts = alerts.map((dto, index) => {
+      // Parse pushTime to Date
+      return {
+        siteId: resolvedSites[index].siteId,
+        cicSiteId: resolvedSites[index].cicSiteId,
+        deviceSn: dto.deviceSn,
+        pushTime: new Date(dto.pushTime),
+        alertId: dto.alertId,
+        alertType: dto.alertType,
+        alertLevel: dto.alertLevel,
+        alertMessage: dto.alertMessage,
+        alertTime: new Date(dto.alertTime),
+        alertNum: dto.alertNum || null,
+        metadata: dto.metadata || null,
+      };
+    });
 
-    return results;
+    // Bulk insert all alerts
+    return this.alertModel.bulkCreate(resolvedAlerts);
   }
 
   /**

@@ -52,12 +52,16 @@ export class VrTrainingSessionsService {
     });
   }
 
-  async deleteByTrainingIds(trainingIds: string[], cicSiteId: number): Promise<number> {
+  async deleteByTrainingIds(
+    trainingIds: string[],
+    siteId: string,
+    cicSiteId: number,
+  ): Promise<number> {
     if (!Array.isArray(trainingIds) || trainingIds.length === 0) {
       throw new BadRequestException('trainingIds must be a non-empty array');
     }
     const deletedCount = await this.sessionModel.destroy({
-      where: { trainingId: trainingIds, cicSiteId },
+      where: { trainingId: trainingIds, siteId, cicSiteId },
     });
     return deletedCount;
   }

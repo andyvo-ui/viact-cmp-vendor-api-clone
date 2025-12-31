@@ -57,6 +57,10 @@ export interface MeasurementMetadata {
       name: 'idx_device_sn_push_time',
       fields: ['deviceSn', 'pushTime'],
     },
+    {
+      name: 'idx_observed_at',
+      fields: ['observedAt'],
+    },
   ],
 })
 export class SmartMonitoringDeviceMeasurement extends Model {
@@ -99,6 +103,14 @@ export class SmartMonitoringDeviceMeasurement extends Model {
   })
   @Index
   pushTime: Date;
+
+  @Column({
+    type: DataType.DATE,
+    allowNull: true,
+    comment: 'Observed Time (ISO 8601) - when the measurement was actually observed',
+  })
+  @Index
+  observedAt: Date;
 
   @Column({
     type: DataType.STRING(100),

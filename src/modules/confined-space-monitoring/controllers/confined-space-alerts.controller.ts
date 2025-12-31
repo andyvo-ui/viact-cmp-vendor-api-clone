@@ -53,7 +53,7 @@ export class ConfinedSpaceAlertsController {
             pushTime: '2025-01-05T05:15:37+08:00',
             alertId: '4304984343',
             alertLevel: 0,
-            alertType: 1,
+            alertType: 'humidity',
             alertMessage: {
               'en-HK': 'Humidity Alert',
               'zh-HK': '濕度警報',

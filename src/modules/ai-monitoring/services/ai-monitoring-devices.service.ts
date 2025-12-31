@@ -118,7 +118,6 @@ export class AiMonitoringDevicesService {
       );
 
       const siteVendorConfig = await this.sitesService.getVendorKeysBySite(siteId);
-      console.log('siteVendorConfig', siteVendorConfig);
       if (!siteVendorConfig) {
         throw new InternalServerErrorException(`Site with siteId '${siteId}' not found`);
       }

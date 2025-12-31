@@ -33,37 +33,10 @@ export class SmartMonitoringMeasurementsService {
   }
 
   /**
-   * Create a single measurement record
-   * Validates siteId or cicSiteId exists before creating
-   */
-  private async createSingleMeasurement(
-    siteId: string | undefined,
-    cicSiteId: number | undefined,
-    deviceSn: string,
-    pushTime: Date,
-    measurementItem: any,
-    metadata: any,
-  ): Promise<SmartMonitoringDeviceMeasurement> {
-    // Create measurement record
-    const measurement = await this.measurementModel.create({
-      siteId,
-      cicSiteId,
-      deviceSn,
-      pushTime,
-      measurementType: measurementItem.type,
-      dataType: this.normalizeDataType(measurementItem.dataType),
-      value: measurementItem.value,
-      unit: measurementItem.unit,
-      metadata: metadata || null,
-    });
-
-    return measurement;
-  }
-
-  /**
    * Batch create measurement records
    * Validates all siteIds, cicSiteIds, and deviceSns exist before processing
    * Processes multiple measurements sequentially
+   * Flattens measurement arrays so each measurement item becomes a separate record
    */
   async createBatch(
     measurements: PushMeasurementDto[],
@@ -102,21 +75,41 @@ export class SmartMonitoringMeasurementsService {
       await this.validateDeviceSns(uniqueDeviceSns);
     }
 
-    const [siteIds, cicSiteIds] = await this.sitesService.batchResolveSiteIds(
+    const resolvedSites = await this.sitesService.batchResolveSiteIds(
       measurements.map((dto) => ({ siteId: dto.siteId, cicSiteId: dto.cicSiteId })),
     );
 
-    const payloads: Partial<SmartMonitoringDeviceMeasurement>[] = measurements.map(
-      (dto, index) => ({
-        siteId: siteIds[index],
-        cicSiteId: cicSiteIds[index],
-        ...dto,
-        pushTime: new Date(dto.pushTime),
-      }),
-    );
+    // Flatten: each measurement item in the measurement array becomes a separate record
+    const payloads: Partial<SmartMonitoringDeviceMeasurement>[] = [];
+
+    measurements.forEach((dto, index) => {
+      // Each item in the measurement array becomes a separate database record
+      dto.measurement.forEach((measurementItem) => {
+        payloads.push({
+          siteId: resolvedSites[index].siteId,
+          cicSiteId: resolvedSites[index].cicSiteId,
+          deviceSn: dto.deviceSn,
+          pushTime: new Date(dto.pushTime),
+          observedAt: dto.observedAt ? new Date(dto.observedAt) : null,
+          measurementType: measurementItem.type,
+          dataType: this.normalizeDataType(measurementItem.dataType),
+          value: measurementItem.value,
+          unit: measurementItem.unit,
+          metadata: dto.metadata || null,
+        });
+      });
+    });
 
     return this.measurementModel.bulkCreate(payloads, {
-      updateOnDuplicate: ['measurementType', 'dataType', 'value', 'unit', 'metadata', 'pushTime'],
+      updateOnDuplicate: [
+        'measurementType',
+        'dataType',
+        'value',
+        'unit',
+        'metadata',
+        'pushTime',
+        'observedAt',
+      ],
     });
   }
 

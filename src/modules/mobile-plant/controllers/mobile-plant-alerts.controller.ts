@@ -40,7 +40,7 @@ export class MobilePlantAlertsController {
             deviceSn: 'MP-SN-001',
             pushTime: '2025-04-21T15:41:43+08:00',
             alertId: '434803328403',
-            alertType: 1,
+            alertType: 'too-close-distance',
             alertLevel: 1,
             alertMessage: {
               'en-HK': 'Too close distance warning',

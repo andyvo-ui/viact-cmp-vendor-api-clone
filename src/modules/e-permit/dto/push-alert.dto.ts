@@ -11,7 +11,6 @@ import { ApiProperty } from '@nestjs/swagger';
 import { AlertMessageDto } from 'src/common/dto/alert-message.dto';
 import { AlertMetadataDto } from 'src/common/dto/alert-metadata.dto';
 import { AlertLevel } from 'src/common/enums/alert-level.enum';
-import { EPermitAlertType } from '../enums/e-permit-alert-type.enum';
 
 /**
  * DTO for pushing a single E-Permit alert record
@@ -79,12 +78,11 @@ export class PushEPermitAlertDto {
 
   @ApiProperty({
     description: 'Alert Type',
-    example: EPermitAlertType.PERMIT_EXPIRING_SOON,
-    enum: EPermitAlertType,
-    enumName: 'EPermitAlertType',
+    example: 'permit-expiring-soon',
   })
-  @IsEnum(EPermitAlertType)
-  alertType: EPermitAlertType;
+  @IsString()
+  @IsNotEmpty()
+  alertType: string;
 
   @ApiProperty({
     description: 'Alert Message in multiple languages',

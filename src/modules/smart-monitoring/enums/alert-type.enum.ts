@@ -1,45 +1,45 @@
 /**
- * Alert Type enumeration
+ * Alert Type string constants
  * Based on CIC SSSS API specification
  */
-export enum AlertType {
-  ABNORMAL_BLOOD_PRESSURE = 1,
-  ABNORMAL_BODY_TEMPERATURE = 2,
-  FALL_DETECTION = 3,
-  STANDSTILL_IDLING_DETECTION = 4,
-  ABNORMAL_HEARTBEAT = 5,
-  WORKER_MISSING = 6,
-  LOW_BATTERY = 7,
-  CROWD_DENSITY_TOO_HIGH = 8,
-  RESTRICTED_AREA_INTRUSION = 9,
-  SOS = 10,
-  OTHERS = 11,
-}
+export const AlertType = {
+  ABNORMAL_BLOOD_PRESSURE: 'abnormal-blood-pressure',
+  ABNORMAL_BODY_TEMPERATURE: 'abnormal-body-temperature',
+  FALL_DETECTION: 'fall-detection',
+  STANDSTILL_IDLING_DETECTION: 'standstill-idling-detection',
+  ABNORMAL_HEARTBEAT: 'abnormal-heartbeat',
+  WORKER_MISSING: 'worker-missing',
+  LOW_BATTERY: 'low-battery',
+  CROWD_DENSITY_TOO_HIGH: 'crowd-density-too-high',
+  RESTRICTED_AREA_INTRUSION: 'restricted-area-intrusion',
+  SOS: 'sos',
+  OTHERS: 'others',
+} as const;
 
 /**
  * Alert Type labels for display
  */
-export const AlertTypeLabels: Record<AlertType, string> = {
-  [AlertType.ABNORMAL_BLOOD_PRESSURE]: 'Abnormal blood pressure',
-  [AlertType.ABNORMAL_BODY_TEMPERATURE]: 'Abnormal body temperature',
-  [AlertType.FALL_DETECTION]: 'Fall detection',
-  [AlertType.STANDSTILL_IDLING_DETECTION]: 'Standstill/idling detection',
-  [AlertType.ABNORMAL_HEARTBEAT]: 'Abnormal heartbeat',
-  [AlertType.WORKER_MISSING]: 'Worker missing',
-  [AlertType.LOW_BATTERY]: 'Low battery',
-  [AlertType.CROWD_DENSITY_TOO_HIGH]: 'Crowd density too high',
-  [AlertType.RESTRICTED_AREA_INTRUSION]: 'Restricted Area Intrusion',
-  [AlertType.SOS]: 'SOS',
-  [AlertType.OTHERS]: 'others',
+export const AlertTypeLabels: Record<string, string> = {
+  'abnormal-blood-pressure': 'Abnormal blood pressure',
+  'abnormal-body-temperature': 'Abnormal body temperature',
+  'fall-detection': 'Fall detection',
+  'standstill-idling-detection': 'Standstill/idling detection',
+  'abnormal-heartbeat': 'Abnormal heartbeat',
+  'worker-missing': 'Worker missing',
+  'low-battery': 'Low battery',
+  'crowd-density-too-high': 'Crowd density too high',
+  'restricted-area-intrusion': 'Restricted Area Intrusion',
+  'sos': 'SOS',
+  'others': 'others',
 };
 
 /**
  * Alert types that require alertNum value
  */
-export const AlertTypesRequiringNum: AlertType[] = [
-  AlertType.ABNORMAL_BLOOD_PRESSURE,
-  AlertType.ABNORMAL_BODY_TEMPERATURE,
-  AlertType.ABNORMAL_HEARTBEAT,
-  AlertType.LOW_BATTERY,
+export const AlertTypesRequiringNum: string[] = [
+  'abnormal-blood-pressure',
+  'abnormal-body-temperature',
+  'abnormal-heartbeat',
+  'low-battery',
 ];
 

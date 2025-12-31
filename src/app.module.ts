@@ -22,6 +22,8 @@ import { ScaffoldCouplerMonitoringModule } from './modules/scaffold-coupler-moni
 import { MewpSgdModule } from './modules/mewp-sgd/mewp-sgd.module';
 import { AlertsModule } from './modules/alerts/alerts.module';
 import { DevicesModule } from './modules/devices/devices.module';
+import { MeasurementsModule } from './modules/measurements/measurements.module';
+import { SoftwareModule } from './modules/software/software.module';
 
 import { PayloadSizeGuard } from './common/guards/payload-size.guard';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
@@ -65,6 +67,8 @@ import { RedisConfig } from './config/redis.config';
     MewpSgdModule,
     AlertsModule,
     DevicesModule,
+    MeasurementsModule,
+    SoftwareModule,
     HealthModule,
   ],
   providers: [

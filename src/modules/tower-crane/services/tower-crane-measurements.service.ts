@@ -75,6 +75,7 @@ export class TowerCraneMeasurementsService {
       unit: dto.measurement.unit,
       metadata: dto.metadata,
       pushTime: new Date(dto.pushTime),
+      observedAt: dto.observedAt ? new Date(dto.observedAt) : null,
     }));
     await this.measurementModel.bulkCreate(payload);
   }

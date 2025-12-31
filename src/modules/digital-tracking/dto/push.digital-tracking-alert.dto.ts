@@ -78,11 +78,11 @@ export class PushDigitalTrackingAlertDto {
 
   @ApiProperty({
     description: 'Alert Type (Digital Tracking specific taxonomy)',
-    example: 1,
+    example: '1',
   })
-  @IsNumber()
+  @IsString()
   @IsNotEmpty()
-  alertType: number;
+  alertType: string;
 
   @ApiProperty({
     description: 'Alert Message in multiple languages',
