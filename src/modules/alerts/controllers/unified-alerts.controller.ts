@@ -27,6 +27,7 @@ import { IOAuthUser } from 'src/common/interfaces';
 import { CATEGORY_4S_VALUES } from 'src/common/constants/category4s.constant';
 import { alertExamples } from '../../../../api-examples/alert.examples';
 import { PushAlertVideoDto } from 'src/modules/ai-monitoring/dto/push.alert-video.param.dto';
+import { UpdateAlertMediaDto } from '../dto/update-alert-media.dto';
 
 /**
  * Controller for receiving alert data from SP vendor
@@ -59,6 +60,12 @@ export class UnifiedAlertsController {
       properties: {
         code: { type: 'number', example: 10000 },
         msg: { type: 'string', example: 'success' },
+        alertIds: {
+          type: 'array',
+          items: { type: 'string' },
+          example: ['smart-monitoring-device-123', 'ai-monitoring-456'],
+          description: 'List of alertIds in format {category4S}-{id}',
+        },
       },
     },
   })
@@ -78,10 +85,11 @@ export class UnifiedAlertsController {
     @Body(new ParseArrayPipe({ items: PushAlertDto }))
     alerts: PushAlertDto[],
   ) {
-    await this.unifiedAlertsService.pushAlerts(alerts);
+    const alertIds = await this.unifiedAlertsService.pushAlerts(alerts);
     return {
       code: 10000,
       msg: 'success',
+      alertIds,
     };
   }
 
@@ -182,19 +190,20 @@ export class UnifiedAlertsController {
 
   @Post('medias')
   @ApiOperation({
-    summary: 'Push alert media data',
-    description: 'Push alert media data',
+    summary: 'Update alert media data',
+    description:
+      'Update alert media data via cmp alert id (format: {category4S}-{id}). The cmp alert id is returned from the POST /api/v1/alerts endpoint.',
   })
   @ApiBody({
-    type: [PushAlertVideoDto],
+    type: [UpdateAlertMediaDto],
     examples: {
       example1: {
         summary: 'Update alert media',
         value: [
           {
-            alertId: '40384093843',
+            alertId: 'smart-monitoring-device-123',
             pushTime: '2025-01-01T19:00:02+08:00',
-            videoUrl: 'https://example.com/videos/alert-40384093843.mp4',
+            videoUrl: 'https://example.com/videos/alert-123.mp4',
           },
         ],
       },
@@ -202,7 +211,7 @@ export class UnifiedAlertsController {
   })
   @ApiResponse({
     status: HttpStatus.OK,
-    description: 'Alert media data successfully pushed',
+    description: 'Alert media data successfully updated',
     schema: {
       type: 'object',
       properties: {
@@ -213,20 +222,34 @@ export class UnifiedAlertsController {
   })
   @ApiResponse({
     status: HttpStatus.BAD_REQUEST,
-    description: 'Invalid request data',
+    description: 'Invalid request data or invalid cmp alert id format',
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'Alert not found',
   })
   @ApiResponse({
     status: HttpStatus.UNAUTHORIZED,
     description: 'Unauthorized - Invalid or missing OAuth2 token',
   })
-  async pushAlertMedias(
-    @Body(new ParseArrayPipe({ items: PushAlertVideoDto }))
-    medias: PushAlertVideoDto[],
+  async updateAlertMedias(
+    @Body(new ParseArrayPipe({ items: UpdateAlertMediaDto }))
+    medias: UpdateAlertMediaDto[],
+    @AuthUser() authUser: IOAuthUser,
   ) {
-    // TODO: implement push alert media logic
+    const { failures } = await this.unifiedAlertsService.updateAlertsMedia(
+      medias.map((media) => ({
+        cmpAlertId: media.alertId,
+        videoUrl: media.videoUrl,
+        pushTime: media.pushTime,
+      })),
+      authUser.siteId,
+    );
+
     return {
       code: 10000,
       msg: 'success',
+      failures,
     };
   }
 }

@@ -34,6 +34,7 @@ import { PushTowerCraneAlertDto } from '../../tower-crane/dto/push-ai-alert.dto'
 import { PushMewpAlertDto } from '../../mewp-sgd/dto/push.mewp-alert.dto';
 import { PushDigitalTrackingAlertDto } from '../../digital-tracking/dto/push.digital-tracking-alert.dto';
 import { BaseAlert } from 'src/database/models/base-alert.model';
+import { Transaction } from 'sequelize';
 
 /**
  * Service for handling unified alert push from SP vendor
@@ -78,8 +79,9 @@ export class UnifiedAlertsService {
   /**
    * Push alerts from SP vendor payload
    * Routes to appropriate service based on category4S
+   * Returns list of alertIds in format {category4S}-{id}
    */
-  async pushAlerts(alerts: PushAlertDto[]): Promise<void> {
+  async pushAlerts(alerts: PushAlertDto[]): Promise<string[]> {
     if (!Array.isArray(alerts) || alerts.length === 0) {
       throw new BadRequestException('Request body must be a non-empty array of alerts');
     }
@@ -87,40 +89,90 @@ export class UnifiedAlertsService {
     // Group alerts by category4S
     const alertsByCategory = this.groupAlertsByCategory(alerts);
 
-    // Process each category
-    const promises: Promise<void>[] = [];
+    // Process each category and collect results
+    const promises: Promise<{ category: string; createdAlerts: BaseAlert[] }>[] = [];
 
     for (const [category, categoryAlerts] of Object.entries(alertsByCategory)) {
       switch (category) {
         case CATEGORY_4S.SMART_MONITORING_DEVICE:
-          promises.push(this.processSmartMonitoringAlerts(categoryAlerts));
+          promises.push(
+            this.processSmartMonitoringAlerts(categoryAlerts).then((created) => ({
+              category,
+              createdAlerts: created,
+            })),
+          );
           break;
         case CATEGORY_4S.AI_MONITORING:
-          promises.push(this.processAiMonitoringAlerts(categoryAlerts));
+          promises.push(
+            this.processAiMonitoringAlerts(categoryAlerts).then((created) => ({
+              category,
+              createdAlerts: created,
+            })),
+          );
           break;
         case CATEGORY_4S.CONFINED_SPACE:
-          promises.push(this.processConfinedSpaceAlerts(categoryAlerts));
+          promises.push(
+            this.processConfinedSpaceAlerts(categoryAlerts).then((created) => ({
+              category,
+              createdAlerts: created,
+            })),
+          );
           break;
         case CATEGORY_4S.LOCK_KEY:
-          promises.push(this.processLockKeyAlerts(categoryAlerts));
+          promises.push(
+            this.processLockKeyAlerts(categoryAlerts).then((created) => ({
+              category,
+              createdAlerts: created,
+            })),
+          );
           break;
         case CATEGORY_4S.SCAFFOLD_COUPLER:
-          promises.push(this.processScaffoldCouplerAlerts(categoryAlerts));
+          promises.push(
+            this.processScaffoldCouplerAlerts(categoryAlerts).then((created) => ({
+              category,
+              createdAlerts: created,
+            })),
+          );
           break;
         case CATEGORY_4S.E_PERMIT:
-          promises.push(this.processEPermitAlerts(categoryAlerts));
+          promises.push(
+            this.processEPermitAlerts(categoryAlerts).then((created) => ({
+              category,
+              createdAlerts: created,
+            })),
+          );
           break;
         case CATEGORY_4S.MOBILE_PLANT_OPERATION:
-          promises.push(this.processMobilePlantAlerts(categoryAlerts));
+          promises.push(
+            this.processMobilePlantAlerts(categoryAlerts).then((created) => ({
+              category,
+              createdAlerts: created,
+            })),
+          );
           break;
         case CATEGORY_4S.TOWER_CRANE:
-          promises.push(this.processTowerCraneAlerts(categoryAlerts));
+          promises.push(
+            this.processTowerCraneAlerts(categoryAlerts).then((created) => ({
+              category,
+              createdAlerts: created,
+            })),
+          );
           break;
         case CATEGORY_4S.MEWP:
-          promises.push(this.processMewpAlerts(categoryAlerts));
+          promises.push(
+            this.processMewpAlerts(categoryAlerts).then((created) => ({
+              category,
+              createdAlerts: created,
+            })),
+          );
           break;
         case CATEGORY_4S.DIGITALISED_TRACKING_SYSTEM:
-          promises.push(this.processDigitalTrackingAlerts(categoryAlerts));
+          promises.push(
+            this.processDigitalTrackingAlerts(categoryAlerts).then((created) => ({
+              category,
+              createdAlerts: created,
+            })),
+          );
           break;
         default:
           this.logger.warn(`Unsupported category4S: ${category}`);
@@ -128,7 +180,17 @@ export class UnifiedAlertsService {
       }
     }
 
-    await Promise.all(promises);
+    const results = await Promise.all(promises);
+
+    // Format alertIds as {category4S}-{id}
+    const alertIds: string[] = [];
+    for (const result of results) {
+      for (const alert of result.createdAlerts) {
+        alertIds.push(`${result.category}-${alert.id}`);
+      }
+    }
+
+    return alertIds;
   }
 
   /**
@@ -151,7 +213,9 @@ export class UnifiedAlertsService {
   /**
    * Transform and process Smart Monitoring alerts
    */
-  private async processSmartMonitoringAlerts(alerts: PushAlertDto[]): Promise<void> {
+  private async processSmartMonitoringAlerts(
+    alerts: PushAlertDto[],
+  ): Promise<SmartMonitoringDeviceAlert[]> {
     const dtos: SmartMonitoringPushAlertDto[] = alerts.map((alert) => {
       const alertType = String(alert.alertProperties.alertType);
 
@@ -181,13 +245,15 @@ export class UnifiedAlertsService {
       };
     });
 
-    await this.smartMonitoringAlertsService.createBatch(dtos);
+    return await this.smartMonitoringAlertsService.createBatch(dtos);
   }
 
   /**
    * Transform and process AI Monitoring alerts
    */
-  private async processAiMonitoringAlerts(alerts: PushAlertDto[]): Promise<void> {
+  private async processAiMonitoringAlerts(
+    alerts: PushAlertDto[],
+  ): Promise<AiMonitoringDeviceAlert[]> {
     const dtos: PushAiAlertDto[] = alerts.map((alert) => {
       const alertType = String(alert.alertProperties.alertType);
 
@@ -217,13 +283,13 @@ export class UnifiedAlertsService {
       };
     });
 
-    await this.aiMonitoringAlertsService.createBatch(dtos, alerts[0].siteId);
+    return await this.aiMonitoringAlertsService.createBatch(dtos, alerts[0].siteId);
   }
 
   /**
    * Transform and process Confined Space alerts
    */
-  private async processConfinedSpaceAlerts(alerts: PushAlertDto[]): Promise<void> {
+  private async processConfinedSpaceAlerts(alerts: PushAlertDto[]): Promise<ConfinedSpaceAlert[]> {
     const dtos: ConfinedSpacePushAlertDto[] = alerts.map((alert) => {
       const alertType = String(alert.alertProperties.alertType);
 
@@ -255,13 +321,13 @@ export class UnifiedAlertsService {
       };
     });
 
-    await this.confinedSpaceAlertsService.createBatch(dtos);
+    return await this.confinedSpaceAlertsService.createBatch(dtos);
   }
 
   /**
    * Transform and process Lock Key alerts
    */
-  private async processLockKeyAlerts(alerts: PushAlertDto[]): Promise<void> {
+  private async processLockKeyAlerts(alerts: PushAlertDto[]): Promise<LockKeyAlert[]> {
     const dtos: LockKeyPushAlertDto[] = alerts.map((alert) => {
       const alertType = String(alert.alertProperties.alertType);
 
@@ -289,13 +355,15 @@ export class UnifiedAlertsService {
       };
     });
 
-    await this.lockKeyAlertsService.createBatch(dtos);
+    return await this.lockKeyAlertsService.createBatch(dtos);
   }
 
   /**
    * Transform and process Scaffold Coupler alerts
    */
-  private async processScaffoldCouplerAlerts(alerts: PushAlertDto[]): Promise<void> {
+  private async processScaffoldCouplerAlerts(
+    alerts: PushAlertDto[],
+  ): Promise<ScaffoldCouplerAlert[]> {
     const dtos: PushScaffoldCouplerAlertDto[] = alerts.map((alert) => {
       const alertType = String(alert.alertProperties.alertType);
       return {
@@ -322,13 +390,13 @@ export class UnifiedAlertsService {
       };
     });
 
-    await this.scaffoldCouplerAlertsService.createBatch(dtos);
+    return await this.scaffoldCouplerAlertsService.createBatch(dtos);
   }
 
   /**
    * Transform and process E-Permit alerts
    */
-  private async processEPermitAlerts(alerts: PushAlertDto[]): Promise<void> {
+  private async processEPermitAlerts(alerts: PushAlertDto[]): Promise<EPermitAlert[]> {
     const dtos: PushEPermitAlertDto[] = alerts.map((alert) => {
       const alertType = String(alert.alertProperties.alertType);
       return {
@@ -355,13 +423,15 @@ export class UnifiedAlertsService {
       };
     });
 
-    await this.ePermitAlertsService.createBatch(dtos);
+    return await this.ePermitAlertsService.createBatch(dtos);
   }
 
   /**
    * Transform and process Mobile Plant alerts
    */
-  private async processMobilePlantAlerts(alerts: PushAlertDto[]): Promise<void> {
+  private async processMobilePlantAlerts(
+    alerts: PushAlertDto[],
+  ): Promise<MobilePlantDeviceAlert[]> {
     const dtos: PushMobilePlantAlertDto[] = alerts.map((alert) => {
       const alertType = String(alert.alertProperties.alertType);
       return {
@@ -390,13 +460,13 @@ export class UnifiedAlertsService {
       };
     });
 
-    await this.mobilePlantAlertsService.createBatch(dtos);
+    return await this.mobilePlantAlertsService.createBatch(dtos);
   }
 
   /**
    * Transform and process Tower Crane alerts
    */
-  private async processTowerCraneAlerts(alerts: PushAlertDto[]): Promise<void> {
+  private async processTowerCraneAlerts(alerts: PushAlertDto[]): Promise<TowerCraneDeviceAlert[]> {
     const dtos: PushTowerCraneAlertDto[] = alerts.map((alert) => {
       const alertType = String(alert.alertProperties.alertType);
       return {
@@ -425,13 +495,13 @@ export class UnifiedAlertsService {
       };
     });
 
-    await this.towerCraneAlertsService.createBatch(dtos);
+    return await this.towerCraneAlertsService.createBatch(dtos);
   }
 
   /**
    * Transform and process MEWP alerts
    */
-  private async processMewpAlerts(alerts: PushAlertDto[]): Promise<void> {
+  private async processMewpAlerts(alerts: PushAlertDto[]): Promise<MewpAlert[]> {
     const dtos: PushMewpAlertDto[] = alerts.map((alert) => {
       const alertType = String(alert.alertProperties.alertType);
       return {
@@ -458,13 +528,15 @@ export class UnifiedAlertsService {
       };
     });
 
-    await this.mewpAlertsService.createBatch(dtos);
+    return await this.mewpAlertsService.createBatch(dtos);
   }
 
   /**
    * Transform and process Digital Tracking alerts
    */
-  private async processDigitalTrackingAlerts(alerts: PushAlertDto[]): Promise<void> {
+  private async processDigitalTrackingAlerts(
+    alerts: PushAlertDto[],
+  ): Promise<DigitalTrackingAlert[]> {
     const dtos: PushDigitalTrackingAlertDto[] = alerts.map((alert) => {
       const alertType = String(alert.alertProperties.alertType);
       return {
@@ -491,7 +563,7 @@ export class UnifiedAlertsService {
       };
     });
 
-    await this.digitalTrackingAlertsService.createBatch(dtos);
+    return await this.digitalTrackingAlertsService.createBatch(dtos);
   }
 
   /**
@@ -615,5 +687,100 @@ export class UnifiedAlertsService {
     }
 
     await alert.save();
+  }
+  /**
+   * Update alert media by cmp alert id
+   * Parses cmp alert id format {category4S}-{id} and updates the alert's video URL
+   * For models with video fields, updates videoUrl and videoUploadedAt
+   * For models without video fields, stores videoUrl in metadata
+   */
+  async updateAlertMedia(
+    cmpAlertId: string,
+    videoUrl: string,
+    pushTime: string,
+    userSiteId: string,
+  ): Promise<void> {
+    const { category4S, id } = this.parseCmpAlertId(cmpAlertId);
+
+    const model = this.getModelForCategory4S(category4S);
+    if (!model) {
+      throw new BadRequestException(`Unsupported category4S: ${category4S}`);
+    }
+
+    const alert = await model.findOne({
+      where: { alertId: id, siteId: userSiteId },
+    });
+    if (!alert) {
+      throw new NotFoundException(`Alert with id ${id} not found for category ${category4S}`);
+    }
+
+    // Check if model has video fields
+    const hasVideoFields = 'videoUrl' in alert && 'videoUploadedAt' in alert;
+
+    if (hasVideoFields) {
+      // Update video URL and video uploaded time for models with video fields
+      (alert as any).videoUrl = videoUrl;
+      (alert as any).videoUploadedAt = new Date(pushTime);
+    } else {
+      // Store video URL in metadata for models without video fields
+      const metadata: any = { ...(alert.metadata || {}) };
+      metadata.videoUrl = videoUrl;
+      metadata.videoUploadedAt = pushTime;
+      alert.set('metadata', metadata);
+    }
+
+    await alert.save();
+  }
+
+  /**
+   * Batch update alert media by cmp alert ids
+   */
+  async updateAlertsMedia(
+    mediaUpdates: Array<{ cmpAlertId: string; videoUrl: string; pushTime: string }>,
+    userSiteId: string,
+  ): Promise<{ failures: PromiseRejectedResult[] }> {
+    if (!Array.isArray(mediaUpdates) || mediaUpdates.length === 0) {
+      throw new BadRequestException('Request body must be a non-empty array of media updates');
+    }
+
+    // Check for duplicate cmpAlertIds in the batch
+    const cmpAlertIds = mediaUpdates.map((update) => update.cmpAlertId);
+    const uniqueCmpAlertIds = [...new Set(cmpAlertIds)];
+    if (uniqueCmpAlertIds.length !== cmpAlertIds.length) {
+      throw new BadRequestException('Duplicate cmpAlertIds found in the batch');
+    }
+
+    // Process each media update
+    const results = await Promise.allSettled(
+      mediaUpdates.map((update) =>
+        this.updateAlertMedia(update.cmpAlertId, update.videoUrl, update.pushTime, userSiteId),
+      ),
+    );
+    const failures = results.filter((res) => res.status === 'rejected');
+    const successes = results.filter((res) => res.status === 'fulfilled');
+
+    return {
+      failures: failures.map((res) => res.reason?.message),
+    };
+  }
+
+  /**
+   * Parse cmp alert id format {category4S}-{id} and return category4S and id
+   */
+  private parseCmpAlertId(cmpAlertId: string): { category4S: string; id: number } {
+    const parts = cmpAlertId.split('-');
+    if (parts.length < 2) {
+      throw new BadRequestException(
+        `Invalid cmpAlertId format: ${cmpAlertId}. Expected format: {category4S}-{id}`,
+      );
+    }
+
+    const id = parseInt(parts[parts.length - 1], 10);
+    if (isNaN(id)) {
+      throw new BadRequestException(`Invalid id in cmpAlertId: ${cmpAlertId}. ID must be a number`);
+    }
+
+    const category4S = parts.slice(0, -1).join('-');
+    return { category4S, id };
   }
 }
