@@ -20,4 +20,5 @@ export const QUEUE_MESSAGE_PATTERNS = {
   AI_MONITORING_PULL_ALERT: 'ai_monitoring.pull.alert',
   AI_MONITORING_PULL_ALERT_VIDEO: 'ai_monitoring.pull.alert_video',
   AI_MONITORING_PULL_ALERT_HANDLING_STATUS: 'ai_monitoring.pull.alert_handling_status',
+  AI_MONITORING_PULL_MEASUREMENT: 'ai_monitoring.pull.measurement',
 } as const;

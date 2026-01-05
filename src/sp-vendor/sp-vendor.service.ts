@@ -6,6 +6,8 @@ import { GetSpVendorDevicesDto } from './dto/get-sp-vendor-devices.param.dto';
 import { SpVendorDevicesResponseDto, SpVendorIotDeviceDto } from './dto/sp-vendor-device.dto';
 import { GetSpVendorAlertsDto } from './dto/get-sp-vendor-alerts.param.dto';
 import { SpVendorAlertsResponseDto, SpVendorAlertDto } from './dto/sp-vendor-alert.dto';
+import { GetSpVendorMeasurementsDto } from './dto/get-sp-vendor-measurements.param.dto';
+import { SpVendorMeasurementsResponseDto, SpVendorMeasurementDto, SpVendorMeasurementFieldDto } from './dto/sp-vendor-measurement.dto';
 import { SpVendorConfig, SpVendorTokenResponse } from './interfaces/sp-vendor-config.interface';
 
 /**
@@ -27,8 +29,6 @@ export class SpVendorService {
    */
   async authorize(): Promise<SpVendorTokenResponse> {
     try {
-      this.logger.log(`Requesting access token from OAuth2 URL: ${this.config.oauth2Url}`);
-
       const body = {
         grant_type: 'client_credentials',
         client_id: this.config.clientId,
@@ -43,7 +43,6 @@ export class SpVendorService {
         }),
       );
 
-      this.logger.log('Successfully retrieved access token');
       return data;
     } catch (error) {
       if (error instanceof AxiosError) {
@@ -201,6 +200,57 @@ export class SpVendorService {
     });
   }
 
+  /**
+   * Get measurements from SP Vendor API
+   * @param params Query parameters for the API request
+   * @returns Response containing measurements list
+   */
+  async getMeasurements(params: GetSpVendorMeasurementsDto): Promise<SpVendorMeasurementsResponseDto> {
+    try {
+      const { access_token } = await this.authorize();
+      if (!access_token) {
+        throw new UnauthorizedException('Access token not found in OAuth2 response');
+      }
+      const url = `${this.config.baseUrl}/api/v1/measurements`;
+      this.logger.log(`Calling SP Vendor API: ${url} with params: ${JSON.stringify(params)}`);
+
+      // const { data } = await firstValueFrom(
+      //   this.httpService.get<SpVendorMeasurementsResponseDto>(url, {
+      //     params: {
+      //       ...params,
+      //       siteId: this.config.siteId,
+      //     },
+      //     headers: {
+      //       'Content-Type': 'application/json',
+      //       Authorization: `Bearer ${access_token}`,
+      //     },
+      //   }),
+      // );
+      const data = await this.mockGetMeasurements();
+
+      if (data.code !== 10000) {
+        this.logger.warn(`SP Vendor API returned error code: ${data.code}, message: ${data.msg}`);
+        throw new BadRequestException(`SP Vendor API error: ${data.msg}`);
+      }
+
+      return data;
+    } catch (error) {
+      if (error instanceof AxiosError) {
+        this.logger.error(`SP Vendor API request failed: ${error.message}`, error.stack);
+        throw new BadRequestException(
+          `Failed to fetch measurements from SP Vendor API: ${error.message}`,
+        );
+      }
+
+      if (error instanceof BadRequestException || error instanceof UnauthorizedException) {
+        throw error;
+      }
+
+      this.logger.error(`Unexpected error in getMeasurements: ${error.message}`, error.stack);
+      throw new BadRequestException('Failed to fetch measurements from SP Vendor API');
+    }
+  }
+
   mockGetAlerts(): Promise<SpVendorAlertsResponseDto> {
     return Promise.resolve({
       code: 10000,
@@ -264,6 +314,87 @@ export class SpVendorService {
             },
           }),
         ],
+      },
+    });
+  }
+
+  mockGetMeasurements(): Promise<SpVendorMeasurementsResponseDto> {
+    return Promise.resolve({
+      code: 10000,
+      msg: 'success',
+      data: {
+        list: [
+          new SpVendorMeasurementDto({
+            category4S: 'smart-monitoring-device',
+            siteId: 'CIC_SP1',
+            cicSiteId: 438493849,
+            deviceSn: 'SN-8655078238',
+            pushAt: '2025-01-06T10:30:00+08:00',
+            measurements: [
+              new SpVendorMeasurementFieldDto({
+                metricType: 'heartRate',
+                dataType: 'number',
+                value: 120,
+                unit: '/min',
+                observedAt: '2025-01-06T10:30:00+08:00',
+              }),
+              new SpVendorMeasurementFieldDto({
+                metricType: 'bodyTemperature',
+                dataType: 'number',
+                value: 37.2,
+                unit: 'Cel',
+                observedAt: '2025-01-06T10:30:00+08:00',
+              }),
+            ],
+            additionalMeasurements: [
+              new SpVendorMeasurementFieldDto({
+                metricType: 'bloodOxygen',
+                dataType: 'number',
+                value: 98,
+                unit: '%',
+                observedAt: '2025-01-06T10:30:00+08:00',
+              }),
+            ],
+            additionalProperties: {
+              imageUrl: 'https://xxxx.jpeg',
+              zoneId: '4390490324',
+              coordinateSystem: 'WGS-84',
+            },
+          }),
+          new SpVendorMeasurementDto({
+            category4S: 'tower-crane',
+            siteId: 'CIC_SP1',
+            cicSiteId: 438493849,
+            deviceSn: 'SN-8655078237',
+            pushAt: '2025-01-06T10:30:00+08:00',
+            measurements: [
+              new SpVendorMeasurementFieldDto({
+                metricType: 'location',
+                dataType: 'object',
+                value: {
+                  longitude: '137.4554',
+                  latitude: '28.7887',
+                },
+                unit: '{lat, long}',
+                observedAt: '2025-01-06T10:30:00+08:00',
+              }),
+              new SpVendorMeasurementFieldDto({
+                metricType: 'onlineStatus',
+                dataType: 'boolean',
+                value: true,
+                unit: '',
+                observedAt: '2025-01-06T10:30:00+08:00',
+              }),
+            ],
+            additionalProperties: {
+              zoneId: '4390490324',
+              coordinateSystem: 'WGS-84',
+            },
+          }),
+        ],
+        totalCount: 215,
+        pageSize: 10,
+        pageNum: 1,
       },
     });
   }

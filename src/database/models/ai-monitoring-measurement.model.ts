@@ -126,6 +126,14 @@ export class AiMonitoringMeasurement extends Model {
   })
   metadata: AiMonitoringMeasurementMetadata;
 
+  @Column({
+    type: DataType.BOOLEAN,
+    allowNull: false,
+    defaultValue: false,
+    comment: 'Is additional measurement',
+  })
+  isAdditionalMeasurement: boolean;
+
   @CreatedAt
   createdAt: Date;
 
