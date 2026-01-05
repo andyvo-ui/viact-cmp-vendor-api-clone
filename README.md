@@ -295,10 +295,6 @@ Default permissions granted to new users:
 - `DB_LOGGING` - Enable SQL logging
 
 ### Security
-- `JWT_SECRET` - JWT secret key
-- `JWT_EXPIRES_IN` - JWT expiration time (seconds)
-- `OAUTH_ACCESS_TOKEN_LIFETIME` - Access token lifetime (seconds)
-- `OAUTH_REFRESH_TOKEN_LIFETIME` - Refresh token lifetime (seconds)
 
 ### Sentry
 - `SENTRY_DSN` - Sentry DSN
