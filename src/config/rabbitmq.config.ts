@@ -59,7 +59,7 @@ export function getRabbitMqMicroserviceConfig(configService: ConfigService): Rmq
  * For emit() operations, we don't need queue or ack settings
  */
 export function getRabbitMqClientConfig(configService: ConfigService): RmqOptions {
-  const rabbitmqUrl = configService.get<string>('RABBITMQ_URL', 'amqp://localhost:5672');
+  const rabbitmqUrl = configService.get<string>('RABBITMQ_URL', 'amqp://admin:admin@localhost:5672');
   const frameMax = configService.get<number>('RABBITMQ_FRAME_MAX', 0x6400000);
   const exchange = configService.get<string>('RABBITMQ_EXCHANGE', 'viact.cmp');
 

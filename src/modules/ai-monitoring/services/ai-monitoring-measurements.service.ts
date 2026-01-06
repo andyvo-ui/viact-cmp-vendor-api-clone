@@ -177,7 +177,7 @@ export class AiMonitoringMeasurementsService {
 
       const siteVendorConfig = await this.sitesService.getVendorKeysBySite(siteId);
       if (!siteVendorConfig) {
-        throw new InternalServerErrorException(`Site with siteId '${siteId}' not found`);
+        throw new InternalServerErrorException(`Site with siteId '${siteId}' keys not found`);
       }
 
       const startTime = new Date(

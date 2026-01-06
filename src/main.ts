@@ -8,17 +8,41 @@ import { initializeSentry } from './config/sentry.config';
 import { getRabbitMqMicroserviceConfig } from './config/rabbitmq.config';
 import * as express from 'express';
 
+process.on('unhandledRejection', (reason: unknown) => {
+  // eslint-disable-next-line no-console
+  console.error('Unhandled promise rejection:', reason);
+});
+
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
 
-  // Connect to RabbitMQ as a microservice for worker controllers
-  // Uses shared configuration to ensure single connection
-  const configService = app.get(ConfigService);
-  app.connectMicroservice(getRabbitMqMicroserviceConfig(configService));
-  await app.startAllMicroservices();
-
-  // Use Pino logger
+  // Use Pino logger first so we can log errors
   app.useLogger(app.get(Logger));
+  const logger = app.get(Logger);
+
+  const configService = app.get(ConfigService);
+
+  // Connect to RabbitMQ as a microservice for worker controllers (optional)
+  // Uses shared configuration to ensure single connection
+  const rabbitmqEnabled = configService.get<boolean>('RABBITMQ_ENABLED', false);
+  if (rabbitmqEnabled) {
+    try {
+      app.connectMicroservice(getRabbitMqMicroserviceConfig(configService));
+      await Promise.race([
+        app.startAllMicroservices(),
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error('RabbitMQ connection timeout')), 10000),
+        ),
+      ]);
+      logger.log('RabbitMQ microservice connected successfully');
+    } catch (error) {
+      logger.warn(
+        `Failed to connect to RabbitMQ microservice: ${error.message}. Continuing without RabbitMQ.`,
+      );
+    }
+  } else {
+    logger.log('RabbitMQ microservice is disabled');
+  }
 
   // Initialize Sentry
   initializeSentry(configService);
@@ -75,9 +99,12 @@ async function bootstrap() {
   const port = configService.get<number>('PORT', 3000);
   await app.listen(port);
 
-  const logger = app.get(Logger);
   logger.log(`Application is running on: http://localhost:${port}`);
   logger.log(`Swagger documentation: http://localhost:${port}/${apiPrefix}/swagger-docs`);
 }
 
-bootstrap();
+bootstrap().catch((error: unknown) => {
+  // eslint-disable-next-line no-console
+  console.error('Fatal error during NestJS bootstrap:', error);
+  process.exit(1);
+});

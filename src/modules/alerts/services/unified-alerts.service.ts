@@ -186,7 +186,7 @@ export class UnifiedAlertsService {
     const alertIds: string[] = [];
     for (const result of results) {
       for (const alert of result.createdAlerts) {
-        alertIds.push(`${result.category}-${alert.id}`);
+        alertIds.push(`${result.category}-${alert.alertId}`);
       }
     }
 
