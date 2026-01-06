@@ -1,27 +1,27 @@
 version: '3.8'
 
 services:
-  # app:
-  #   build:
-  #     context: .
-  #     dockerfile: Dockerfile
-  #   container_name: viact-cmp-provider
-  #   restart: unless-stopped
-  #   ports:
-  #     - '3000:3000'
-  #   environment:
-  #     - NODE_ENV=production
-  #   env_file:
-  #     - .production.env
-  #   depends_on:
-  #     mysql:
-  #       condition: service_healthy
-  #     redis:
-  #       condition: service_healthy
-  #   networks:
-  #     - viact-network
-  #   volumes:
-  #     - ./logs:/app/logs
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: viact-cmp-provider
+    restart: unless-stopped
+    ports:
+      - '3000:3000'
+    environment:
+      - NODE_ENV=development
+    env_file:
+      - .development.env
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - viact-network
+    volumes:
+      - ./logs:/app/logs
 
   mysql:
     image: mysql:8.0
@@ -61,50 +61,6 @@ services:
       timeout: 3s
       retries: 5
 
-  keycloak-db:
-    image: postgres:15-alpine
-    container_name: viact-keycloak-db
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: ${KEYCLOAK_DB:-keycloak}
-      POSTGRES_USER: ${KEYCLOAK_DB_USER:-keycloak}
-      POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD:-keycloak}
-    volumes:
-      - keycloak-db-data:/var/lib/postgresql/data
-    networks:
-      - viact-network
-    healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U ${KEYCLOAK_DB_USER:-keycloak} -d ${KEYCLOAK_DB:-keycloak}']
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-  keycloak:
-    image: quay.io/keycloak/keycloak:26.0.0
-    container_name: viact-keycloak
-    restart: unless-stopped
-    command: >
-      start-dev
-      --http-port=8080
-      --hostname=localhost
-      --proxy-headers=xforwarded
-      --hostname-strict=false
-    environment:
-      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
-      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
-      KC_DB: postgres
-      KC_DB_URL: jdbc:postgresql://keycloak-db:5432/${KEYCLOAK_DB:-keycloak}
-      KC_DB_USERNAME: ${KEYCLOAK_DB_USER:-keycloak}
-      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:-keycloak}
-      KC_PROXY: edge
-    depends_on:
-      keycloak-db:
-        condition: service_healthy
-    ports:
-      - '8080:8080'
-    networks:
-      - viact-network
-
 networks:
   viact-network:
     driver: bridge
@@ -112,6 +68,4 @@ networks:
 volumes:
   mysql-data:
   redis-data:
-  keycloak-db-data:
-
 
