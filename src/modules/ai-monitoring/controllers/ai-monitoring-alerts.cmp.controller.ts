@@ -18,6 +18,7 @@ import {
 } from '@nestjs/swagger';
 import { AiMonitoringAlertsService } from '../services/ai-monitoring-alerts.service';
 import { QueryAiAlertDto } from '../dto/query.ai-alert.param.dto';
+import { AiMonitoringAlertsListResponseDto } from '../dto/ai-monitoring-alert.response.dto';
 import { UmsAuthGuard } from 'src/auth/guards/ums.auth.guard';
 import { AuthUser } from 'src/common/decorators/auth-user.decorator';
 import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
@@ -47,23 +48,7 @@ export class AiMonitoringAlertsCmpController {
   @ApiResponse({
     status: HttpStatus.OK,
     description: 'Successfully retrieved alerts list',
-    schema: {
-      type: 'object',
-      properties: {
-        code: { type: 'number', example: 10000 },
-        msg: { type: 'string', example: 'success' },
-        data: {
-          type: 'object',
-          properties: {
-            data: { type: 'array', items: { type: 'object' } },
-            total: { type: 'number', example: 100 },
-            page: { type: 'number', example: 1 },
-            pageSize: { type: 'number', example: 20 },
-            totalPages: { type: 'number', example: 5 },
-          },
-        },
-      },
-    },
+    type: AiMonitoringAlertsListResponseDto,
   })
   @ApiResponse({
     status: HttpStatus.BAD_REQUEST,

@@ -17,6 +17,7 @@ import {
 } from '@nestjs/swagger';
 import { AiMonitoringDevicesService } from '../services/ai-monitoring-devices.service';
 import { QueryAiDeviceDto } from '../dto/query.ai-device.param.dto';
+import { AiMonitoringDevicesListResponseDto } from '../dto/ai-monitoring-device.response.dto';
 import { UmsAuthGuard } from 'src/auth/guards/ums.auth.guard';
 import { AuthUser } from 'src/common/decorators/auth-user.decorator';
 import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
@@ -46,23 +47,7 @@ export class AiMonitoringDevicesCmpController {
   @ApiResponse({
     status: HttpStatus.OK,
     description: 'Successfully retrieved devices list',
-    schema: {
-      type: 'object',
-      properties: {
-        code: { type: 'number', example: 10000 },
-        msg: { type: 'string', example: 'success' },
-        data: {
-          type: 'object',
-          properties: {
-            data: { type: 'array', items: { type: 'object' } },
-            total: { type: 'number', example: 50 },
-            page: { type: 'number', example: 1 },
-            pageSize: { type: 'number', example: 20 },
-            totalPages: { type: 'number', example: 3 },
-          },
-        },
-      },
-    },
+    type: AiMonitoringDevicesListResponseDto,
   })
   @ApiResponse({
     status: HttpStatus.BAD_REQUEST,

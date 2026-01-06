@@ -1,4 +1,11 @@
-import { Injectable, NotFoundException, BadRequestException, Logger, Inject, InternalServerErrorException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  Logger,
+  Inject,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { ConfigService } from '@nestjs/config';
 import { AiMonitoringDeviceAlert } from 'src/database/models/ai-monitoring-alert.model';
@@ -338,7 +345,11 @@ export class AiMonitoringAlertsService {
   /**
    * Find a single alert by ID with site-based filtering
    */
-  async findOne(id: number, userSiteId?: string, userCicSiteId?: number): Promise<AiMonitoringDeviceAlert> {
+  async findOne(
+    id: number,
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<AiMonitoringDeviceAlert> {
     const where: any = { id };
 
     if (userSiteId) {
