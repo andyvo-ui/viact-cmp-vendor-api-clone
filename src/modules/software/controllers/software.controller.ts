@@ -34,7 +34,7 @@ import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
  * API 5.2 Software APIs
  */
 @ApiTags('Software')
-@Controller('api/v1/software')
+@Controller('software')
 @UseGuards(OAuth2Guard)
 @ApiBearerAuth()
 export class SoftwareController {
