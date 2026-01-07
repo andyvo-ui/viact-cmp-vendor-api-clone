@@ -1,12 +1,15 @@
 import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { MobilePlantDeviceAlert } from 'src/database/models/mobile-plant-alert.model';
+import { MobilePlantDevice } from 'src/database/models/mobile-plant-device.model';
 import { PushMobilePlantAlertDto } from '../dto/push-ai-alert.dto';
 import { PushAlertVideoDto } from '../dto/push-alert-video.dto';
 import { UpdateAiAlertHandlingStatusDto } from '../dto/update-ai-alert-handling-status.dto';
+import { QueryMobilePlantAlertDto } from '../dto/query.mobile-plant-alert.param.dto';
 import { OrganizationsService } from '../../organizations/organizations.service';
 import { MobilePlantDevicesService } from './mobile-plant-devices.service';
 import { SitesService } from 'src/modules/sites/sites.service';
+import { Op, Sequelize } from 'sequelize';
 
 /**
  * Service for managing Mobile Plant Device Alert data
@@ -268,5 +271,159 @@ export class MobilePlantAlertsService {
         this.logger.error(error);
       }
     }
+  }
+
+  /**
+   * Query alerts with site-based filtering and pagination
+   * Filters by user's siteId or cicSiteId
+   */
+  async findAll(
+    query: QueryMobilePlantAlertDto,
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<{
+    data: MobilePlantDeviceAlert[];
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  }> {
+    const { page = 1, pageSize = 20, ...filters } = query;
+    const offset = (page - 1) * pageSize;
+
+    const where: any = {};
+
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    } else {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+
+    if (filters.deviceSn) {
+      const deviceSnValues = filters.deviceSn.split(',').map((sn) => sn.trim()).filter((sn) => sn);
+      if (deviceSnValues.length === 1) {
+        where.deviceSn = deviceSnValues[0];
+      } else if (deviceSnValues.length > 1) {
+        where.deviceSn = { [Op.in]: deviceSnValues };
+      }
+    }
+
+    if (filters.alertId) {
+      where.alertId = filters.alertId;
+    }
+
+    if (filters.alertType) {
+      const alertTypeValues = filters.alertType.split(',').map((t) => t.trim()).filter((t) => t);
+      if (alertTypeValues.length === 1) {
+        where.alertType = alertTypeValues[0];
+      } else if (alertTypeValues.length > 1) {
+        where.alertType = { [Op.in]: alertTypeValues };
+      }
+    }
+
+    if (filters.alertLevel !== undefined) {
+      where.alertLevel = filters.alertLevel;
+    }
+
+    if (filters.alertStatus) {
+      const alertStatusValues = filters.alertStatus
+        .split(',')
+        .map((s) => parseInt(s.trim(), 10))
+        .filter((s) => !isNaN(s));
+      if (alertStatusValues.length === 1) {
+        where.alertStatus = alertStatusValues[0];
+      } else if (alertStatusValues.length > 1) {
+        where.alertStatus = { [Op.in]: alertStatusValues };
+      }
+    }
+
+    if (filters.startDate || filters.endDate) {
+      where.alertTime = {};
+      if (filters.startDate) {
+        where.alertTime[Op.gte] = new Date(filters.startDate);
+      }
+      if (filters.endDate) {
+        where.alertTime[Op.lte] = new Date(filters.endDate);
+      }
+    }
+
+    if (filters.keyword) {
+      const keyword = filters.keyword;
+      const escapedKeyword = keyword.replace(/%/g, '\\%').replace(/_/g, '\\_');
+      const sequelize = this.alertModel.sequelize;
+      const escapedJsonKeyword = sequelize?.escape(`%${escapedKeyword}%`) || `'%${escapedKeyword.replace(/'/g, "''")}%'`;
+      where[Op.or] = [
+        { alertId: { [Op.like]: `%${escapedKeyword}%` } },
+        { deviceSn: { [Op.like]: `%${escapedKeyword}%` } },
+        { alertType: { [Op.like]: `%${escapedKeyword}%` } },
+        Sequelize.literal(
+          `JSON_SEARCH(alertMessage, 'one', ${escapedJsonKeyword}, NULL, '$.*') IS NOT NULL`,
+        ),
+      ];
+    }
+
+    const { rows: data, count: total } = await this.alertModel.findAndCountAll({
+      where,
+      include: [
+        {
+          model: MobilePlantDevice,
+          as: 'device',
+          attributes: ['id', 'deviceName'],
+          required: false,
+        },
+      ],
+      limit: pageSize,
+      offset,
+      order: [['alertTime', 'DESC']],
+    });
+
+    const totalPages = Math.ceil(total / pageSize);
+
+    return {
+      data,
+      total,
+      page,
+      pageSize,
+      totalPages,
+    };
+  }
+
+  /**
+   * Find a single alert by ID with site-based filtering
+   */
+  async findOne(
+    id: number,
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<MobilePlantDeviceAlert> {
+    const where: any = { id };
+
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    } else {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+
+    const alert = await this.alertModel.findOne({
+      where,
+      include: [
+        {
+          model: MobilePlantDevice,
+          as: 'device',
+          attributes: ['id', 'deviceName'],
+          required: false,
+        },
+      ],
+    });
+
+    if (!alert) {
+      throw new NotFoundException(`Alert with id ${id} not found`);
+    }
+
+    return alert;
   }
 }

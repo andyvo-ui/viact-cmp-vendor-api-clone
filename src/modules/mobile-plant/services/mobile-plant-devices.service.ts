@@ -1,9 +1,11 @@
-import { Injectable, BadRequestException, Logger } from '@nestjs/common';
+import { Injectable, BadRequestException, Logger, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { MobilePlantDevice } from 'src/database/models/mobile-plant-device.model';
 import { OrganizationsService } from '../../organizations/organizations.service';
 import { SitesService } from 'src/modules/sites/sites.service';
 import { PushMobilePlantDeviceDto } from '../dto/push.mobile-plant-device.param.dto';
+import { QueryMobilePlantDeviceDto } from '../dto/query.mobile-plant-device.param.dto';
+import { Op } from 'sequelize';
 
 /**
  * Service for managing Mobile Plant device data
@@ -109,5 +111,90 @@ export class MobilePlantDevicesService {
         `Mobile Plant device(s) with deviceSn(s) ${missingDeviceSns.join(', ')} do not exist`,
       );
     }
+  }
+
+  /**
+   * Query devices with site-based filtering and pagination
+   * Filters by user's siteId or cicSiteId
+   */
+  async findAll(
+    query: QueryMobilePlantDeviceDto,
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<{
+    data: MobilePlantDevice[];
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  }> {
+    const { page = 1, pageSize = 20, ...filters } = query;
+    const offset = (page - 1) * pageSize;
+
+    const where: any = {};
+
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    } else {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+
+    if (filters.deviceSn) {
+      where.deviceSn = filters.deviceSn;
+    }
+
+    if (filters.machineId) {
+      where.machineId = filters.machineId;
+    }
+
+    if (filters.machineType !== undefined) {
+      where.machineType = filters.machineType;
+    }
+
+    if (filters.searchName) {
+      where.deviceName = { [Op.like]: `%${filters.searchName}%` };
+    }
+
+    const { rows: data, count: total } = await this.mobilePlantDeviceModel.findAndCountAll({
+      where,
+      limit: pageSize,
+      offset,
+      order: [['createdAt', 'DESC']],
+    });
+
+    const totalPages = Math.ceil(total / pageSize);
+
+    return {
+      data,
+      total,
+      page,
+      pageSize,
+      totalPages,
+    };
+  }
+
+  /**
+   * Find a single device by ID with site-based filtering
+   */
+  async findOne(id: number, userSiteId?: string, userCicSiteId?: number): Promise<MobilePlantDevice> {
+    const where: any = { id };
+
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    } else {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+
+    const device = await this.mobilePlantDeviceModel.findOne({ where });
+
+    if (!device) {
+      throw new NotFoundException(`Device with id ${id} not found`);
+    }
+
+    return device;
   }
 }

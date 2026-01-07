@@ -3,6 +3,8 @@ import { SequelizeModule } from '@nestjs/sequelize';
 import { MobilePlantDevicesController } from './controllers/mobile-plant-devices.controller';
 import { MobilePlantAlertsController } from './controllers/mobile-plant-alerts.controller';
 import { MobilePlantMeasurementsController } from './controllers/mobile-plant-measurements.controller';
+import { MobilePlantDevicesCmpController } from './controllers/mobile-plant-devices.cmp.controller';
+import { MobilePlantAlertsCmpController } from './controllers/mobile-plant-alerts.cmp.controller';
 import { MobilePlantDevicesService } from './services/mobile-plant-devices.service';
 import { MobilePlantAlertsService } from './services/mobile-plant-alerts.service';
 import { MobilePlantMeasurementsService } from './services/mobile-plant-measurements.service';
@@ -23,7 +25,13 @@ import { SitesModule } from '../sites/sites.module';
     OrganizationsModule,
     SitesModule,
   ],
-  controllers: [MobilePlantDevicesController, MobilePlantAlertsController, MobilePlantMeasurementsController],
+  controllers: [
+    MobilePlantDevicesController,
+    MobilePlantAlertsController,
+    MobilePlantMeasurementsController,
+    MobilePlantDevicesCmpController,
+    MobilePlantAlertsCmpController,
+  ],
   providers: [MobilePlantDevicesService, MobilePlantAlertsService, MobilePlantMeasurementsService],
   exports: [MobilePlantDevicesService, MobilePlantAlertsService, MobilePlantMeasurementsService],
 })
