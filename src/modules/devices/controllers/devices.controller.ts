@@ -16,7 +16,7 @@ import { devicePushExamples, deviceUpdateExamples } from '../../../../api-exampl
 @UseGuards(OAuth2Guard)
 @ApiBearerAuth()
 export class DevicesController {
-  constructor(private readonly devicesService: DevicesService) {}
+  constructor(private readonly devicesService: DevicesService) { }
 
   /**
    * Push device data from SP vendor (unified endpoint)
@@ -56,7 +56,14 @@ export class DevicesController {
   async pushDevices(
     @Body(new ParseArrayPipe({ items: PushDeviceDto }))
     devices: PushDeviceDto[],
+    @AuthUser() user: AuthUserType,
   ) {
+    // update all cicSiteId and siteId of each device by authorized user's site
+    devices.forEach((device) => {
+      device.cicSiteId = user.cicSiteId;
+      device.siteId = user.siteId;
+    });
+
     await this.devicesService.pushDevices(devices);
     return {
       code: 10000,

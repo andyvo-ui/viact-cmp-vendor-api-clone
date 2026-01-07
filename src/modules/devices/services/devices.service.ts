@@ -50,7 +50,7 @@ export class DevicesService {
     private readonly mobilePlantDevicesService: MobilePlantDevicesService,
     private readonly digitalTrackingDevicesService: DigitalTrackingDevicesService,
     private readonly vrTrainingSessionsService: VrTrainingSessionsService,
-  ) {}
+  ) { }
 
   /**
    * Push devices from SP vendor payload
@@ -171,18 +171,18 @@ export class DevicesService {
         pushTime: device.pushAt,
         metadata: device.additionalProperties
           ? {
-              zoneId:
-                'zoneId' in device.additionalProperties
-                  ? device.additionalProperties.zoneId
-                  : undefined,
-              coordinateSystem:
-                'coordinateSystem' in device.additionalProperties
-                  ? device.additionalProperties.coordinateSystem
-                  : undefined,
-              remark: device.additionalProperties.remark,
-              streamUrl: device.additionalProperties.streamUrl,
-              locationDesc: device.additionalProperties.locationDesc,
-            }
+            zoneId:
+              'zoneId' in device.additionalProperties
+                ? device.additionalProperties.zoneId
+                : undefined,
+            coordinateSystem:
+              'coordinateSystem' in device.additionalProperties
+                ? device.additionalProperties.coordinateSystem
+                : undefined,
+            remark: device.additionalProperties.remark,
+            streamUrl: device.additionalProperties.streamUrl,
+            locationDesc: device.additionalProperties.locationDesc,
+          }
           : undefined,
       };
     });
@@ -215,11 +215,11 @@ export class DevicesService {
         pushTime: device.pushAt,
         metadata: device.additionalProperties
           ? {
-              locationUrl: device.additionalProperties.locationUrl,
-              planX: device.additionalProperties.planX,
-              planY: device.additionalProperties.planY,
-              locationDesc: device.additionalProperties.locationDesc,
-            }
+            locationUrl: device.additionalProperties.locationUrl,
+            planX: device.additionalProperties.planX,
+            planY: device.additionalProperties.planY,
+            locationDesc: device.additionalProperties.locationDesc,
+          }
           : undefined,
       };
     });
@@ -254,11 +254,11 @@ export class DevicesService {
         locationType: deviceProps.locationType as LocationType,
         metadata: device.additionalProperties
           ? {
-              locationUrl: device.additionalProperties.locationUrl,
-              planX: device.additionalProperties.planX,
-              planY: device.additionalProperties.planY,
-              locationDesc: device.additionalProperties.locationDesc,
-            }
+            locationUrl: device.additionalProperties.locationUrl,
+            planX: device.additionalProperties.planX,
+            planY: device.additionalProperties.planY,
+            locationDesc: device.additionalProperties.locationDesc,
+          }
           : undefined,
       };
     });
@@ -353,19 +353,19 @@ export class DevicesService {
         },
         metadata: device.additionalProperties
           ? {
-              imageUrl:
-                'imageUrl' in device.additionalProperties
-                  ? device.additionalProperties.imageUrl
-                  : undefined,
-              zoneId:
-                'zoneId' in device.additionalProperties
-                  ? device.additionalProperties.zoneId
-                  : undefined,
-              coordinateSystem:
-                'coordinateSystem' in device.additionalProperties
-                  ? device.additionalProperties.coordinateSystem
-                  : undefined,
-            }
+            imageUrl:
+              'imageUrl' in device.additionalProperties
+                ? device.additionalProperties.imageUrl
+                : undefined,
+            zoneId:
+              'zoneId' in device.additionalProperties
+                ? device.additionalProperties.zoneId
+                : undefined,
+            coordinateSystem:
+              'coordinateSystem' in device.additionalProperties
+                ? device.additionalProperties.coordinateSystem
+                : undefined,
+          }
           : undefined,
       };
     });
@@ -395,18 +395,18 @@ export class DevicesService {
         pushTime: device.pushAt,
         metadata: device.additionalProperties
           ? {
-              zoneId:
-                'zoneId' in device.additionalProperties
-                  ? device.additionalProperties.zoneId
-                  : undefined,
-              coordinateSystem:
-                'coordinateSystem' in device.additionalProperties
-                  ? device.additionalProperties.coordinateSystem
-                  : undefined,
-              remark: device.additionalProperties.remark,
-              streamUrl: device.additionalProperties.streamUrl,
-              locationDesc: device.additionalProperties.locationDesc,
-            }
+            zoneId:
+              'zoneId' in device.additionalProperties
+                ? device.additionalProperties.zoneId
+                : undefined,
+            coordinateSystem:
+              'coordinateSystem' in device.additionalProperties
+                ? device.additionalProperties.coordinateSystem
+                : undefined,
+            remark: device.additionalProperties.remark,
+            streamUrl: device.additionalProperties.streamUrl,
+            locationDesc: device.additionalProperties.locationDesc,
+          }
           : undefined,
       };
     });
@@ -438,18 +438,18 @@ export class DevicesService {
         pushTime: device.pushAt,
         metadata: device.additionalProperties
           ? {
-              zoneId:
-                'zoneId' in device.additionalProperties
-                  ? device.additionalProperties.zoneId
-                  : undefined,
-              coordinateSystem:
-                'coordinateSystem' in device.additionalProperties
-                  ? device.additionalProperties.coordinateSystem
-                  : undefined,
-              remark: device.additionalProperties.remark,
-              streamUrl: device.additionalProperties.streamUrl,
-              locationDesc: device.additionalProperties.locationDesc,
-            }
+            zoneId:
+              'zoneId' in device.additionalProperties
+                ? device.additionalProperties.zoneId
+                : undefined,
+            coordinateSystem:
+              'coordinateSystem' in device.additionalProperties
+                ? device.additionalProperties.coordinateSystem
+                : undefined,
+            remark: device.additionalProperties.remark,
+            streamUrl: device.additionalProperties.streamUrl,
+            locationDesc: device.additionalProperties.locationDesc,
+          }
           : undefined,
       };
     });
@@ -519,21 +519,21 @@ export class DevicesService {
         createTime: props.createTime,
         metadata: device.additionalProperties
           ? {
-              qrCode:
-                'qrCode' in device.additionalProperties
-                  ? device.additionalProperties.qrCode
-                  : undefined,
-              size:
-                'size' in device.additionalProperties
-                  ? device.additionalProperties.size
-                  : undefined,
-              locationDesc: device.additionalProperties.locationDesc,
-              operationManual:
-                'operationManual' in device.additionalProperties
-                  ? device.additionalProperties.operationManual
-                  : undefined,
-              remark: device.additionalProperties.remark,
-            }
+            qrCode:
+              'qrCode' in device.additionalProperties
+                ? device.additionalProperties.qrCode
+                : undefined,
+            size:
+              'size' in device.additionalProperties
+                ? device.additionalProperties.size
+                : undefined,
+            locationDesc: device.additionalProperties.locationDesc,
+            operationManual:
+              'operationManual' in device.additionalProperties
+                ? device.additionalProperties.operationManual
+                : undefined,
+            remark: device.additionalProperties.remark,
+          }
           : undefined,
       };
     });

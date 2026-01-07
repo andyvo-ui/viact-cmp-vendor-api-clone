@@ -3,6 +3,8 @@ import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nes
 import { PushOtherAlertDto } from '../dto/push.other-alert.dto';
 import { AlertsService } from '../services/alerts.service';
 import { UpdateAlertHandlingStatusDto } from 'src/common/dto/update.alert-handling-status.param.dto';
+import { AuthUser } from 'src/common/decorators/auth-user.decorator';
+import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
 
 /**
  * Controller for managing generic alerts
@@ -12,7 +14,7 @@ import { UpdateAlertHandlingStatusDto } from 'src/common/dto/update.alert-handli
 @Controller('measurementTypes/other')
 @ApiBearerAuth()
 export class AlertsController {
-  constructor(private readonly alertsService: AlertsService) {}
+  constructor(private readonly alertsService: AlertsService) { }
 
   /**
    * Push generic alert data (batch operation)
@@ -71,7 +73,14 @@ export class AlertsController {
   async pushAlerts(
     @Body(new ParseArrayPipe({ items: PushOtherAlertDto }))
     alerts: PushOtherAlertDto[],
+    @AuthUser() user: AuthUserType,
   ) {
+    // update all cicSiteId and siteId of each alert by authorized user's site
+    alerts.forEach((alert) => {
+      alert.cicSiteId = user.cicSiteId;
+      alert.siteId = user.siteId;
+    });
+
     await this.alertsService.createBatch(alerts);
     return {
       code: 10000,
