@@ -1,8 +1,10 @@
-import { Controller, Post, Body, HttpStatus, ParseArrayPipe, UseGuards } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
+import { Controller, Post, Put, Delete, Body, Param, HttpStatus, ParseArrayPipe, UseGuards } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody, ApiParam } from '@nestjs/swagger';
 import { DevicesService } from '../services/devices.service';
 import { PushDeviceDto } from '../dto/push-device.dto';
 import { OAuth2Guard } from 'src/auth/guards/oauth2.guard';
+import { AuthUser } from 'src/common/decorators/auth-user.decorator';
+import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
 
 /**
  * Controller for receiving device data from SP vendor
@@ -322,6 +324,180 @@ export class DevicesController {
     devices: PushDeviceDto[],
   ) {
     await this.devicesService.pushDevices(devices);
+    return {
+      code: 10000,
+      msg: 'success',
+    };
+  }
+
+  /**
+   * Update device data from SP vendor (unified endpoint)
+   * As per CIC SSSS API Framework 5.1.2 Device-002
+   */
+  @Put(':deviceSn')
+  @ApiOperation({
+    summary: 'Update device data from SP vendor',
+    description:
+      'Update existing device data from SP vendor by deviceSn. ' +
+      'Device is identified by deviceSn in path parameter. ' +
+      'User authentication required - device must belong to user\'s site. ' +
+      'Supports all device categories: ai-monitoring, confined-space, lock-key, scaffold-coupler, ' +
+      'e-permit, smart-monitoring-device, tower-crane, mobile-plant-operation, mewp, others, ' +
+      'digitalized-tracking-system, vr-training.',
+  })
+  @ApiParam({
+    name: 'deviceSn',
+    description: 'Device Serial Number',
+    example: 'SN-8655078237',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Device data successfully updated',
+    schema: {
+      type: 'object',
+      properties: {
+        code: { type: 'number', example: 10000 },
+        msg: { type: 'string', example: 'success' },
+      },
+    },
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Invalid request data or unsupported category4S',
+    schema: {
+      type: 'object',
+      properties: {
+        code: { type: 'number', example: 10001 },
+        msg: { type: 'string', example: 'The request contains illegal parameters. Please check and try again.' },
+      },
+    },
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'Unauthorized - Invalid or missing OAuth2 token',
+  })
+  @ApiResponse({
+    status: HttpStatus.FORBIDDEN,
+    description: 'Forbidden - Device does not belong to user\'s site',
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'Device not found',
+  })
+  @ApiBody({
+    type: PushDeviceDto,
+    examples: {
+      AiMonitoring: {
+        summary: 'Update AI Monitoring device',
+        value: {
+          category4S: 'ai-monitoring',
+          siteId: '1693279120646',
+          cicSiteId: 438493849,
+          pushAt: '2025-01-06T14:40:16+08:00',
+          deviceProperties: {
+            deviceSn: 'SN-8655078237',
+            deviceName: 'ai-monitoring 001 updated',
+          },
+          machineProperties: {
+            machineType: 182,
+            machineId: '139209320',
+          },
+          additionalProperties: {
+            remark: 'this is ai-monitoring updated',
+            streamUrl: 'https://xxxx.flv',
+            locationDesc: 'the third floor',
+          },
+        },
+      },
+      ConfinedSpace: {
+        summary: 'Update Confined Space device',
+        value: {
+          category4S: 'confined-space',
+          siteId: '1693279120646',
+          cicSiteId: 438493849,
+          pushAt: '2025-01-06T14:40:16+08:00',
+          deviceProperties: {
+            deviceSn: 'SN-8655078237',
+            deviceName: 'confined-space 001 updated',
+            spaceName: 'space 1 updated',
+            locationType: 1,
+          },
+          additionalProperties: {
+            remark: 'this is a confined-space updated',
+            locationDesc: 'the third floor',
+          },
+        },
+      },
+    },
+  })
+  async updateDevice(
+    @Param('deviceSn') deviceSn: string,
+    @Body() device: PushDeviceDto,
+    @AuthUser() user: AuthUserType,
+  ) {
+    await this.devicesService.updateDevice(deviceSn, device, user.siteId, user.cicSiteId);
+    return {
+      code: 10000,
+      msg: 'success',
+    };
+  }
+
+  /**
+   * Delete device data from SP vendor (unified endpoint)
+   * As per CIC SSSS API Framework 5.1.3 Device-003
+   */
+  @Delete(':deviceSn')
+  @ApiOperation({
+    summary: 'Delete device data from SP vendor',
+    description:
+      'Delete device data from SP vendor by deviceSn. ' +
+      'Device is identified by deviceSn in path parameter. ' +
+      'User authentication required - device must belong to user\'s site.',
+  })
+  @ApiParam({
+    name: 'deviceSn',
+    description: 'Device Serial Number',
+    example: 'SN-8655078237',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Device data successfully deleted',
+    schema: {
+      type: 'object',
+      properties: {
+        code: { type: 'number', example: 10000 },
+        msg: { type: 'string', example: 'success' },
+      },
+    },
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Invalid request data - missing required fields',
+    schema: {
+      type: 'object',
+      properties: {
+        code: { type: 'number', example: 10002 },
+        msg: { type: 'string', example: 'missing parameters: deviceSn' },
+      },
+    },
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'Unauthorized - Invalid or missing OAuth2 token',
+  })
+  @ApiResponse({
+    status: HttpStatus.FORBIDDEN,
+    description: 'Forbidden - Device does not belong to user\'s site',
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'Device not found',
+  })
+  async deleteDevice(
+    @Param('deviceSn') deviceSn: string,
+    @AuthUser() user: AuthUserType,
+  ) {
+    await this.devicesService.deleteDevice(deviceSn, user.siteId, user.cicSiteId);
     return {
       code: 10000,
       msg: 'success',

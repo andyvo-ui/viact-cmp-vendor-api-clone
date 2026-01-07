@@ -94,6 +94,13 @@ export class DigitalTrackingDevicesService {
   }
 
   /**
+   * Find a single Digital Tracking System device by its deviceSn
+   */
+  async findByDeviceSn(deviceSn: string): Promise<DigitalTrackingDevice | null> {
+    return this.deviceModel.findOne({ where: { deviceSn } });
+  }
+
+  /**
    * Delete a Digital Tracking System device by its deviceSn.
    * 21.2SW-DTS-002 Delete device data
    */

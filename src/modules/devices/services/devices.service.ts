@@ -1,6 +1,7 @@
 import { Injectable, BadRequestException, Logger, NotFoundException } from '@nestjs/common';
 import { CATEGORY_4S } from 'src/common/constants/category4s.constant';
 import { PushDeviceDto } from '../dto/push-device.dto';
+import { DeleteDeviceDto } from '../dto/delete-device.dto';
 import { AiMonitoringDevicesService } from '../../ai-monitoring/services/ai-monitoring-devices.service';
 import { ConfinedSpaceDevicesService } from '../../confined-space-monitoring/services/confined-space-devices.service';
 import { LockKeyDevicesService } from '../../lock-key-system/services/lock-key-devices.service';
@@ -29,6 +30,7 @@ import { EquipmentType } from '../../digital-tracking/enums/equipment-type.enum'
 import { InspectionStatus } from '../../digital-tracking/enums/inspection-status.enum';
 import { VoltageType } from '../../digital-tracking/enums/voltage.enum';
 import { CertificateStatus } from '../../digital-tracking/enums/certificate-status.enum';
+import { Model } from 'sequelize';
 
 /**
  * Service for handling unified device push from SP vendor
@@ -564,5 +566,157 @@ export class DevicesService {
     });
 
     await this.vrTrainingSessionsService.upsertBatch(dtos);
+  }
+
+  /**
+   * Update a single device from SP vendor payload
+   * Validates that device belongs to user's site before updating
+   * As per CIC SSSS API Framework 5.1.2 Device-002
+   */
+  async updateDevice(
+    deviceSn: string,
+    device: PushDeviceDto,
+    userSiteId: string,
+    userCicSiteId: number,
+  ): Promise<void> {
+    if (!deviceSn) {
+      throw new BadRequestException('deviceSn is required');
+    }
+
+    // Ensure deviceSn in body matches path parameter
+    if (device.deviceProperties && device.deviceProperties.deviceSn !== deviceSn) {
+      throw new BadRequestException('deviceSn in path must match deviceSn in request body');
+    }
+
+    // Set deviceSn in device properties if not present
+    if (device.deviceProperties) {
+      device.deviceProperties.deviceSn = deviceSn;
+    }
+
+    // Override siteId/cicSiteId with authenticated user's values
+    device.siteId = userSiteId;
+    device.cicSiteId = userCicSiteId;
+
+    // Use existing push logic which handles upsert
+    return this.pushDevices([device]);
+  }
+
+  /**
+   * Delete a single device from SP vendor
+   * Validates that device belongs to user's site before deleting
+   * As per CIC SSSS API Framework 5.1.3 Device-003
+   */
+  async deleteDevice(
+    deviceSn: string,
+    userSiteId: string,
+    userCicSiteId: number,
+  ): Promise<void> {
+    if (!deviceSn) {
+      throw new BadRequestException('deviceSn is required');
+    }
+
+    // Find the device across all services with siteId and deviceSn
+    const device = await this.findDeviceWithService(deviceSn, userSiteId, userCicSiteId);
+
+    if (!device) {
+      throw new NotFoundException(`Device with deviceSn ${deviceSn} not found`);
+    }
+
+    // Delete the device from the specific service where it was found
+    await device.destroy();
+
+    this.logger.log(`Successfully deleted device ${deviceSn}`);
+  }
+
+  /**
+   * Find device across all services and return the device model directly
+   */
+  private async findDeviceWithService(
+    deviceSn: string,
+    userSiteId: string,
+    userCicSiteId: number,
+  ): Promise<Model | null> {
+    // Try AI Monitoring
+    try {
+      const device = await this.aiMonitoringDevicesService.findByDeviceSn(deviceSn);
+      if (device && (device.siteId === userSiteId || device.cicSiteId === userCicSiteId)) {
+        return device;
+      }
+    } catch (error) {
+      this.logger.debug(`Device not found in AI Monitoring: ${error.message}`);
+    }
+
+    // Try Confined Space
+    try {
+      const device = await this.confinedSpaceDevicesService.findByDeviceSn(deviceSn);
+      if (device && (device.siteId === userSiteId || device.cicSiteId === userCicSiteId)) {
+        return device;
+      }
+    } catch (error) {
+      this.logger.debug(`Device not found in Confined Space: ${error.message}`);
+    }
+
+    // Try Lock Key
+    try {
+      const device = await this.lockKeyDevicesService.findByDeviceSn(deviceSn);
+      if (device && (device.siteId === userSiteId || device.cicSiteId === userCicSiteId)) {
+        return device;
+      }
+    } catch (error) {
+      this.logger.debug(`Device not found in Lock Key: ${error.message}`);
+    }
+
+    // Try Scaffold Coupler
+    try {
+      const devices = await this.scaffoldCouplerDevicesService.findManyByDeviceSn([deviceSn]);
+      const device = devices[0];
+      if (device && (device.siteId === userSiteId || device.cicSiteId === userCicSiteId)) {
+        return device;
+      }
+    } catch (error) {
+      this.logger.debug(`Device not found in Scaffold Coupler: ${error.message}`);
+    }
+
+    // Try Smart Monitoring
+    try {
+      const device = await this.smartMonitoringDevicesService.findByDeviceSn(deviceSn);
+      if (device && (device.siteId === userSiteId || device.cicSiteId === userCicSiteId)) {
+        return device;
+      }
+    } catch (error) {
+      this.logger.debug(`Device not found in Smart Monitoring: ${error.message}`);
+    }
+
+    // Try Tower Crane
+    try {
+      const device = await this.towerCraneDevicesService.findByDeviceSn(deviceSn);
+      if (device && (device.siteId === userSiteId || device.cicSiteId === userCicSiteId)) {
+        return device;
+      }
+    } catch (error) {
+      this.logger.debug(`Device not found in Tower Crane: ${error.message}`);
+    }
+
+    // Try Mobile Plant
+    try {
+      const device = await this.mobilePlantDevicesService.findByDeviceSn(deviceSn);
+      if (device && (device.siteId === userSiteId || device.cicSiteId === userCicSiteId)) {
+        return device;
+      }
+    } catch (error) {
+      this.logger.debug(`Device not found in Mobile Plant: ${error.message}`);
+    }
+
+    // Try Digital Tracking
+    try {
+      const device = await this.digitalTrackingDevicesService.findByDeviceSn(deviceSn);
+      if (device && (device.siteId === userSiteId || device.cicSiteId === userCicSiteId)) {
+        return device;
+      }
+    } catch (error) {
+      this.logger.debug(`Device not found in Digital Tracking: ${error.message}`);
+    }
+
+    return null;
   }
 }
