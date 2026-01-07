@@ -4,10 +4,6 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
  * Metadata structure for Mobile Plant device (reuses AI Monitoring structure)
  */
 export class MobilePlantDeviceMetadataDto {
-  @ApiPropertyOptional({
-    description: 'Additional metadata fields',
-    example: { location: 'Zone A', status: 'active' },
-  })
   [key: string]: any;
 }
 

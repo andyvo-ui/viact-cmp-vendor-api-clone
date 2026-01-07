@@ -182,7 +182,7 @@ export class AiMonitoringMeasurementsService {
 
       const startTime = new Date(
         siteVendorConfig.lastSyncedAt ||
-          new Date(new Date().setMinutes(new Date().getMinutes() - 5)).toISOString(),
+        new Date(new Date().setMinutes(new Date().getMinutes() - 5)).toISOString(),
       ).toISOString();
       const endTime = new Date().toISOString();
 
@@ -229,16 +229,16 @@ export class AiMonitoringMeasurementsService {
    * Publish measurements to message queue
    */
   addMeasurementTask(data: SpVendorMeasurementsResponseDataDto, siteId: string): void {
-    const measurements: PushAiMonitoringMeasurementDto[] = data.list.flatMap((measurement) => {
+    const measurements: PushAiMonitoringMeasurementDto[] = data.list.filter((measurement) => measurement.category4S === 'ai-monitoring').flatMap((measurement) => {
       const allMeasurements: (SpVendorMeasurementFieldDto & {
         isAdditionalMeasurement?: boolean;
       })[] = [
-        ...measurement.measurements,
-        ...(measurement.additionalMeasurements?.map((it) => ({
-          ...it,
-          isAdditionalMeasurement: true,
-        })) || []),
-      ];
+          ...measurement.measurements,
+          ...(measurement.additionalMeasurements?.map((it) => ({
+            ...it,
+            isAdditionalMeasurement: true,
+          })) || []),
+        ];
 
       return allMeasurements.map((field) => ({
         siteId: measurement.siteId,
@@ -256,9 +256,9 @@ export class AiMonitoringMeasurementsService {
         },
         metadata: measurement.additionalProperties
           ? {
-              coordinateSystem: measurement.additionalProperties.coordinateSystem,
-              zoneId: measurement.additionalProperties.zoneId,
-            }
+            coordinateSystem: measurement.additionalProperties.coordinateSystem,
+            zoneId: measurement.additionalProperties.zoneId,
+          }
           : undefined,
       }));
     });

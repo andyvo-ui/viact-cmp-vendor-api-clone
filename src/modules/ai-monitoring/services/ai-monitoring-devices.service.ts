@@ -9,7 +9,7 @@ import {
 import { InjectModel } from '@nestjs/sequelize';
 import { ConfigService } from '@nestjs/config';
 import { AiMonitoringDevice } from 'src/database/models/ai-monitoring-device.model';
-import { OrganizationsService } from '../../organizations/organizations.service';
+import { AiMonitoringMeasurement } from 'src/database/models/ai-monitoring-measurement.model';
 import { SitesService } from 'src/modules/sites/sites.service';
 import { PushAiMonitoringDeviceDto } from '../dto/push.ai-monitoring-device.param.dto';
 import { QueryAiDeviceDto } from '../dto/query.ai-device.param.dto';
@@ -23,7 +23,7 @@ import {
   SpVendorDevicesResponseDataDto,
   SpVendorDevicesResponseDto,
 } from 'src/sp-vendor/dto/sp-vendor-device.dto';
-import { Op } from 'sequelize';
+import { Op, Sequelize } from 'sequelize';
 /**
  * Service for managing AI Monitoring device data
  * 17.1HW-AC-001 Push devices data
@@ -35,7 +35,8 @@ export class AiMonitoringDevicesService {
   constructor(
     @InjectModel(AiMonitoringDevice)
     private readonly aiMonitoringDeviceModel: typeof AiMonitoringDevice,
-    private readonly organizationsService: OrganizationsService,
+    @InjectModel(AiMonitoringMeasurement)
+    private readonly aiMonitoringMeasurementModel: typeof AiMonitoringMeasurement,
     private readonly sitesService: SitesService,
     @Inject('MESSAGE_BROKER')
     private readonly messageBroker: IMessageBroker,
@@ -124,7 +125,7 @@ export class AiMonitoringDevicesService {
 
       let startTime = new Date(
         siteVendorConfig.lastSyncedAt ||
-          new Date(new Date().setMinutes(new Date().getMinutes() - 5)).toISOString(),
+        new Date(new Date().setMinutes(new Date().getMinutes() - 5)).toISOString(),
       ).toISOString();
       let endTime = new Date().toISOString();
 
@@ -232,6 +233,8 @@ export class AiMonitoringDevicesService {
       order: [['createdAt', 'DESC']],
     });
 
+    await this.attachLatestMeasurementsToDevices(data, userSiteId, userCicSiteId);
+
     const totalPages = Math.ceil(total / pageSize);
 
     return {
@@ -241,6 +244,83 @@ export class AiMonitoringDevicesService {
       pageSize,
       totalPages,
     };
+  }
+
+  private async attachLatestMeasurementsToDevices(
+    devices: AiMonitoringDevice[],
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<void> {
+    const deviceSns = devices.map((device) => device.deviceSn);
+    if (deviceSns.length === 0) {
+      return;
+    }
+
+    const measurementWhere: any = {
+      deviceSn: {
+        [Op.in]: deviceSns,
+      },
+    };
+
+    if (userSiteId) {
+      measurementWhere.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      measurementWhere.cicSiteId = userCicSiteId;
+    }
+
+    const measurements = await this.aiMonitoringMeasurementModel.findAll({
+      where: measurementWhere,
+      attributes: [
+        'id',
+        'siteId',
+        'cicSiteId',
+        'deviceSn',
+        'pushTime',
+        'observedAt',
+        'measurementType',
+        'dataType',
+        'value',
+        'unit',
+        'metadata',
+        'isAdditionalMeasurement',
+      ],
+      order: [
+        ['pushTime', 'DESC'],
+      ],
+    });
+
+    const latestMeasurementsByDeviceSn: Record<string, any[]> = {};
+    const seenMeasurementKeys = new Set<string>();
+
+    measurements.forEach((measurement) => {
+      const deviceSn = measurement.deviceSn;
+      const measurementType = measurement.measurementType;
+      const key = `${deviceSn}|${measurementType}`;
+      if (seenMeasurementKeys.has(key)) {
+        return;
+      }
+      seenMeasurementKeys.add(key);
+
+      if (!latestMeasurementsByDeviceSn[deviceSn]) {
+        latestMeasurementsByDeviceSn[deviceSn] = [];
+      }
+
+      latestMeasurementsByDeviceSn[deviceSn].push({
+        measurementType: measurement.measurementType,
+        dataType: measurement.dataType,
+        value: measurement.value,
+        unit: measurement.unit,
+        pushTime: measurement.pushTime,
+        observedAt: measurement.observedAt,
+        metadata: measurement.metadata,
+        isAdditionalMeasurement: measurement.isAdditionalMeasurement,
+      });
+    });
+
+    devices.forEach((device) => {
+      const measurementsForDevice = latestMeasurementsByDeviceSn[device.deviceSn] || [];
+      (device as any).setDataValue('measurements', measurementsForDevice);
+    });
   }
 
   /**

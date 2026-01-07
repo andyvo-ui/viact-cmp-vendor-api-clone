@@ -1,6 +1,7 @@
-import { IsString, IsOptional, IsInt, Min, IsNumber } from 'class-validator';
+import { IsString, IsOptional, IsInt, Min, IsNumber, IsIn } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { CATEGORY_4S_VALUES } from 'src/common/constants/category4s.constant';
 
 /**
  * DTO for querying measurements from SP Vendor API

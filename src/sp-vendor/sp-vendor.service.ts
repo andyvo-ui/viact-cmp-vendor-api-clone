@@ -325,6 +325,26 @@ export class SpVendorService {
       data: {
         list: [
           new SpVendorMeasurementDto({
+            category4S: 'ai-monitoring',
+            siteId: 'CIC_SP1',
+            cicSiteId: 1,
+            deviceSn: 'SN-8655078238',
+            pushAt: new Date().toLocaleString('en-US', { timeZone: 'Asia/Hong_Kong' }),
+            measurements: [
+              new SpVendorMeasurementFieldDto({
+                metricType: 'onlineStatus',
+                dataType: 'boolean',
+                value: true,
+                unit: '',
+                observedAt: new Date().toLocaleString('en-US', { timeZone: 'Asia/Hong_Kong' }),
+              }),
+            ],
+            additionalProperties: {
+              zoneId: '4390490324',
+              coordinateSystem: 'WGS-84',
+            },
+          }),
+          new SpVendorMeasurementDto({
             category4S: 'smart-monitoring-device',
             siteId: 'CIC_SP1',
             cicSiteId: 438493849,
@@ -392,7 +412,7 @@ export class SpVendorService {
             },
           }),
         ],
-        totalCount: 215,
+        totalCount: 3,
         pageSize: 10,
         pageNum: 1,
       },

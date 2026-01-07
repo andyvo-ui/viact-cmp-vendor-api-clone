@@ -104,10 +104,6 @@ export class EPermitService {
 
     this.logger.log(`Deleting ${epermitIds.length} e-permit(s)`);
 
-    console.log('userSiteId', userSiteId);
-    console.log('userCicSiteId', userCicSiteId);
-    console.log('epermitIds', epermitIds);
-
     const deletedCount = await this.ePermitModel.destroy({
       where: {
         epermitId: epermitIds,

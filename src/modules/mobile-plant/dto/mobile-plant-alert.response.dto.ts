@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { AiAlertMetadataDto } from './ai-alert-metadata.dto';
+import { MobilePlantAlertMetadataDto } from './ai-alert-metadata.dto';
 
 /**
  * Alert message structure with multilingual support
@@ -116,9 +116,9 @@ export class MobilePlantAlertResponseDto {
 
   @ApiPropertyOptional({
     description: 'Optional metadata about the alert',
-    type: AiAlertMetadataDto,
+    type: MobilePlantAlertMetadataDto,
   })
-  metadata?: AiAlertMetadataDto;
+  metadata?: MobilePlantAlertMetadataDto;
 
   @ApiPropertyOptional({
     description: 'Video URL of alert (mp4/avi/wmv/rmvb)',

@@ -210,7 +210,7 @@ export class AiMonitoringAlertsService {
 
       let startTime = new Date(
         siteVendorConfig.lastSyncedAt ||
-          new Date(new Date().setMinutes(new Date().getMinutes() - 5)).toISOString(),
+        new Date(new Date().setMinutes(new Date().getMinutes() - 5)).toISOString(),
       ).toISOString();
       let endTime = new Date().toISOString();
 
@@ -258,7 +258,7 @@ export class AiMonitoringAlertsService {
   }
 
   publishAlerts(alerts: SpVendorAlertDto[], siteId: string): void {
-    const pushAlerts: PushAiAlertDto[] = alerts.map((alert) => alert.toCMPAlert());
+    const pushAlerts: PushAiAlertDto[] = alerts.filter((alert) => alert.category4S === 'ai-monitoring').map((alert) => alert.toCMPAlert());
 
     this.messageBroker.publish(QUEUE_MESSAGE_PATTERNS.AI_MONITORING_ALERT, {
       type: AI_MONITORING_MESSAGE_TYPES.ALERT,

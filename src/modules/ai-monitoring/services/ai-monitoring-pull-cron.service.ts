@@ -23,7 +23,7 @@ export class AiMonitoringPullCronService {
   /**
    * Cron job to emit pull devices message every 5 minutes
    */
-  @Cron(CronExpression.EVERY_30_SECONDS)
+  @Cron(CronExpression.EVERY_5_MINUTES)
   async handlePullAiMonitoringDevicesCron(): Promise<void> {
     this.logger.log('[CRON] Starting scheduled pull AI Monitoring devices job');
 
@@ -59,7 +59,7 @@ export class AiMonitoringPullCronService {
   /**
    * Cron job to emit pull alerts message every 5 minutes
    */
-  // @Cron(CronExpression.EVERY_5_MINUTES)
+  @Cron(CronExpression.EVERY_5_MINUTES)
   async handlePullAiMonitoringAlertsCron(): Promise<void> {
     this.logger.log('[CRON] Starting scheduled pull AI Monitoring alerts job');
 
@@ -95,7 +95,7 @@ export class AiMonitoringPullCronService {
   /**
    * Cron job to emit pull measurements message every 5 minutes
    */
-  // @Cron(CronExpression.EVERY_5_MINUTES)
+  @Cron(CronExpression.EVERY_5_MINUTES)
   async handlePullAiMonitoringMeasurementsCron(): Promise<void> {
     this.logger.log('[CRON] Starting scheduled pull AI Monitoring measurements job');
 
