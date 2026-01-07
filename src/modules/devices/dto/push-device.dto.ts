@@ -8,7 +8,7 @@ import {
   IsIn,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional, ApiExtraModels } from '@nestjs/swagger';
 import { CATEGORY_4S_VALUES, CATEGORY_4S } from 'src/common/constants/category4s.constant';
 import {
   DevicePropertiesDto,
@@ -29,6 +29,16 @@ import { IsValidAdditionalProperties } from './validators/additional-properties.
  * Unified DTO for pushing device data from SP vendor
  * Validates payload based on category4S field
  */
+@ApiExtraModels(
+  DevicePropertiesDto,
+  ConfinedSpaceDevicePropertiesDto,
+  LockKeyDevicePropertiesDto,
+  ScaffoldCouplerDevicePropertiesDto,
+  AdditionalPropertiesDto,
+  SmartMonitoringAdditionalPropertiesDto,
+  TowerCraneAdditionalPropertiesDto,
+  DigitalizedTrackingAdditionalPropertiesDto,
+)
 export class PushDeviceDto {
   @ApiPropertyOptional({
     description: 'Category 4S Type Code (optional for e-permit, inferred from epermitProperties)',
