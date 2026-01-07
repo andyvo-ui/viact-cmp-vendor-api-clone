@@ -72,19 +72,19 @@ export class SpVendorService {
       const url = `${this.config.baseUrl}/api/v1/devices`;
       this.logger.log(`Calling SP Vendor API: ${url} with params: ${JSON.stringify(params)}`);
 
-      // const { data } = await firstValueFrom(
-      //   this.httpService.get<SpVendorListResponse<SpVendorDevice>>(url, {
-      //     params: {
-      //       ...params,
-      //       siteId: this.config.siteId,
-      //     },
-      //     headers: {
-      //       'Content-Type': 'application/json',
-      //       Authorization: `Bearer ${access_token}`,
-      //     },
-      //   }),
-      // );
-      const data = await this.mockGetDevices();
+      const { data } = await firstValueFrom(
+        this.httpService.get<SpVendorDevicesResponseDto>(url, {
+          params: {
+            ...params,
+            siteId: this.config.siteId,
+          },
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${access_token}`,
+          },
+        }),
+      );
+      // const data = await this.mockGetDevices();
 
       if (data.code !== 10000) {
         this.logger.warn(`SP Vendor API returned error code: ${data.code}, message: ${data.msg}`);

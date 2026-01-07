@@ -33,7 +33,7 @@ export class AiMonitoringPullWorker implements OnModuleInit {
   ) {}
 
   onModuleInit(): void {
-    this.logger.log('AI Monitoring Worker Controller initialized');
+    this.logger.log('AI Monitoring Pull Worker Controller initialized');
   }
 
   /**

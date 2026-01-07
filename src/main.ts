@@ -69,6 +69,7 @@ async function bootstrap() {
   );
 
   // Swagger setup
+  const swaggerApiBaseUrl = configService.get<string>('SWAGGER_API_BASE_URL');
   const config = new DocumentBuilder()
     .setTitle('Viact CMP Provider API')
     .setDescription('API documentation for Viact CMP Provider')
@@ -85,6 +86,7 @@ async function bootstrap() {
       },
       'ums-auth',
     )
+    .addServer(swaggerApiBaseUrl ?? '/')
     .addTag('OAuth', 'OAuth2 authentication endpoints')
     .addTag('Users', 'User management endpoints')
     .build();
