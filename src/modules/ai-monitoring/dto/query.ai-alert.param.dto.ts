@@ -31,8 +31,8 @@ export class QueryAiAlertDto {
   pageSize?: number = 20;
 
   @ApiPropertyOptional({
-    description: 'Filter by device serial number',
-    example: 'DEV-SN-12345',
+    description: 'Filter by device serial number(s). Multiple values can be provided as comma-separated string',
+    example: 'DEV-SN-12345,DEV-SN-67890',
     required: false,
   })
   @IsString()
@@ -49,8 +49,8 @@ export class QueryAiAlertDto {
   alertId?: string;
 
   @ApiPropertyOptional({
-    description: 'Filter by alert type',
-    example: 'smoking-behaviour',
+    description: 'Filter by alert type(s). Multiple values can be provided as comma-separated string',
+    example: 'smoking-behaviour,ppe-violation',
     required: false,
   })
   @IsString()
@@ -68,14 +68,13 @@ export class QueryAiAlertDto {
   alertLevel?: number;
 
   @ApiPropertyOptional({
-    description: 'Filter by alert status (0-Unprocessed, 1-Processing, 2-Processed)',
-    example: 0,
+    description: 'Filter by alert status(es). Multiple values can be provided as comma-separated string (0-Unprocessed, 1-Processing, 2-Processed)',
+    example: '0,1',
     required: false,
   })
-  @Type(() => Number)
-  @IsInt()
+  @IsString()
   @IsOptional()
-  alertStatus?: number;
+  alertStatus?: string;
 
   @ApiPropertyOptional({
     description: 'Filter by start date (ISO 8601)',
@@ -94,5 +93,14 @@ export class QueryAiAlertDto {
   @IsDateString()
   @IsOptional()
   endDate?: string;
+
+  @ApiPropertyOptional({
+    description: 'Search keyword to filter alerts by alertId, deviceSn, alertType, or alertMessage (searches across all languages)',
+    example: 'smoking',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  keyword?: string;
 }
 

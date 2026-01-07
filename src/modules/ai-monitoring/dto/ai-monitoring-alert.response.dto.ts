@@ -24,6 +24,20 @@ export class AlertMessageDto {
   'zh-CN': string;
 }
 
+export class AiMonitoringAlertDeviceDto {
+  @ApiProperty({
+    description: 'AI Monitoring device ID',
+    example: 1,
+  })
+  id: number;
+
+  @ApiProperty({
+    description: 'AI Monitoring device name',
+    example: 'Camera 1',
+  })
+  deviceName: string;
+}
+
 /**
  * Response DTO for a single AI Monitoring alert
  */
@@ -135,6 +149,12 @@ export class AiMonitoringAlertResponseDto {
     example: '2024-12-15T10:30:00Z',
   })
   updatedAt: Date;
+
+  @ApiPropertyOptional({
+    description: 'Related AI Monitoring device basic information',
+    type: AiMonitoringAlertDeviceDto,
+  })
+  device?: AiMonitoringAlertDeviceDto;
 }
 
 /**

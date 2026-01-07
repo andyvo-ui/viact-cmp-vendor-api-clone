@@ -9,13 +9,14 @@ import {
 import { InjectModel } from '@nestjs/sequelize';
 import { ConfigService } from '@nestjs/config';
 import { AiMonitoringDeviceAlert } from 'src/database/models/ai-monitoring-alert.model';
+import { AiMonitoringDevice } from 'src/database/models/ai-monitoring-device.model';
 import { PushAiAlertDto } from '../dto/push.ai-alert.param.dto';
 import { PushAlertVideoDto } from '../dto/push.alert-video.param.dto';
 import { UpdateAiAlertHandlingStatusDto } from '../dto/update.ai-alert-handling-status.param.dto';
 import { QueryAiAlertDto } from '../dto/query.ai-alert.param.dto';
 import { AlertStatus } from 'src/common/enums/alert-status.enum';
 import { SitesService } from 'src/modules/sites/sites.service';
-import { Op } from 'sequelize';
+import { Op, Sequelize } from 'sequelize';
 import { SpVendorService } from 'src/sp-vendor/sp-vendor.service';
 import { GetSpVendorAlertsDto } from 'src/sp-vendor/dto/get-sp-vendor-alerts.param.dto';
 import { SpVendorAlertsResponseDto, SpVendorAlertDto } from 'src/sp-vendor/dto/sp-vendor-alert.dto';
@@ -295,7 +296,12 @@ export class AiMonitoringAlertsService {
     }
 
     if (filters.deviceSn) {
-      where.deviceSn = filters.deviceSn;
+      const deviceSnValues = filters.deviceSn.split(',').map((sn) => sn.trim()).filter((sn) => sn);
+      if (deviceSnValues.length === 1) {
+        where.deviceSn = deviceSnValues[0];
+      } else if (deviceSnValues.length > 1) {
+        where.deviceSn = { [Op.in]: deviceSnValues };
+      }
     }
 
     if (filters.alertId) {
@@ -303,7 +309,12 @@ export class AiMonitoringAlertsService {
     }
 
     if (filters.alertType !== undefined) {
-      where.alertType = filters.alertType;
+      const alertTypeValues = filters.alertType.split(',').map((type) => type.trim()).filter((type) => type);
+      if (alertTypeValues.length === 1) {
+        where.alertType = alertTypeValues[0];
+      } else if (alertTypeValues.length > 1) {
+        where.alertType = { [Op.in]: alertTypeValues };
+      }
     }
 
     if (filters.alertLevel !== undefined) {
@@ -311,7 +322,17 @@ export class AiMonitoringAlertsService {
     }
 
     if (filters.alertStatus !== undefined) {
-      where.alertStatus = filters.alertStatus;
+      const statusValues = filters.alertStatus
+        .split(',')
+        .map((status) => status.trim())
+        .filter((status) => status)
+        .map((status) => parseInt(status, 10))
+        .filter((status) => !isNaN(status));
+      if (statusValues.length === 1) {
+        where.alertStatus = statusValues[0];
+      } else if (statusValues.length > 1) {
+        where.alertStatus = { [Op.in]: statusValues };
+      }
     }
 
     if (filters.startDate || filters.endDate) {
@@ -324,8 +345,33 @@ export class AiMonitoringAlertsService {
       }
     }
 
+    if (filters.keyword) {
+      const keyword = filters.keyword.trim();
+      if (keyword) {
+        const escapedKeyword = keyword.replace(/%/g, '\\%').replace(/_/g, '\\_');
+        const sequelize = this.alertModel.sequelize;
+        const escapedJsonKeyword = sequelize?.escape(`%${escapedKeyword}%`) || `'%${escapedKeyword.replace(/'/g, "''")}%'`;
+        where[Op.or] = [
+          { alertId: { [Op.like]: `%${escapedKeyword}%` } },
+          { deviceSn: { [Op.like]: `%${escapedKeyword}%` } },
+          { alertType: { [Op.like]: `%${escapedKeyword}%` } },
+          Sequelize.literal(
+            `JSON_SEARCH(alertMessage, 'one', ${escapedJsonKeyword}, NULL, '$.*') IS NOT NULL`,
+          ),
+        ];
+      }
+    }
+
     const { rows: data, count: total } = await this.alertModel.findAndCountAll({
       where,
+      include: [
+        {
+          model: AiMonitoringDevice,
+          as: 'device',
+          attributes: ['id', 'deviceName'],
+          required: false,
+        },
+      ],
       limit: pageSize,
       offset,
       order: [['alertTime', 'DESC']],

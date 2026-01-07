@@ -8,7 +8,7 @@ import { OAuth2Guard } from 'src/auth/guards/oauth2.guard';
  * Controller for receiving device data from SP vendor
  * Unified endpoint for all device categories
  */
-@ApiTags('Devices')
+@ApiTags('Devices (v0.12)')
 @Controller('devices')
 @UseGuards(OAuth2Guard)
 @ApiBearerAuth()

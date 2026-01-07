@@ -33,7 +33,7 @@ import { UpdateAlertMediaDto } from '../dto/update-alert-media.dto';
  * Controller for receiving alert data from SP vendor
  * Unified endpoint for all alert categories
  */
-@ApiTags('Devices')
+@ApiTags('Alerts (v0.12)')
 @Controller('alerts')
 @UseGuards(OAuth2Guard)
 @ApiBearerAuth()
