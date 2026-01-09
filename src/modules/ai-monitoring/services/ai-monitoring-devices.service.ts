@@ -246,6 +246,7 @@ export class AiMonitoringDevicesService {
     };
   }
 
+  // TODO: Store the latest measurements, then include it in findAll function
   private async attachLatestMeasurementsToDevices(
     devices: AiMonitoringDevice[],
     userSiteId?: string,

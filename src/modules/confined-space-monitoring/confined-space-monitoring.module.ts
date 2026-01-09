@@ -3,6 +3,7 @@ import { SequelizeModule } from '@nestjs/sequelize';
 import { ConfinedSpaceDevicesController } from './controllers/confined-space-devices.controller';
 import { ConfinedSpaceAlertsController } from './controllers/confined-space-alerts.controller';
 import { ConfinedSpaceMeasurementsController } from './controllers/confined-space-measurements.controller';
+import { ConfinedSpaceInsertWorker } from './controllers/confined-space.insert.worker';
 import { ConfinedSpaceDevicesService } from './services/confined-space-devices.service';
 import { ConfinedSpaceAlertsService } from './services/confined-space-alerts.service';
 import { ConfinedSpaceMeasurementsService } from './services/confined-space-measurements.service';
@@ -30,6 +31,7 @@ import { SitesModule } from '../sites/sites.module';
     ConfinedSpaceDevicesController,
     ConfinedSpaceAlertsController,
     ConfinedSpaceMeasurementsController,
+    ConfinedSpaceInsertWorker,
   ],
   providers: [
     ConfinedSpaceDevicesService,

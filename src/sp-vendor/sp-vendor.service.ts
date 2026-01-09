@@ -319,6 +319,7 @@ export class SpVendorService {
   }
 
   mockGetMeasurements(): Promise<SpVendorMeasurementsResponseDto> {
+    const now = new Date().toLocaleString('en-US', { timeZone: 'Asia/Hong_Kong' });
     return Promise.resolve({
       code: 10000,
       msg: 'success',
@@ -329,14 +330,14 @@ export class SpVendorService {
             siteId: 'CIC_SP1',
             cicSiteId: 1,
             deviceSn: 'SN-8655078238',
-            pushAt: new Date().toLocaleString('en-US', { timeZone: 'Asia/Hong_Kong' }),
+            pushAt: now,
             measurements: [
               new SpVendorMeasurementFieldDto({
                 metricType: 'onlineStatus',
                 dataType: 'boolean',
                 value: true,
                 unit: '',
-                observedAt: new Date().toLocaleString('en-US', { timeZone: 'Asia/Hong_Kong' }),
+                observedAt: now,
               }),
             ],
             additionalProperties: {
@@ -344,26 +345,34 @@ export class SpVendorService {
               coordinateSystem: 'WGS-84',
             },
           }),
+          // Smart Monitoring Device - online
           new SpVendorMeasurementDto({
             category4S: 'smart-monitoring-device',
             siteId: 'CIC_SP1',
-            cicSiteId: 438493849,
-            deviceSn: 'SN-8655078238',
-            pushAt: '2025-01-06T10:30:00+08:00',
+            cicSiteId: 1,
+            deviceSn: 'SMD-SN-001',
+            pushAt: now,
             measurements: [
               new SpVendorMeasurementFieldDto({
                 metricType: 'heartRate',
                 dataType: 'number',
                 value: 120,
                 unit: '/min',
-                observedAt: '2025-01-06T10:30:00+08:00',
+                observedAt: now,
               }),
               new SpVendorMeasurementFieldDto({
                 metricType: 'bodyTemperature',
                 dataType: 'number',
                 value: 37.2,
                 unit: 'Cel',
-                observedAt: '2025-01-06T10:30:00+08:00',
+                observedAt: now,
+              }),
+              new SpVendorMeasurementFieldDto({
+                metricType: 'onlineStatus',
+                dataType: 'boolean',
+                value: true,
+                unit: '',
+                observedAt: now,
               }),
             ],
             additionalMeasurements: [
@@ -372,21 +381,22 @@ export class SpVendorService {
                 dataType: 'number',
                 value: 98,
                 unit: '%',
-                observedAt: '2025-01-06T10:30:00+08:00',
+                observedAt: now,
               }),
             ],
             additionalProperties: {
-              imageUrl: 'https://xxxx.jpeg',
+              imageUrl: 'https://example.com/image.jpeg',
               zoneId: '4390490324',
               coordinateSystem: 'WGS-84',
             },
           }),
+          // Tower Crane - offline
           new SpVendorMeasurementDto({
             category4S: 'tower-crane',
             siteId: 'CIC_SP1',
-            cicSiteId: 438493849,
-            deviceSn: 'SN-8655078237',
-            pushAt: '2025-01-06T10:30:00+08:00',
+            cicSiteId: 1,
+            deviceSn: 'TC-SN-001',
+            pushAt: now,
             measurements: [
               new SpVendorMeasurementFieldDto({
                 metricType: 'location',
@@ -396,14 +406,14 @@ export class SpVendorService {
                   latitude: '28.7887',
                 },
                 unit: '{lat, long}',
-                observedAt: '2025-01-06T10:30:00+08:00',
+                observedAt: now,
               }),
               new SpVendorMeasurementFieldDto({
                 metricType: 'onlineStatus',
                 dataType: 'boolean',
-                value: true,
+                value: false,
                 unit: '',
-                observedAt: '2025-01-06T10:30:00+08:00',
+                observedAt: now,
               }),
             ],
             additionalProperties: {
@@ -411,8 +421,134 @@ export class SpVendorService {
               coordinateSystem: 'WGS-84',
             },
           }),
+          // Confined Space - online
+          new SpVendorMeasurementDto({
+            category4S: 'confined-space',
+            siteId: 'CIC_SP1',
+            cicSiteId: 1,
+            deviceSn: 'CS-SN-001',
+            pushAt: now,
+            measurements: [
+              new SpVendorMeasurementFieldDto({
+                metricType: 'oxygenLevel',
+                dataType: 'number',
+                value: 20.9,
+                unit: '%',
+                observedAt: now,
+              }),
+              new SpVendorMeasurementFieldDto({
+                metricType: 'co2Level',
+                dataType: 'number',
+                value: 400,
+                unit: 'ppm',
+                observedAt: now,
+              }),
+              new SpVendorMeasurementFieldDto({
+                metricType: 'onlineStatus',
+                dataType: 'boolean',
+                value: true,
+                unit: '',
+                observedAt: now,
+              }),
+            ],
+            additionalProperties: {
+              zoneId: '4390490325',
+              coordinateSystem: 'WGS-84',
+            },
+          }),
+          // Lock & Key - online
+          new SpVendorMeasurementDto({
+            category4S: 'lock-key',
+            siteId: 'CIC_SP1',
+            cicSiteId: 1,
+            deviceSn: 'LK-SN-001',
+            pushAt: now,
+            measurements: [
+              new SpVendorMeasurementFieldDto({
+                metricType: 'lockStatus',
+                dataType: 'string',
+                value: 'locked',
+                unit: '',
+                observedAt: now,
+              }),
+              new SpVendorMeasurementFieldDto({
+                metricType: 'onlineStatus',
+                dataType: 'boolean',
+                value: true,
+                unit: '',
+                observedAt: now,
+              }),
+            ],
+            additionalProperties: {
+              zoneId: '4390490326',
+              coordinateSystem: 'WGS-84',
+            },
+          }),
+          // Scaffold Coupler - offline
+          new SpVendorMeasurementDto({
+            category4S: 'scaffold-coupler',
+            siteId: 'CIC_SP1',
+            cicSiteId: 1,
+            deviceSn: 'SC-SN-001',
+            pushAt: now,
+            measurements: [
+              new SpVendorMeasurementFieldDto({
+                metricType: 'torqueValue',
+                dataType: 'number',
+                value: 45.5,
+                unit: 'Nm',
+                observedAt: now,
+              }),
+              new SpVendorMeasurementFieldDto({
+                metricType: 'onlineStatus',
+                dataType: 'boolean',
+                value: false,
+                unit: '',
+                observedAt: now,
+              }),
+            ],
+            additionalProperties: {
+              zoneId: '4390490327',
+              coordinateSystem: 'WGS-84',
+            },
+          }),
+          // Mobile Plant Operation - online
+          new SpVendorMeasurementDto({
+            category4S: 'mobile-plant-operation',
+            siteId: 'CIC_SP1',
+            cicSiteId: 1,
+            deviceSn: 'MPO-SN-001',
+            pushAt: now,
+            measurements: [
+              new SpVendorMeasurementFieldDto({
+                metricType: 'engineHours',
+                dataType: 'number',
+                value: 1250.5,
+                unit: 'hours',
+                observedAt: now,
+              }),
+              new SpVendorMeasurementFieldDto({
+                metricType: 'fuelLevel',
+                dataType: 'number',
+                value: 75,
+                unit: '%',
+                observedAt: now,
+              }),
+              new SpVendorMeasurementFieldDto({
+                metricType: 'onlineStatus',
+                dataType: 'boolean',
+                value: true,
+                unit: '',
+                observedAt: now,
+              }),
+            ],
+            additionalProperties: {
+              zoneId: '4390490328',
+              coordinateSystem: 'WGS-84',
+            },
+          }),
         ],
-        totalCount: 3,
+        totalCount: 7,
         pageSize: 10,
         pageNum: 1,
       },

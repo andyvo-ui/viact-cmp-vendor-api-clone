@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD, APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { CacheModule } from '@nestjs/cache-manager';
+import { ScheduleModule } from '@nestjs/schedule';
 import { DatabaseModule } from './database/database.module';
 import { AuthModule } from './auth/auth.module';
 import { HealthModule } from './health/health.module';
@@ -24,6 +25,7 @@ import { AlertsModule } from './modules/alerts/alerts.module';
 import { DevicesModule } from './modules/devices/devices.module';
 import { MeasurementsModule } from './modules/measurements/measurements.module';
 import { SoftwareModule } from './modules/software/software.module';
+import { SpVendorModule } from './sp-vendor/sp-vendor.module';
 
 import { PayloadSizeGuard } from './common/guards/payload-size.guard';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
@@ -50,6 +52,7 @@ import { RedisConfig } from './config/redis.config';
       inject: [ConfigService],
     }),
     CacheModule.registerAsync(RedisConfig),
+    ScheduleModule.forRoot(),
     DatabaseModule,
     AuthModule,
     OrganizationsModule,
@@ -69,6 +72,7 @@ import { RedisConfig } from './config/redis.config';
     DevicesModule,
     MeasurementsModule,
     SoftwareModule,
+    SpVendorModule,
     HealthModule,
   ],
   providers: [

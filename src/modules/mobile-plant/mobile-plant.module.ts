@@ -5,6 +5,7 @@ import { MobilePlantAlertsController } from './controllers/mobile-plant-alerts.c
 import { MobilePlantMeasurementsController } from './controllers/mobile-plant-measurements.controller';
 import { MobilePlantDevicesCmpController } from './controllers/mobile-plant-devices.cmp.controller';
 import { MobilePlantAlertsCmpController } from './controllers/mobile-plant-alerts.cmp.controller';
+import { MobilePlantInsertWorker } from './controllers/mobile-plant.insert.worker';
 import { MobilePlantDevicesService } from './services/mobile-plant-devices.service';
 import { MobilePlantAlertsService } from './services/mobile-plant-alerts.service';
 import { MobilePlantMeasurementsService } from './services/mobile-plant-measurements.service';
@@ -14,6 +15,7 @@ import { MobilePlantMeasurement } from 'src/database/models/mobile-plant-measure
 import { AuthModule } from 'src/auth/auth.module';
 import { OrganizationsModule } from '../organizations/organizations.module';
 import { SitesModule } from '../sites/sites.module';
+import { MessagingModule } from 'src/common/messaging/messaging.module';
 
 /**
  * Module for Mobile Plant device data, alerts, and measurements
@@ -24,6 +26,7 @@ import { SitesModule } from '../sites/sites.module';
     AuthModule,
     OrganizationsModule,
     SitesModule,
+    // MessagingModule,
   ],
   controllers: [
     MobilePlantDevicesController,
@@ -31,6 +34,7 @@ import { SitesModule } from '../sites/sites.module';
     MobilePlantMeasurementsController,
     MobilePlantDevicesCmpController,
     MobilePlantAlertsCmpController,
+    MobilePlantInsertWorker,
   ],
   providers: [MobilePlantDevicesService, MobilePlantAlertsService, MobilePlantMeasurementsService],
   exports: [MobilePlantDevicesService, MobilePlantAlertsService, MobilePlantMeasurementsService],

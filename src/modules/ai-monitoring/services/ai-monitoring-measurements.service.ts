@@ -3,26 +3,13 @@ import {
   NotFoundException,
   BadRequestException,
   Logger,
-  Inject,
-  InternalServerErrorException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
-import { ConfigService } from '@nestjs/config';
 import { AiMonitoringMeasurement } from 'src/database/models/ai-monitoring-measurement.model';
 import { AiMonitoringDevicesService } from './ai-monitoring-devices.service';
 import { SitesService } from 'src/modules/sites/sites.service';
 import { PushAiMonitoringMeasurementDto } from '../dto/push.ai-monitoring-measurement.param.dto';
 import { QueryAiMeasurementDto } from '../dto/query.ai-measurement.param.dto';
-import { SpVendorService } from 'src/sp-vendor/sp-vendor.service';
-import {
-  SpVendorMeasurementFieldDto,
-  SpVendorMeasurementsResponseDataDto,
-} from 'src/sp-vendor/dto/sp-vendor-measurement.dto';
-import { IMessageBroker } from 'src/common/interfaces/message-broker.interface';
-import {
-  QUEUE_MESSAGE_PATTERNS,
-  AI_MONITORING_MESSAGE_TYPES,
-} from 'src/common/constants/message-patterns.constant';
 import { Op } from 'sequelize';
 
 /**
@@ -32,19 +19,13 @@ import { Op } from 'sequelize';
 @Injectable()
 export class AiMonitoringMeasurementsService {
   private readonly logger = new Logger(AiMonitoringMeasurementsService.name);
-  private readonly pageSize: number;
 
   constructor(
     @InjectModel(AiMonitoringMeasurement)
     private measurementModel: typeof AiMonitoringMeasurement,
     private aiMonitoringDevicesService: AiMonitoringDevicesService,
     private sitesService: SitesService,
-    @Inject('MESSAGE_BROKER')
-    private readonly messageBroker: IMessageBroker,
-    private readonly configService: ConfigService,
-  ) {
-    this.pageSize = this.configService.get<number>('SP_PULL_PAGE_SIZE', 200);
-  }
+  ) {}
 
   /**
    * Batch create measurement records
@@ -167,110 +148,4 @@ export class AiMonitoringMeasurementsService {
     return measurement;
   }
 
-  /**
-   * Handle pull AI Monitoring measurements from vendor API
-   * Fetches measurements from SP vendor and publishes them to message queue
-   */
-  async handlePullMeasurements(siteId: string): Promise<void> {
-    try {
-      this.logger.log(`[SERVICE] Pulling AI Monitoring measurements for siteId: ${siteId}`);
-
-      const siteVendorConfig = await this.sitesService.getVendorKeysBySite(siteId);
-      if (!siteVendorConfig) {
-        throw new InternalServerErrorException(`Site with siteId '${siteId}' keys not found`);
-      }
-
-      const startTime = new Date(
-        siteVendorConfig.lastSyncedAt ||
-        new Date(new Date().setMinutes(new Date().getMinutes() - 5)).toISOString(),
-      ).toISOString();
-      const endTime = new Date().toISOString();
-
-      const spVendor = new SpVendorService({
-        baseUrl: siteVendorConfig.baseUrl,
-        oauth2Url: siteVendorConfig.oauth2Url,
-        clientId: siteVendorConfig.clientId,
-        clientSecret: siteVendorConfig.clientSecret,
-        siteId: siteId,
-      });
-
-      const { data } = await spVendor.getMeasurements({
-        siteId: siteId,
-        pageNum: 1,
-        pageSize: this.pageSize,
-        startTime,
-        endTime,
-      });
-      this.addMeasurementTask(data, siteId);
-
-      let pageNum = data.pageNum + 1;
-      while (pageNum <= Math.ceil(data.totalCount / data.pageSize)) {
-        const { data: nextPageData } = await spVendor.getMeasurements({
-          siteId: siteId,
-          pageNum: pageNum,
-          pageSize: this.pageSize,
-          startTime,
-          endTime,
-        });
-        pageNum++;
-        this.addMeasurementTask(nextPageData, siteId);
-      }
-
-      this.logger.log(
-        `[SERVICE] Synced ${pageNum - 1} pages of ai_monitoring measurements for siteId: ${siteId} from ${startTime} to ${endTime}`,
-      );
-    } catch (error) {
-      this.logger.error(`Failed to pull ai_monitoring measurements: ${error.message}`);
-      throw error;
-    }
-  }
-
-  /**
-   * Publish measurements to message queue
-   */
-  addMeasurementTask(data: SpVendorMeasurementsResponseDataDto, siteId: string): void {
-    const measurements: PushAiMonitoringMeasurementDto[] = data.list.filter((measurement) => measurement.category4S === 'ai-monitoring').flatMap((measurement) => {
-      const allMeasurements: (SpVendorMeasurementFieldDto & {
-        isAdditionalMeasurement?: boolean;
-      })[] = [
-          ...measurement.measurements,
-          ...(measurement.additionalMeasurements?.map((it) => ({
-            ...it,
-            isAdditionalMeasurement: true,
-          })) || []),
-        ];
-
-      return allMeasurements.map((field) => ({
-        siteId: measurement.siteId,
-        cicSiteId: measurement.cicSiteId,
-        deviceSn: measurement.deviceSn,
-        pushTime: measurement.pushAt,
-        observedAt: field.observedAt,
-        isAdditionalMeasurement: field.isAdditionalMeasurement,
-        measurement: {
-          type: field.metricType,
-          dataType: field.dataType,
-          value:
-            typeof field.value === 'object' ? JSON.stringify(field.value) : String(field.value),
-          unit: field.unit || '',
-        },
-        metadata: measurement.additionalProperties
-          ? {
-            coordinateSystem: measurement.additionalProperties.coordinateSystem,
-            zoneId: measurement.additionalProperties.zoneId,
-          }
-          : undefined,
-      }));
-    });
-
-    this.messageBroker.publish(QUEUE_MESSAGE_PATTERNS.AI_MONITORING_MEASUREMENT, {
-      type: AI_MONITORING_MESSAGE_TYPES.MEASUREMENT,
-      data: measurements,
-      siteId: siteId,
-    });
-
-    this.logger.log(
-      `[SERVICE] Published ${measurements.length} measurements to queue for siteId: ${siteId}`,
-    );
-  }
 }

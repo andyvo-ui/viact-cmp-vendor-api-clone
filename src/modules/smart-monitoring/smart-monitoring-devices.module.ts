@@ -4,6 +4,7 @@ import { SequelizeModule } from '@nestjs/sequelize';
 import { SmartMonitoringDevicesController } from './controllers/smart-monitoring-devices.controller';
 import { SmartMonitoringMeasurementsController } from './controllers/smart-monitoring-measurements.controller';
 import { SmartMonitoringAlertsController } from './controllers/smart-monitoring-alerts.controller';
+import { SmartMonitoringInsertWorker } from './controllers/smart-monitoring.insert.worker';
 import { SmartMonitoringDevicesService } from './services/smart-monitoring-devices.service';
 import { SmartMonitoringMeasurementsService } from './services/smart-monitoring-measurements.service';
 import { SmartMonitoringAlertsService } from './services/smart-monitoring-alerts.service';
@@ -13,6 +14,7 @@ import { SmartMonitoringDeviceAlert } from 'src/database/models/smart-monitoring
 import { AuthModule } from 'src/auth/auth.module';
 import { OrganizationsModule } from '../organizations/organizations.module';
 import { SitesModule } from '../sites/sites.module';
+import { MessagingModule } from 'src/common/messaging/messaging.module';
 
 /**
  * Module for managing Smart Monitoring Device data
@@ -29,11 +31,13 @@ import { SitesModule } from '../sites/sites.module';
     AuthModule,
     OrganizationsModule,
     SitesModule,
+    MessagingModule,
   ],
   controllers: [
     SmartMonitoringDevicesController,
     SmartMonitoringMeasurementsController,
     SmartMonitoringAlertsController,
+    SmartMonitoringInsertWorker,
   ],
   providers: [
     SmartMonitoringDevicesService,

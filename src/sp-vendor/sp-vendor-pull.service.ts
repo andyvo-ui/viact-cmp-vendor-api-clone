@@ -1,0 +1,216 @@
+import { Injectable, Logger, Inject, InternalServerErrorException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { SpVendorService } from './sp-vendor.service';
+import { SitesService } from 'src/modules/sites/sites.service';
+import { IMessageBroker } from 'src/common/interfaces/message-broker.interface';
+import { QUEUE_MESSAGE_PATTERNS } from 'src/common/constants/message-patterns.constant';
+import { CATEGORY_4S_IOT_DEVICE, Category4SIotDeviceType } from 'src/common/constants/category4s.constant';
+import { SpVendorMeasurementsResponseDataDto, SpVendorMeasurementDto, SpVendorMeasurementFieldDto } from './dto/sp-vendor-measurement.dto';
+
+/**
+ * Service for pulling measurements from SP Vendor API
+ * Groups measurements by category4S and routes to appropriate insert workers
+ */
+@Injectable()
+export class SpVendorPullService {
+  private readonly logger = new Logger(SpVendorPullService.name);
+  private readonly pageSize: number;
+
+  constructor(
+    private readonly sitesService: SitesService,
+    @Inject('MESSAGE_BROKER')
+    private readonly messageBroker: IMessageBroker,
+    private readonly configService: ConfigService,
+  ) {
+    this.pageSize = this.configService.get<number>('SP_PULL_PAGE_SIZE', 200);
+  }
+
+  /**
+   * Handle pull measurements from vendor API
+   * Fetches measurements from SP vendor and groups by category4S
+   */
+  async handlePullMeasurements(siteId: string): Promise<void> {
+    try {
+      this.logger.log(`[SERVICE] Pulling measurements for siteId: ${siteId}`);
+
+      const siteVendorConfig = await this.sitesService.getVendorKeysBySite(siteId);
+      if (!siteVendorConfig) {
+        throw new InternalServerErrorException(`Site with siteId '${siteId}' keys not found`);
+      }
+
+      const startTime = new Date(
+        siteVendorConfig.lastSyncedAt ||
+        new Date(new Date().setMinutes(new Date().getMinutes() - 5)).toISOString(),
+      ).toISOString();
+      const endTime = new Date().toISOString();
+
+      const spVendor = new SpVendorService({
+        baseUrl: siteVendorConfig.baseUrl,
+        oauth2Url: siteVendorConfig.oauth2Url,
+        clientId: siteVendorConfig.clientId,
+        clientSecret: siteVendorConfig.clientSecret,
+        siteId: siteId,
+      });
+
+      const { data } = await spVendor.getMeasurements({
+        siteId: siteId,
+        pageNum: 1,
+        pageSize: this.pageSize,
+        startTime,
+        endTime,
+      });
+      this.groupAndPublishMeasurements(data, siteId);
+
+      let pageNum = data.pageNum + 1;
+      while (pageNum <= Math.ceil(data.totalCount / data.pageSize)) {
+        const { data: nextPageData } = await spVendor.getMeasurements({
+          siteId: siteId,
+          pageNum: pageNum,
+          pageSize: this.pageSize,
+          startTime,
+          endTime,
+        });
+        pageNum++;
+        this.groupAndPublishMeasurements(nextPageData, siteId);
+      }
+
+      this.logger.log(
+        `[SERVICE] Synced ${pageNum - 1} pages of measurements for siteId: ${siteId} from ${startTime} to ${endTime}`,
+      );
+    } catch (error) {
+      this.logger.error(`Failed to pull measurements: ${error.message}`);
+      throw error;
+    }
+  }
+
+  /**
+   * Group measurements by category4S and publish to appropriate queues
+   */
+  private groupAndPublishMeasurements(
+    data: SpVendorMeasurementsResponseDataDto,
+    siteId: string,
+  ): void {
+    const measurementsByCategory = new Map<string, SpVendorMeasurementDto[]>();
+
+    data.list.forEach((measurement) => {
+      const category = measurement.category4S;
+      if (!measurementsByCategory.has(category)) {
+        measurementsByCategory.set(category, []);
+      }
+      measurementsByCategory.get(category)!.push(measurement);
+    });
+
+    measurementsByCategory.forEach((measurements, category) => {
+      const queuePattern = this.getQueuePatternForCategory(category as Category4SIotDeviceType);
+
+      if (!queuePattern) {
+        this.logger.warn(
+          `No queue pattern found for category4S: ${category}, skipping ${measurements.length} measurements`,
+        );
+        return;
+      }
+
+      this.addMeasurementTask(measurements, category as Category4SIotDeviceType, queuePattern, siteId);
+    });
+  }
+
+  /**
+   * Publish measurements to message queue for a specific category
+   */
+  private addMeasurementTask(
+    measurements: SpVendorMeasurementDto[],
+    category4S: Category4SIotDeviceType,
+    queuePattern: string,
+    siteId: string,
+  ): void {
+    const transformedMeasurements = this.transformMeasurements(measurements);
+
+    if (transformedMeasurements.length === 0) {
+      this.logger.log(
+        `[SERVICE] No measurements to publish for category ${category4S} and siteId: ${siteId}`,
+      );
+      return;
+    }
+
+    this.messageBroker.publish(queuePattern, {
+      type: 'measurement',
+      data: transformedMeasurements,
+      siteId: siteId,
+    });
+
+    // TODO: add logic to update the device latest measurements
+    this.publishUpdateDeviceLatestMeasurements(measurements, siteId);
+
+    this.logger.log(
+      `[SERVICE] Published ${transformedMeasurements.length} measurements to ${queuePattern} for siteId: ${siteId}`,
+    );
+  }
+
+  private publishUpdateDeviceLatestMeasurements(measurements: SpVendorMeasurementDto[], siteId: string): void {
+    const transformedMeasurements = this.transformMeasurements(measurements);
+    this.messageBroker.publish(QUEUE_MESSAGE_PATTERNS.UPDATE_DEVICE_LATEST_MEASUREMENTS, {
+      type: 'update_device_latest_measurements',
+      data: transformedMeasurements,
+      siteId: siteId,
+    });
+  }
+
+  /**
+   * Transform measurements to the format expected by the insert workers
+   */
+  private transformMeasurements(
+    measurements: SpVendorMeasurementDto[],
+  ): any[] {
+    return measurements.flatMap((measurement) => {
+      const allMeasurements: (SpVendorMeasurementFieldDto & { isAdditionalMeasurement?: boolean })[] = [
+        ...measurement.measurements,
+        ...(measurement.additionalMeasurements?.map((it) => ({
+          ...it,
+          isAdditionalMeasurement: true,
+        })) || []),
+      ];
+
+      return allMeasurements.map((field) => ({
+        siteId: measurement.siteId,
+        cicSiteId: measurement.cicSiteId,
+        deviceSn: measurement.deviceSn,
+        pushTime: measurement.pushAt,
+        observedAt: field.observedAt,
+        isAdditionalMeasurement: field.isAdditionalMeasurement || false,
+        measurement: {
+          type: field.metricType,
+          dataType: field.dataType,
+          value:
+            typeof field.value === 'object' ? JSON.stringify(field.value) : String(field.value),
+          unit: field.unit || '',
+        },
+        metadata: measurement.additionalProperties
+          ? {
+            coordinateSystem: measurement.additionalProperties.coordinateSystem,
+            zoneId: measurement.additionalProperties.zoneId,
+            imageUrl: measurement.additionalProperties.imageUrl,
+          }
+          : undefined,
+      }));
+    });
+  }
+
+  /**
+ * Get queue pattern for category4S type
+ */
+  private getQueuePatternForCategory(category4S: Category4SIotDeviceType): string | null {
+    const patternMap: Record<Category4SIotDeviceType, string> = {
+      [CATEGORY_4S_IOT_DEVICE.AI_MONITORING]: QUEUE_MESSAGE_PATTERNS.AI_MONITORING_MEASUREMENT,
+      [CATEGORY_4S_IOT_DEVICE.SMART_MONITORING_DEVICE]: QUEUE_MESSAGE_PATTERNS.SMART_MONITORING_DEVICE_MEASUREMENT,
+      [CATEGORY_4S_IOT_DEVICE.TOWER_CRANE]: QUEUE_MESSAGE_PATTERNS.TOWER_CRANE_MEASUREMENT,
+      [CATEGORY_4S_IOT_DEVICE.CONFINED_SPACE]: QUEUE_MESSAGE_PATTERNS.CONFINED_SPACE_MEASUREMENT,
+      [CATEGORY_4S_IOT_DEVICE.LOCK_KEY]: QUEUE_MESSAGE_PATTERNS.LOCK_KEY_MEASUREMENT,
+      [CATEGORY_4S_IOT_DEVICE.SCAFFOLD_COUPLER]: QUEUE_MESSAGE_PATTERNS.SCAFFOLD_COUPLER_MEASUREMENT,
+      [CATEGORY_4S_IOT_DEVICE.MOBILE_PLANT_OPERATION]: QUEUE_MESSAGE_PATTERNS.MOBILE_PLANT_OPERATION_MEASUREMENT,
+      [CATEGORY_4S_IOT_DEVICE.MEWP]: null,
+      [CATEGORY_4S_IOT_DEVICE.OTHERS]: null,
+    };
+
+    return patternMap[category4S];
+  }
+}

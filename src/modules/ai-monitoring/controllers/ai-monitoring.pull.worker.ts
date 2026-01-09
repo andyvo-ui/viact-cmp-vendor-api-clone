@@ -10,7 +10,6 @@ import { QUEUE_MESSAGE_PATTERNS } from 'src/common/constants/message-patterns.co
 import { CATEGORY_4S } from 'src/common/constants/category4s.constant';
 import { AiMonitoringDevicesService } from '../services/ai-monitoring-devices.service';
 import { AiMonitoringAlertsService } from '../services/ai-monitoring-alerts.service';
-import { AiMonitoringMeasurementsService } from '../services/ai-monitoring-measurements.service';
 
 interface PullMessagePayload {
   type: (typeof QUEUE_MESSAGE_PATTERNS)[keyof typeof QUEUE_MESSAGE_PATTERNS];
@@ -18,9 +17,9 @@ interface PullMessagePayload {
 }
 
 /**
- * Worker controller for processing AI monitoring messages from RabbitMQ
- * Receives batch messages and processes them as bulk database operations
- * Supports competing consumers pattern for horizontal scaling
+ * Worker controller for processing AI monitoring pull messages from RabbitMQ
+ * Handles pulling devices and alerts from SP Vendor API
+ * Note: Measurements are handled by SP Vendor Pull Worker
  */
 @Controller()
 export class AiMonitoringPullWorker implements OnModuleInit {
@@ -29,7 +28,6 @@ export class AiMonitoringPullWorker implements OnModuleInit {
   constructor(
     private readonly aiMonitoringDevicesService: AiMonitoringDevicesService,
     private readonly aiMonitoringAlertsService: AiMonitoringAlertsService,
-    private readonly aiMonitoringMeasurementsService: AiMonitoringMeasurementsService,
   ) {}
 
   onModuleInit(): void {
@@ -88,35 +86,6 @@ export class AiMonitoringPullWorker implements OnModuleInit {
       channel.ack(originalMsg);
     } catch (error) {
       this.logger.error(`Failed to pull AI Monitoring alerts for site ${siteId}: ${error.message}`);
-      channel.nack(originalMsg, false, true);
-    }
-  }
-
-  /**
-   * Handle pull measurement messages
-   * Pattern: ai_monitoring.pull.measurement
-   */
-  @MessagePattern(QUEUE_MESSAGE_PATTERNS.AI_MONITORING_PULL_MEASUREMENT)
-  async handlePullMeasurements(
-    @Payload() message: PullMessagePayload,
-    @Ctx() context: RmqContext,
-  ): Promise<void> {
-    this.logger.log(
-      `[PULL_WORKER] Received message on pattern: ${QUEUE_MESSAGE_PATTERNS.AI_MONITORING_PULL_MEASUREMENT}`,
-    );
-    const { siteId } = message;
-    const channel = context.getChannelRef();
-    const originalMsg = context.getMessage();
-    try {
-      if (!siteId) {
-        throw new InternalServerErrorException('Missing siteId in pull message');
-      }
-      await this.aiMonitoringMeasurementsService.handlePullMeasurements(siteId);
-      channel.ack(originalMsg);
-    } catch (error) {
-      this.logger.error(
-        `Failed to pull AI Monitoring measurements for site ${siteId}: ${error.message}`,
-      );
       channel.nack(originalMsg, false, true);
     }
   }

@@ -3,6 +3,7 @@ import { SequelizeModule } from '@nestjs/sequelize';
 import { TowerCraneDevicesController } from './controllers/tower-crane-devices.controller';
 import { TowerCraneAlertsController } from './controllers/tower-crane-alerts.controller';
 import { TowerCraneMeasurementsController } from './controllers/tower-crane-measurements.controller';
+import { TowerCraneInsertWorker } from './controllers/tower-crane.insert.worker';
 import { TowerCraneDevicesService } from './services/tower-crane-devices.service';
 import { TowerCraneAlertsService } from './services/tower-crane-alerts.service';
 import { TowerCraneMeasurementsService } from './services/tower-crane-measurements.service';
@@ -12,6 +13,7 @@ import { TowerCraneMeasurement } from 'src/database/models/tower-crane-measureme
 import { AuthModule } from 'src/auth/auth.module';
 import { OrganizationsModule } from '../organizations/organizations.module';
 import { SitesModule } from '../sites/sites.module';
+import { MessagingModule } from 'src/common/messaging/messaging.module';
 
 /**
  * Module for Tower Crane device data, alerts, and measurements
@@ -22,8 +24,9 @@ import { SitesModule } from '../sites/sites.module';
     AuthModule,
     OrganizationsModule,
     SitesModule,
+    MessagingModule,
   ],
-  controllers: [TowerCraneDevicesController, TowerCraneAlertsController, TowerCraneMeasurementsController],
+  controllers: [TowerCraneDevicesController, TowerCraneAlertsController, TowerCraneMeasurementsController, TowerCraneInsertWorker],
   providers: [TowerCraneDevicesService, TowerCraneAlertsService, TowerCraneMeasurementsService],
   exports: [TowerCraneDevicesService, TowerCraneAlertsService, TowerCraneMeasurementsService],
 })

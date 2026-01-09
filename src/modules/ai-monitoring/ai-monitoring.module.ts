@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
-import { ScheduleModule } from '@nestjs/schedule';
 import { HttpModule } from '@nestjs/axios';
 import { ClientsModule, Transport } from '@nestjs/microservices';
 import { ConfigModule, ConfigService } from '@nestjs/config';
@@ -11,6 +10,7 @@ import { AiMonitoringAlertsCmpController } from './controllers/ai-monitoring-ale
 import { AiMonitoringDevicesCmpController } from './controllers/ai-monitoring-devices.cmp.controller';
 import { AiMonitoringMeasurementsCmpController } from './controllers/ai-monitoring-measurements.cmp.controller';
 import { AiMonitoringInsertWorker } from './controllers/ai-monitoring.insert.worker';
+import { AiMonitoringPullWorker } from './controllers/ai-monitoring.pull.worker';
 import { AiMonitoringDevicesService } from './services/ai-monitoring-devices.service';
 import { AiMonitoringAlertsService } from './services/ai-monitoring-alerts.service';
 import { AiMonitoringMeasurementsService } from './services/ai-monitoring-measurements.service';
@@ -23,11 +23,11 @@ import { OrganizationsModule } from '../organizations/organizations.module';
 import { SitesModule } from '../sites/sites.module';
 import { getRabbitMqClientConfig } from 'src/config/rabbitmq.config';
 import { MessagingModule } from 'src/common/messaging/messaging.module';
-import { AiMonitoringPullWorker } from './controllers/ai-monitoring.pull.worker';
 
 /**
  * Module for AI Monitoring device data, alerts, and measurements
  * Includes messaging architecture with RabbitMQ for high-performance processing
+ * Note: ScheduleModule.forRoot() is called in app.module.ts
  */
 @Module({
   imports: [
@@ -36,7 +36,6 @@ import { AiMonitoringPullWorker } from './controllers/ai-monitoring.pull.worker'
       AiMonitoringDeviceAlert,
       AiMonitoringMeasurement,
     ]),
-    ScheduleModule.forRoot(),
     HttpModule,
     AuthModule,
     OrganizationsModule,
