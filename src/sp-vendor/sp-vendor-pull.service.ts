@@ -4,8 +4,10 @@ import { SpVendorService } from './sp-vendor.service';
 import { SitesService } from 'src/modules/sites/sites.service';
 import { IMessageBroker } from 'src/common/interfaces/message-broker.interface';
 import { QUEUE_MESSAGE_PATTERNS } from 'src/common/constants/message-patterns.constant';
-import { CATEGORY_4S_IOT_DEVICE, Category4SIotDeviceType } from 'src/common/constants/category4s.constant';
+import { CATEGORY_4S_IOT_DEVICE, CATEGORY_4S_SOFTWARE, Category4SIotDeviceType, Category4SType } from 'src/common/constants/category4s.constant';
 import { SpVendorMeasurementsResponseDataDto, SpVendorMeasurementDto, SpVendorMeasurementFieldDto } from './dto/sp-vendor-measurement.dto';
+import { SpVendorAlertDto } from './dto/sp-vendor-alert.dto';
+import { PushEPermitAlertDto } from 'src/modules/e-permit/dto/push-alert.dto';
 
 /**
  * Service for pulling measurements from SP Vendor API
@@ -84,6 +86,67 @@ export class SpVendorPullService {
   }
 
   /**
+   * Handle pull alerts from vendor API
+   * Fetches alerts from SP vendor and groups by category4S
+   */
+  async handlePullAlerts(siteId: string): Promise<void> {
+    try {
+      this.logger.log(`[SERVICE] Pulling alerts for siteId: ${siteId}`);
+
+      const siteVendorConfig = await this.sitesService.getVendorKeysBySite(siteId);
+      if (!siteVendorConfig) {
+        throw new InternalServerErrorException(`Site with siteId '${siteId}' keys not found`);
+      }
+
+      const startTime = new Date(
+        siteVendorConfig.lastSyncedAt ||
+        new Date(new Date().setMinutes(new Date().getMinutes() - 5)).toISOString(),
+      ).toISOString();
+      const endTime = new Date().toISOString();
+
+      const spVendor = new SpVendorService({
+        baseUrl: siteVendorConfig.baseUrl,
+        oauth2Url: siteVendorConfig.oauth2Url,
+        clientId: siteVendorConfig.clientId,
+        clientSecret: siteVendorConfig.clientSecret,
+        siteId: siteId,
+      });
+
+      const { data } = await spVendor.getAlerts({
+        siteId: siteId,
+        pageNum: 1,
+        pageSize: this.pageSize,
+        startTime,
+        endTime,
+      });
+      this.groupAndPublishAlerts(data.list, siteId);
+
+      let pageNum = 2;
+      while (data.list.length === this.pageSize) {
+        const { data: nextPageData } = await spVendor.getAlerts({
+          siteId: siteId,
+          pageNum: pageNum,
+          pageSize: this.pageSize,
+          startTime,
+          endTime,
+        });
+        if (nextPageData.list.length === 0) {
+          break;
+        }
+        this.groupAndPublishAlerts(nextPageData.list, siteId);
+        pageNum++;
+      }
+
+      this.logger.log(
+        `[SERVICE] Synced ${pageNum - 1} pages of alerts for siteId: ${siteId} from ${startTime} to ${endTime}`,
+      );
+    } catch (error) {
+      this.logger.error(`Failed to pull alerts: ${error.message}`);
+      throw error;
+    }
+  }
+
+  /**
    * Group measurements by category4S and publish to appropriate queues
    */
   private groupAndPublishMeasurements(
@@ -111,6 +174,37 @@ export class SpVendorPullService {
       }
 
       this.addMeasurementTask(measurements, category as Category4SIotDeviceType, queuePattern, siteId);
+    });
+  }
+
+  /**
+   * Group alerts by category4S and publish to appropriate queues
+   */
+  private groupAndPublishAlerts(
+    alerts: SpVendorAlertDto[],
+    siteId: string,
+  ): void {
+    const alertsByCategory = new Map<string, SpVendorAlertDto[]>();
+
+    alerts.forEach((alert) => {
+      const category = alert.category4S;
+      if (!alertsByCategory.has(category)) {
+        alertsByCategory.set(category, []);
+      }
+      alertsByCategory.get(category)!.push(alert);
+    });
+
+    alertsByCategory.forEach((categoryAlerts, category) => {
+      const queuePattern = this.getQueuePatternForCategoryAlert(category as Category4SType);
+
+      if (!queuePattern) {
+        this.logger.warn(
+          `No queue pattern found for category4S: ${category}, skipping ${categoryAlerts.length} alerts`,
+        );
+        return;
+      }
+
+      this.addAlertTask(categoryAlerts, category as Category4SType, queuePattern, siteId);
     });
   }
 
@@ -143,6 +237,35 @@ export class SpVendorPullService {
 
     this.logger.log(
       `[SERVICE] Published ${transformedMeasurements.length} measurements to ${queuePattern} for siteId: ${siteId}`,
+    );
+  }
+
+  /**
+   * Publish alerts to message queue for a specific category
+   */
+  private addAlertTask(
+    alerts: SpVendorAlertDto[],
+    category4S: Category4SType,
+    queuePattern: string,
+    siteId: string,
+  ): void {
+    const transformedAlerts = this.transformAlerts(alerts);
+
+    if (transformedAlerts.length === 0) {
+      this.logger.log(
+        `[SERVICE] No alerts to publish for category ${category4S} and siteId: ${siteId}`,
+      );
+      return;
+    }
+
+    this.messageBroker.publish(queuePattern, {
+      type: 'alert',
+      data: transformedAlerts,
+      siteId: siteId,
+    });
+
+    this.logger.log(
+      `[SERVICE] Published ${transformedAlerts.length} alerts to ${queuePattern} for siteId: ${siteId}`,
     );
   }
 
@@ -196,6 +319,21 @@ export class SpVendorPullService {
   }
 
   /**
+   * Transform alerts to the format expected by the insert workers
+   */
+  private transformAlerts(
+    alerts: SpVendorAlertDto[],
+  ): any[] {
+    return alerts.map((alert) => {
+      if (alert.category4S === CATEGORY_4S_SOFTWARE.E_PERMIT) {
+        return alert.toEPermitAlert();
+      }
+
+      return alert.toCMPAlert();
+    });
+  }
+
+  /**
  * Get queue pattern for category4S type
  */
   private getQueuePatternForCategory(category4S: Category4SIotDeviceType): string | null {
@@ -212,5 +350,30 @@ export class SpVendorPullService {
     };
 
     return patternMap[category4S];
+  }
+
+  /**
+   * Get queue pattern for category4S type for alerts
+   * Handles both IoT device and software categories
+   */
+  private getQueuePatternForCategoryAlert(category4S: Category4SType): string | null {
+    const patternMap: Partial<Record<Category4SType, string | null>> = {
+      // IoT Device Categories
+      [CATEGORY_4S_IOT_DEVICE.AI_MONITORING]: QUEUE_MESSAGE_PATTERNS.AI_MONITORING_ALERT,
+      [CATEGORY_4S_IOT_DEVICE.SMART_MONITORING_DEVICE]: QUEUE_MESSAGE_PATTERNS.SMART_MONITORING_DEVICE_ALERT,
+      [CATEGORY_4S_IOT_DEVICE.TOWER_CRANE]: QUEUE_MESSAGE_PATTERNS.TOWER_CRANE_ALERT,
+      [CATEGORY_4S_IOT_DEVICE.CONFINED_SPACE]: QUEUE_MESSAGE_PATTERNS.CONFINED_SPACE_ALERT,
+      [CATEGORY_4S_IOT_DEVICE.LOCK_KEY]: QUEUE_MESSAGE_PATTERNS.LOCK_KEY_ALERT,
+      [CATEGORY_4S_IOT_DEVICE.SCAFFOLD_COUPLER]: QUEUE_MESSAGE_PATTERNS.SCAFFOLD_COUPLER_ALERT,
+      [CATEGORY_4S_IOT_DEVICE.MOBILE_PLANT_OPERATION]: QUEUE_MESSAGE_PATTERNS.MOBILE_PLANT_OPERATION_ALERT,
+      [CATEGORY_4S_IOT_DEVICE.MEWP]: QUEUE_MESSAGE_PATTERNS.MEWP_ALERT,
+      [CATEGORY_4S_IOT_DEVICE.OTHERS]: null,
+      // Software Categories
+      [CATEGORY_4S_SOFTWARE.E_PERMIT]: QUEUE_MESSAGE_PATTERNS.E_PERMIT_ALERT,
+      [CATEGORY_4S_SOFTWARE.DIGITALISED_TRACKING_SYSTEM]: QUEUE_MESSAGE_PATTERNS.DIGITALISED_TRACKING_SYSTEM_ALERT,
+      [CATEGORY_4S_SOFTWARE.VR_TRAINING]: null,
+    };
+
+    return patternMap[category4S] ?? null;
   }
 }

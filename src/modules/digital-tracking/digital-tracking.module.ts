@@ -6,6 +6,7 @@ import { DigitalTrackingDevice } from 'src/database/models/digital-tracking-devi
 import { DigitalTrackingAlert } from 'src/database/models/digital-tracking-alert.model';
 import { DigitalTrackingAlertsService } from './services/digital-tracking-alerts.service';
 import { DigitalTrackingAlertsController } from './controllers/digital-tracking-alerts.controller';
+import { DigitalTrackingInsertWorker } from './controllers/digital-tracking.insert.worker';
 import { AuthModule } from 'src/auth/auth.module';
 import { SitesModule } from '../sites/sites.module';
 
@@ -19,7 +20,7 @@ import { SitesModule } from '../sites/sites.module';
     AuthModule,
     SitesModule,
   ],
-  controllers: [DigitalTrackingDevicesController, DigitalTrackingAlertsController],
+  controllers: [DigitalTrackingDevicesController, DigitalTrackingAlertsController, DigitalTrackingInsertWorker],
   providers: [DigitalTrackingDevicesService, DigitalTrackingAlertsService],
   exports: [DigitalTrackingDevicesService, DigitalTrackingAlertsService],
 })

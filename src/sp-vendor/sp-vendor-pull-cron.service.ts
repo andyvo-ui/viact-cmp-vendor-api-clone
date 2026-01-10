@@ -5,7 +5,7 @@ import { QUEUE_MESSAGE_PATTERNS } from '../common/constants/message-patterns.con
 import { SitesService } from '../modules/sites/sites.service';
 
 /**
- * Service for scheduling periodic pull of measurements from SP Vendor API
+ * Service for scheduling periodic pull of data from SP Vendor API
  * Emits messages to RabbitMQ queue every 5 minutes for each site
  * Handles all IoT device categories (ai-monitoring, smart-monitoring, tower-crane, etc.)
  */
@@ -23,7 +23,7 @@ export class SpVendorPullCronService {
    * Cron job to emit pull measurements message every 5 minutes
    * Measurements are grouped by category4S and routed to appropriate insert workers
    */
-  @Cron(CronExpression.EVERY_30_SECONDS)
+  // @Cron(CronExpression.EVERY_30_SECONDS)
   async handlePullMeasurementsCron(): Promise<void> {
     try {
       const siteIds = await this.sitesService.getAllSiteIds();
@@ -44,6 +44,34 @@ export class SpVendorPullCronService {
       }
     } catch (error) {
       this.logger.error(`[CRON] Failed to execute pull measurements cron job: ${error.message}`);
+    }
+  }
+
+  /**
+   * Cron job to emit pull alerts message every 5 minutes
+   * Alerts are grouped by category4S and routed to appropriate insert workers
+   */
+  @Cron(CronExpression.EVERY_30_SECONDS)
+  async handlePullAlertsCron(): Promise<void> {
+    try {
+      const siteIds = await this.sitesService.getAllSiteIds();
+
+      for (const siteId of siteIds) {
+        try {
+          this.messageBroker.publish(QUEUE_MESSAGE_PATTERNS.SP_VENDOR_PULL_ALERT, {
+            type: QUEUE_MESSAGE_PATTERNS.SP_VENDOR_PULL_ALERT,
+            siteId: siteId,
+          });
+          this.logger.log(`[CRON] Emitted pull alerts message for siteId: ${siteId}`);
+        } catch (error) {
+          this.logger.error(
+            `[CRON] Failed to emit pull alerts message for siteId ${siteId}: ${error.message}`,
+            error.stack,
+          );
+        }
+      }
+    } catch (error) {
+      this.logger.error(`[CRON] Failed to execute pull alerts cron job: ${error.message}`);
     }
   }
 }

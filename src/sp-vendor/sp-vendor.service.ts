@@ -116,10 +116,10 @@ export class SpVendorService {
    */
   async getAlerts(params: GetSpVendorAlertsDto): Promise<SpVendorAlertsResponseDto> {
     try {
-      const { access_token } = await this.authorize();
-      if (!access_token) {
-        throw new UnauthorizedException('Access token not found in OAuth2 response');
-      }
+      // const { access_token } = await this.authorize();
+      // if (!access_token) {
+      //   throw new UnauthorizedException('Access token not found in OAuth2 response');
+      // }
       const url = `${this.config.baseUrl}/api/v1/alerts`;
       this.logger.log(`Calling SP Vendor API: ${url} with params: ${JSON.stringify(params)}`);
 
@@ -252,19 +252,23 @@ export class SpVendorService {
   }
 
   mockGetAlerts(): Promise<SpVendorAlertsResponseDto> {
+    const now = new Date();
+    const baseTime = now.getTime();
+    
     return Promise.resolve({
       code: 10000,
       msg: 'success',
       data: {
         list: [
+          // AI Monitoring Alert
           new SpVendorAlertDto({
             category4S: 'ai-monitoring',
             siteId: 'CIC_SP1',
-            cicSiteId: 594958493849,
-            deviceSn: '868655077658237',
-            pushAt: '2025-01-06T14:40:16+08:00',
+            cicSiteId: 1,
+            deviceSn: 'SN-8655078238',
+            pushAt: new Date(baseTime).toISOString(),
             alertProperties: {
-              alertId: '30284930284',
+              alertId: (baseTime).toString(),
               alertStatus: 0,
               alertType: 'smoking-behaviour',
               alertLevel: 1,
@@ -273,7 +277,7 @@ export class SpVendorService {
                 'zh-HK': '檢測到抽煙行爲',
                 'zh-CN': '检测到抽烟行为',
               },
-              alertTime: '2025-01-06T14:40:16+08:00',
+              alertTime: new Date(baseTime).toISOString(),
             },
             additionalProperties: {
               imageUrl: 'https://example.com/alert1.jpeg',
@@ -287,29 +291,212 @@ export class SpVendorService {
               },
             },
           }),
+          // Smart Monitoring Device Alert
           new SpVendorAlertDto({
-            category4S: 'ai-monitoring',
+            category4S: 'smart-monitoring-device',
             siteId: 'CIC_SP1',
-            cicSiteId: 594958493849,
-            deviceSn: '868655077658238',
-            pushAt: '2025-01-06T14:45:20+08:00',
+            cicSiteId: 1,
+            deviceSn: 'SN-SMD-001',
+            pushAt: new Date(baseTime + 1000).toISOString(),
             alertProperties: {
-              alertId: '30284930285',
+              alertId: (baseTime + 1).toString(),
               alertStatus: 0,
-              alertType: 'not-wearing-safety-helmet',
+              alertType: 'abnormal-body-temperature',
               alertLevel: 2,
               alertMessage: {
-                'en-HK': 'Not wearing a safety helmet',
-                'zh-HK': '未佩戴安全頭盔',
-                'zh-CN': '未佩戴安全头盔',
+                'en-HK': 'Abnormal body temperature detected',
+                'zh-HK': '檢測到異常體溫',
+                'zh-CN': '检测到异常体温',
               },
-              alertTime: '2025-01-06T14:45:20+08:00',
+              alertTime: new Date(baseTime + 1000).toISOString(),
+              alertNum: 39.5,
             },
             additionalProperties: {
               imageUrl: 'https://example.com/alert2.jpeg',
               notifyRecipient: {
                 name: 'John',
                 phone: '65460370',
+              },
+            },
+          }),
+          // Tower Crane Alert
+          new SpVendorAlertDto({
+            category4S: 'tower-crane',
+            siteId: 'CIC_SP1',
+            cicSiteId: 1,
+            deviceSn: 'TC-001',
+            pushAt: new Date(baseTime + 2000).toISOString(),
+            alertProperties: {
+              alertId: (baseTime + 2).toString(),
+              alertStatus: 0,
+              alertType: 'overload',
+              alertLevel: 2,
+              alertMessage: {
+                'en-HK': 'Tower crane overload detected',
+                'zh-HK': '塔式起重機超載',
+                'zh-CN': '塔式起重机超载',
+              },
+              alertTime: new Date(baseTime + 2000).toISOString(),
+              alertNum: 150,
+            },
+          }),
+          // Confined Space Alert
+          new SpVendorAlertDto({
+            category4S: 'confined-space',
+            siteId: 'CIC_SP1',
+            cicSiteId: 1,
+            deviceSn: 'CS-001',
+            pushAt: new Date(baseTime + 3000).toISOString(),
+            alertProperties: {
+              alertId: (baseTime + 3).toString(),
+              alertStatus: 0,
+              alertType: 'low-oxygen',
+              alertLevel: 2,
+              alertMessage: {
+                'en-HK': 'Low oxygen level detected',
+                'zh-HK': '檢測到低氧水平',
+                'zh-CN': '检测到低氧水平',
+              },
+              alertTime: new Date(baseTime + 3000).toISOString(),
+              alertNum: 18.5,
+            },
+          }),
+          // Lock Key Alert
+          new SpVendorAlertDto({
+            category4S: 'lock-key',
+            siteId: 'CIC_SP1',
+            cicSiteId: 1,
+            deviceSn: 'LK-001',
+            pushAt: new Date(baseTime + 4000).toISOString(),
+            alertProperties: {
+              alertId: (baseTime + 4).toString(),
+              alertStatus: 0,
+              alertType: 'unauthorized-access',
+              alertLevel: 1,
+              alertMessage: {
+                'en-HK': 'Unauthorized access attempt',
+                'zh-HK': '未經授權的訪問嘗試',
+                'zh-CN': '未经授权的访问尝试',
+              },
+              alertTime: new Date(baseTime + 4000).toISOString(),
+            },
+          }),
+          // Scaffold Coupler Alert
+          new SpVendorAlertDto({
+            category4S: 'scaffold-coupler',
+            siteId: 'CIC_SP1',
+            cicSiteId: 1,
+            deviceSn: 'SC-001',
+            pushAt: new Date(baseTime + 5000).toISOString(),
+            alertProperties: {
+              alertId: (baseTime + 5).toString(),
+              alertStatus: 0,
+              alertType: 'loose-connection',
+              alertLevel: 2,
+              alertMessage: {
+                'en-HK': 'Loose scaffold connection detected',
+                'zh-HK': '檢測到鬆動的腳手架連接',
+                'zh-CN': '检测到松动的脚手架连接',
+              },
+              alertTime: new Date(baseTime + 5000).toISOString(),
+            },
+          }),
+          // Mobile Plant Operation Alert
+          new SpVendorAlertDto({
+            category4S: 'mobile-plant-operation',
+            siteId: 'CIC_SP1',
+            cicSiteId: 1,
+            deviceSn: 'MP-001',
+            pushAt: new Date(baseTime + 6000).toISOString(),
+            alertProperties: {
+              alertId: (baseTime + 6).toString(),
+              alertStatus: 0,
+              alertType: 'speeding',
+              alertLevel: 1,
+              alertMessage: {
+                'en-HK': 'Vehicle speeding detected',
+                'zh-HK': '檢測到車輛超速',
+                'zh-CN': '检测到车辆超速',
+              },
+              alertTime: new Date(baseTime + 6000).toISOString(),
+              alertNum: 45,
+            },
+          }),
+          // E-Permit Alert
+          new SpVendorAlertDto({
+            category4S: 'e-permit',
+            siteId: 'CIC_SP1',
+            cicSiteId: 1,
+            deviceSn: '8403438443',
+            pushAt: new Date(baseTime + 7000).toISOString(),
+            alertProperties: {
+              alertId: (baseTime + 7).toString(),
+              alertStatus: 0,
+              alertType: 'permit-expiring-soon',
+              alertLevel: 1,
+              alertMessage: {
+                'en-HK': 'Permit expiring in 2 hours',
+                'zh-HK': '許可證將於2小時後到期',
+                'zh-CN': '许可证将于2小时后到期',
+              },
+              alertTime: new Date(baseTime + 7000).toISOString(),
+            },
+            additionalProperties: {
+              notifyRecipient: {
+                name: 'Mike',
+                phone: '65460369',
+              },
+            },
+          }),
+          // Digital Tracking System Alert
+          new SpVendorAlertDto({
+            category4S: 'digitalised-tracking-system',
+            siteId: 'CIC_SP1',
+            cicSiteId: 1,
+            deviceSn: '9125-0007',
+            pushAt: new Date(baseTime + 8000).toISOString(),
+            alertProperties: {
+              alertId: (baseTime + 8).toString(),
+              alertStatus: 0,
+              alertType: 'equipment-missing',
+              alertLevel: 2,
+              alertMessage: {
+                'en-HK': 'Equipment missing from designated location',
+                'zh-HK': '設備從指定位置缺失',
+                'zh-CN': '设备从指定位置缺失',
+              },
+              alertTime: new Date(baseTime + 8000).toISOString(),
+            },
+            additionalProperties: {
+              notifyRecipient: {
+                name: 'John',
+                phone: '65460370',
+              },
+            },
+          }),
+          // MEWP Alert
+          new SpVendorAlertDto({
+            category4S: 'mewp',
+            siteId: 'CIC_SP1',
+            cicSiteId: 1,
+            deviceSn: 'MEWP-SN-0001',
+            pushAt: new Date(baseTime + 9000).toISOString(),
+            alertProperties: {
+              alertId: (baseTime + 9).toString(),
+              alertStatus: 0,
+              alertType: 'low-battery',
+              alertLevel: 1,
+              alertMessage: {
+                'en-HK': 'MEWP battery level is low',
+                'zh-HK': 'MEWP電池電量低',
+                'zh-CN': 'MEWP电池电量低',
+              },
+              alertTime: new Date(baseTime + 9000).toISOString(),
+            },
+            additionalProperties: {
+              notifyRecipient: {
+                name: 'Sarah',
+                phone: '65460371',
               },
             },
           }),

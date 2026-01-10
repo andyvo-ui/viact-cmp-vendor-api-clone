@@ -9,7 +9,6 @@ import { MessagePattern, Payload, Ctx, RmqContext } from '@nestjs/microservices'
 import { QUEUE_MESSAGE_PATTERNS } from 'src/common/constants/message-patterns.constant';
 import { CATEGORY_4S } from 'src/common/constants/category4s.constant';
 import { AiMonitoringDevicesService } from '../services/ai-monitoring-devices.service';
-import { AiMonitoringAlertsService } from '../services/ai-monitoring-alerts.service';
 
 interface PullMessagePayload {
   type: (typeof QUEUE_MESSAGE_PATTERNS)[keyof typeof QUEUE_MESSAGE_PATTERNS];
@@ -18,8 +17,8 @@ interface PullMessagePayload {
 
 /**
  * Worker controller for processing AI monitoring pull messages from RabbitMQ
- * Handles pulling devices and alerts from SP Vendor API
- * Note: Measurements are handled by SP Vendor Pull Worker
+ * Handles pulling devices from SP Vendor API
+ * Note: Measurements and alerts are handled by SP Vendor Pull Worker
  */
 @Controller()
 export class AiMonitoringPullWorker implements OnModuleInit {
@@ -27,7 +26,6 @@ export class AiMonitoringPullWorker implements OnModuleInit {
 
   constructor(
     private readonly aiMonitoringDevicesService: AiMonitoringDevicesService,
-    private readonly aiMonitoringAlertsService: AiMonitoringAlertsService,
   ) {}
 
   onModuleInit(): void {
@@ -59,33 +57,6 @@ export class AiMonitoringPullWorker implements OnModuleInit {
       this.logger.error(
         `Failed to pull AI Monitoring devices for site ${siteId}: ${error.message}`,
       );
-      channel.nack(originalMsg, false, true);
-    }
-  }
-
-  /**
-   * Handle pull alert messages
-   * Pattern: ai_monitoring.pull.alert
-   */
-  @MessagePattern(QUEUE_MESSAGE_PATTERNS.AI_MONITORING_PULL_ALERT)
-  async handlePullAlerts(
-    @Payload() message: PullMessagePayload,
-    @Ctx() context: RmqContext,
-  ): Promise<void> {
-    this.logger.log(
-      `[PULL_WORKER] Received message on pattern: ${QUEUE_MESSAGE_PATTERNS.AI_MONITORING_PULL_ALERT}`,
-    );
-    const { siteId } = message;
-    const channel = context.getChannelRef();
-    const originalMsg = context.getMessage();
-    try {
-      if (!siteId) {
-        throw new InternalServerErrorException('Missing siteId in pull message');
-      }
-      await this.aiMonitoringAlertsService.handlePullAlerts(siteId);
-      channel.ack(originalMsg);
-    } catch (error) {
-      this.logger.error(`Failed to pull AI Monitoring alerts for site ${siteId}: ${error.message}`);
       channel.nack(originalMsg, false, true);
     }
   }

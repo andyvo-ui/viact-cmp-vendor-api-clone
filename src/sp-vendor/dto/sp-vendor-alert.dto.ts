@@ -15,6 +15,12 @@ import { AiAlertType } from 'src/modules/ai-monitoring/enums/ai-alert-type.enum'
 import { PushAiAlertDto } from 'src/modules/ai-monitoring/dto/push.ai-alert.param.dto';
 import { AiAlertMessageDto } from 'src/modules/ai-monitoring/dto/ai-alert-message.dto';
 import { AiAlertMetadataDto } from 'src/modules/ai-monitoring/dto/ai-alert-metadata.dto';
+import { PushEPermitAlertDto } from 'src/modules/e-permit/dto/push-alert.dto';
+import { AlertLevel } from 'src/common/enums/alert-level.enum';
+import { AlertMetadataDto } from 'src/common/dto/alert-metadata.dto';
+import { NotifyRecipientDto } from 'src/common/dto/notify-recipient.dto';
+import { PushAlertDto as ConfinedSpacePushAlertDto } from 'src/modules/confined-space-monitoring/dto/push.alert.param.dto';
+import { PushAlertDto as SmartMonitoringPushAlertDto } from 'src/modules/smart-monitoring/dto/push.alert.param.dto';
 
 /**
  * DTO for alert properties in SP Vendor alert
@@ -381,6 +387,101 @@ export class SpVendorAlertDto {
       alertMessage: alertMessage,
       alertTime: this.alertProperties.alertTime,
       metadata: metadata,
+    };
+  }
+
+  /**
+   * Convert SP Vendor Alert to CMP PushEPermitAlertDto
+   */
+  toEPermitAlert(): PushEPermitAlertDto {
+    let metadata: AlertMetadataDto | undefined;
+    if (this.additionalProperties?.notifyRecipient) {
+      const notifyRecipient: NotifyRecipientDto = {
+        StaffID: this.additionalProperties.notifyRecipient.name,
+        name: this.additionalProperties.notifyRecipient.name,
+        phone: this.additionalProperties.notifyRecipient.phone,
+      };
+      metadata = {
+        notifyRecipient,
+      };
+    }
+
+    return {
+      siteId: this.siteId,
+      cicSiteId: this.cicSiteId,
+      epermitId: this.deviceSn,
+      pushTime: this.pushAt,
+      alertId: this.alertProperties.alertId,
+      alertLevel: this.alertProperties.alertLevel as AlertLevel,
+      alertTime: this.alertProperties.alertTime,
+      alertType: this.alertProperties.alertType,
+      alertMessage: this.alertProperties.alertMessage,
+      metadata,
+    };
+  }
+
+  /**
+   * Convert SP Vendor Alert to CMP ConfinedSpacePushAlertDto
+   */
+  toConfinedSpaceAlert(): ConfinedSpacePushAlertDto {
+    let metadata: AlertMetadataDto | undefined;
+    if (this.additionalProperties?.notifyRecipient) {
+      const notifyRecipient: NotifyRecipientDto = {
+        StaffID: this.additionalProperties.notifyRecipient.name,
+        name: this.additionalProperties.notifyRecipient.name,
+        phone: this.additionalProperties.notifyRecipient.phone,
+      };
+      metadata = {
+        notifyRecipient,
+      };
+    }
+
+    return {
+      siteId: this.siteId,
+      cicSiteId: this.cicSiteId,
+      deviceSn: this.deviceSn,
+      deviceName: this.deviceSn,
+      pushTime: this.pushAt,
+      alertId: this.alertProperties.alertId,
+      alertLevel: this.alertProperties.alertLevel as AlertLevel,
+      alertType: this.alertProperties.alertType,
+      alertMessage: this.alertProperties.alertMessage,
+      alertTime: this.alertProperties.alertTime,
+      alertNum: this.alertProperties.alertNum ?? 0,
+      thresholdMax: undefined,
+      thresholdMin: undefined,
+      metadata,
+    };
+  }
+
+  /**
+   * Convert SP Vendor Alert to CMP SmartMonitoringPushAlertDto
+   */
+  toSmartMonitoringAlert(): SmartMonitoringPushAlertDto {
+    let metadata: AlertMetadataDto | undefined;
+    if (this.additionalProperties?.notifyRecipient) {
+      const notifyRecipient: NotifyRecipientDto = {
+        StaffID: this.additionalProperties.notifyRecipient.name,
+        name: this.additionalProperties.notifyRecipient.name,
+        phone: this.additionalProperties.notifyRecipient.phone,
+      };
+      metadata = {
+        notifyRecipient,
+      };
+    }
+
+    return {
+      siteId: this.siteId,
+      cicSiteId: this.cicSiteId,
+      deviceSn: this.deviceSn,
+      pushTime: this.pushAt,
+      alertId: this.alertProperties.alertId,
+      alertType: this.alertProperties.alertType,
+      alertLevel: this.alertProperties.alertLevel,
+      alertMessage: this.alertProperties.alertMessage,
+      alertTime: this.alertProperties.alertTime,
+      alertNum: this.alertProperties.alertNum,
+      metadata,
     };
   }
 }

@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
 import { EPermitController } from './controllers/e-permit.controller';
+import { EPermitInsertWorker } from './controllers/e-permit.insert.worker';
 import { EPermitService } from './services/e-permit.service';
 import { EPermitAlertsService } from './services/e-permit-alerts.service';
 import { EPermit } from 'src/database/models/e-permit.model';
@@ -21,7 +22,7 @@ import { SitesModule } from '../sites/sites.module';
     AuthModule,
     SitesModule,
   ],
-  controllers: [EPermitController],
+  controllers: [EPermitController, EPermitInsertWorker],
   providers: [EPermitService, EPermitAlertsService],
   exports: [EPermitService, EPermitAlertsService],
 })
