@@ -5,6 +5,7 @@ import { PushDigitalTrackingAlertDto } from '../dto/push.digital-tracking-alert.
 import { UpdateAlertHandlingStatusDto } from 'src/common/dto/update.alert-handling-status.param.dto';
 import { AlertStatus } from 'src/common/enums/alert-status.enum';
 import { SitesService } from 'src/modules/sites/sites.service';
+import { DigitalTrackingDevicesService } from './digital-tracking-devices.service';
 
 /**
  * Service for managing Digital Tracking Alert data
@@ -19,6 +20,7 @@ export class DigitalTrackingAlertsService {
     @InjectModel(DigitalTrackingAlert)
     private alertModel: typeof DigitalTrackingAlert,
     private sitesService: SitesService,
+    private digitalTrackingDevicesService: DigitalTrackingDevicesService,
   ) {}
 
   private async validateAlertIds(alertIds: string[]): Promise<void> {
@@ -49,6 +51,11 @@ export class DigitalTrackingAlertsService {
     }
 
     await this.validateAlertIds(uniqueAlertIds);
+
+    const uniqueDeviceSns = [...new Set(alerts.map((dto) => dto.deviceSn))];
+    if (uniqueDeviceSns.length > 0) {
+      await this.digitalTrackingDevicesService.validateDeviceSns(uniqueDeviceSns);
+    }
 
     const resolvedSites = await this.sitesService.batchResolveSiteIds(
       alerts.map((dto) => ({ siteId: dto.siteId, cicSiteId: dto.cicSiteId })),

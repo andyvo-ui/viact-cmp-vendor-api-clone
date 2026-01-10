@@ -101,6 +101,28 @@ export class DigitalTrackingDevicesService {
   }
 
   /**
+   * Find multiple Digital Tracking System devices by their deviceSn
+   */
+  async findManyByDeviceSn(deviceSn: string[]): Promise<DigitalTrackingDevice[]> {
+    return this.deviceModel.findAll({ where: { deviceSn: deviceSn } });
+  }
+
+  /**
+   * Validate that all deviceSns exist in the digital_tracking_devices table
+   */
+  async validateDeviceSns(deviceSns: string[]): Promise<void> {
+    const existingDevices = await this.findManyByDeviceSn(deviceSns);
+    const existingDeviceSnSet = new Set(existingDevices.map((d) => d.deviceSn));
+    const missingDeviceSns = deviceSns.filter((sn) => !existingDeviceSnSet.has(sn));
+
+    if (missingDeviceSns.length > 0) {
+      throw new BadRequestException(
+        `Digital Tracking device(s) with deviceSn(s) ${missingDeviceSns.join(', ')} do not exist`,
+      );
+    }
+  }
+
+  /**
    * Delete a Digital Tracking System device by its deviceSn.
    * 21.2SW-DTS-002 Delete device data
    */

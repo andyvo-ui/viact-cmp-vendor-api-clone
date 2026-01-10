@@ -6,6 +6,7 @@ import { PushAlertVideoDto } from '../dto/push.alert-video.param.dto';
 import { UpdateAlertHandlingStatusDto } from 'src/common/dto/update.alert-handling-status.param.dto';
 import { AlertStatus } from 'src/common/enums/alert-status.enum';
 import { SitesService } from '../../sites/sites.service';
+import { ConfinedSpaceDevicesService } from './confined-space-devices.service';
 
 /**
  * Service for managing Confined Space Device Alert data
@@ -19,6 +20,7 @@ export class ConfinedSpaceAlertsService {
     @InjectModel(ConfinedSpaceAlert)
     private alertModel: typeof ConfinedSpaceAlert,
     private sitesService: SitesService,
+    private confinedSpaceDevicesService: ConfinedSpaceDevicesService,
   ) {}
 
   /**
@@ -54,6 +56,11 @@ export class ConfinedSpaceAlertsService {
     }
 
     await this.validateAlertIds(uniqueAlertIds);
+
+    const uniqueDeviceSns = [...new Set(alerts.map((dto) => dto.deviceSn))];
+    if (uniqueDeviceSns.length > 0) {
+      await this.confinedSpaceDevicesService.validateDeviceSns(uniqueDeviceSns);
+    }
 
     const resolvedSites = await this.sitesService.batchResolveSiteIds(
       alerts.map((dto) => ({ siteId: dto.siteId, cicSiteId: dto.cicSiteId })),

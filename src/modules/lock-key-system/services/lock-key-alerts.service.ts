@@ -5,6 +5,7 @@ import { PushAlertDto } from '../dto/push.alert.param.dto';
 import { UpdateAlertHandlingStatusDto } from 'src/common/dto/update.alert-handling-status.param.dto';
 import { AlertStatus } from 'src/common/enums/alert-status.enum';
 import { SitesService } from '../../sites/sites.service';
+import { LockKeyDevicesService } from './lock-key-devices.service';
 
 /**
  * Service for managing Lock & Key Alert data
@@ -18,6 +19,7 @@ export class LockKeyAlertsService {
     @InjectModel(LockKeyAlert)
     private alertModel: typeof LockKeyAlert,
     private sitesService: SitesService,
+    private lockKeyDevicesService: LockKeyDevicesService,
   ) {}
 
   /**
@@ -53,6 +55,11 @@ export class LockKeyAlertsService {
     }
 
     await this.validateAlertIds(uniqueAlertIds);
+
+    const uniqueDeviceSns = [...new Set(alerts.map((dto) => dto.deviceSn))];
+    if (uniqueDeviceSns.length > 0) {
+      await this.lockKeyDevicesService.validateDeviceSns(uniqueDeviceSns);
+    }
 
     const resolvedSites = await this.sitesService.batchResolveSiteIds(
       alerts.map((dto) => ({ siteId: dto.siteId, cicSiteId: dto.cicSiteId })),

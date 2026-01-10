@@ -328,6 +328,13 @@ export class SpVendorPullService {
       if (alert.category4S === CATEGORY_4S_SOFTWARE.E_PERMIT) {
         return alert.toEPermitAlert();
       }
+      if (alert.category4S === CATEGORY_4S_IOT_DEVICE.SMART_MONITORING_DEVICE) {
+        return alert.toSmartMonitoringAlert();
+      }
+
+      if (alert.category4S === CATEGORY_4S_IOT_DEVICE.CONFINED_SPACE) {
+        return alert.toConfinedSpaceAlert();
+      }
 
       return alert.toCMPAlert();
     });

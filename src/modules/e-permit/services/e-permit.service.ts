@@ -91,6 +91,56 @@ export class EPermitService {
   }
 
   /**
+   * Find multiple E-Permits by their epermitIds and cicSiteId
+   */
+  async findManyByEPermitIds(
+    cicSiteId: number,
+    epermitIds: string[],
+  ): Promise<EPermit[]> {
+    return this.ePermitModel.findAll({
+      where: { cicSiteId, epermitId: epermitIds },
+    });
+  }
+
+  /**
+   * Validate that all epermitIds exist in the e_permits table for their respective cicSiteIds
+   */
+  async validateEPermitIds(
+    epermitIdCicSiteIdPairs: Array<{ epermitId: string; cicSiteId: number }>,
+  ): Promise<void> {
+    const cicSiteIdGroups = new Map<number, string[]>();
+    epermitIdCicSiteIdPairs.forEach(({ epermitId, cicSiteId }) => {
+      if (!cicSiteIdGroups.has(cicSiteId)) {
+        cicSiteIdGroups.set(cicSiteId, []);
+      }
+      cicSiteIdGroups.get(cicSiteId)!.push(epermitId);
+    });
+
+    const missingPairs: string[] = [];
+    for (const [cicSiteId, epermitIds] of cicSiteIdGroups.entries()) {
+      const uniqueEPermitIds = [...new Set(epermitIds)];
+      const existingEPermits = await this.findManyByEPermitIds(cicSiteId, uniqueEPermitIds);
+      const existingEPermitIdSet = new Set(existingEPermits.map((e) => e.epermitId));
+      const missingEPermitIds = uniqueEPermitIds.filter(
+        (id) => !existingEPermitIdSet.has(id),
+      );
+      if (missingEPermitIds.length > 0) {
+        missingPairs.push(
+          ...missingEPermitIds.map(
+            (id) => `epermitId ${id} for cicSiteId ${cicSiteId}`,
+          ),
+        );
+      }
+    }
+
+    if (missingPairs.length > 0) {
+      throw new BadRequestException(
+        `E-Permit(s) with ${missingPairs.join(', ')} do not exist`,
+      );
+    }
+  }
+
+  /**
    * Delete multiple E-Permits by their epermitIds
    */
   async deleteEPermits(

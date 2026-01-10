@@ -5,6 +5,7 @@ import { PushScaffoldCouplerAlertDto } from '../dto/push.scaffold-coupler-alert.
 import { UpdateAlertHandlingStatusDto } from 'src/common/dto/update.alert-handling-status.param.dto';
 import { AlertStatus } from 'src/common/enums/alert-status.enum';
 import { SitesService } from 'src/modules/sites/sites.service';
+import { ScaffoldCouplerDevicesService } from './scaffold-coupler-devices.service';
 
 /**
  * Service for managing Scaffold Coupler Alert data
@@ -17,6 +18,7 @@ export class ScaffoldCouplerAlertsService {
     @InjectModel(ScaffoldCouplerAlert)
     private readonly alertModel: typeof ScaffoldCouplerAlert,
     private readonly sitesService: SitesService,
+    private readonly scaffoldCouplerDevicesService: ScaffoldCouplerDevicesService,
   ) {}
 
   private async validateAlertIds(alertIds: string[]): Promise<void> {
@@ -44,6 +46,11 @@ export class ScaffoldCouplerAlertsService {
     }
 
     await this.validateAlertIds(uniqueAlertIds);
+
+    const uniqueDeviceSns = [...new Set(alerts.map((dto) => dto.deviceSn))];
+    if (uniqueDeviceSns.length > 0) {
+      await this.scaffoldCouplerDevicesService.validateDeviceSns(uniqueDeviceSns);
+    }
 
     const resolvedSites = await this.sitesService.batchResolveSiteIds(
       alerts.map((dto) => ({ siteId: dto.siteId, cicSiteId: dto.cicSiteId })),
