@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsString, IsNumber, IsOptional, IsNotEmpty, ValidateIf } from 'class-validator';
 
 /**
@@ -64,6 +64,13 @@ export class PushVrTrainingSessionDto {
   @IsString()
   @IsNotEmpty()
   processObjs: string;
+
+  @ApiPropertyOptional({
+    description: 'Optional metadata for vr-training session',
+    example: {},
+  })
+  @IsOptional()
+  metadata?: Record<string, any>;
 }
 
 

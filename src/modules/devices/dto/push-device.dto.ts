@@ -40,6 +40,12 @@ import { IsValidAdditionalProperties } from './validators/additional-properties.
   DigitalizedTrackingAdditionalPropertiesDto,
 )
 export class PushDeviceDto {
+  constructor(partial?: Partial<PushDeviceDto>) {
+    if (partial) {
+      Object.assign(this, partial);
+    }
+  }
+
   @ApiPropertyOptional({
     description: 'Category 4S Type Code (optional for e-permit, inferred from epermitProperties)',
     example: 'ai-monitoring',

@@ -73,6 +73,13 @@ export class ScaffoldCouplerDevice extends Model {
   deviceName: string;
 
   @Column({
+    type: DataType.STRING(255),
+    allowNull: false,
+    comment: 'Expiration Time (ISO 8601)',
+  })
+  expirationTime: string;
+
+  @Column({
     type: DataType.INTEGER,
     allowNull: false,
     comment: 'Device Type: 1-binary, 2-qizai, 3-drawcord',

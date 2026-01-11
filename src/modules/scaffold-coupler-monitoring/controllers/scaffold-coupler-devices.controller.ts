@@ -46,6 +46,7 @@ export class ScaffoldCouplerDevicesController {
             siteId: 'XPC-CMP',
             cicSiteId: 1000000001,
             deviceName: 'ADT44',
+            expirationTime: '2025-01-06T14:40:16+08:00',
             deviceType: 1,
             locationDesc: 'building A floor 2',
             direction: 'south',

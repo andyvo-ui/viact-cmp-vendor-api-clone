@@ -69,7 +69,7 @@ import { SiteSpVendorKey } from './models/site-sp-vendor-key.model';
         ],
         autoLoadModels: configService.get<string>('NODE_ENV') === 'development' ? true : false,
         synchronize: configService.get<boolean>('DB_SYNC', false),
-        logging: configService.get<boolean>('DB_LOGGING', false) ? console.log : false,
+        logging: false,
         pool: {
           max: 10,
           min: 0,

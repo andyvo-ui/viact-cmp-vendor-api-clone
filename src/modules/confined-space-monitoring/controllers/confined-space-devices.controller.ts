@@ -1,7 +1,7 @@
 import { Controller, Post, Body, HttpStatus, ParseArrayPipe } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
 import { ConfinedSpaceDevicesService } from '../services/confined-space-devices.service';
-import { UpsertDeviceDto } from '../dto/upsert.device.param.dto';
+import { UpsertConfinedSpaceDeviceDto } from '../dto/upsert.device.param.dto';
 
 /**
  * Controller for managing Confined Space device data
@@ -39,7 +39,7 @@ export class ConfinedSpaceDevicesController {
     description: 'Invalid request data',
   })
   @ApiBody({
-    type: [UpsertDeviceDto],
+    type: [UpsertConfinedSpaceDeviceDto],
     examples: {
       Sample01: {
         value: [
@@ -76,8 +76,8 @@ export class ConfinedSpaceDevicesController {
     },
   })
   async pushDevice(
-    @Body(new ParseArrayPipe({ items: UpsertDeviceDto }))
-    devices: UpsertDeviceDto[],
+    @Body(new ParseArrayPipe({ items: UpsertConfinedSpaceDeviceDto }))
+    devices: UpsertConfinedSpaceDeviceDto[],
   ) {
     await this.confinedSpaceDevicesService.upsertDevices(devices);
     return {

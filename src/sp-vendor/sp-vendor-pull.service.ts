@@ -7,7 +7,9 @@ import { QUEUE_MESSAGE_PATTERNS } from 'src/common/constants/message-patterns.co
 import { CATEGORY_4S_IOT_DEVICE, CATEGORY_4S_SOFTWARE, Category4SIotDeviceType, Category4SType } from 'src/common/constants/category4s.constant';
 import { SpVendorMeasurementsResponseDataDto, SpVendorMeasurementDto, SpVendorMeasurementFieldDto } from './dto/sp-vendor-measurement.dto';
 import { SpVendorAlertDto } from './dto/sp-vendor-alert.dto';
-import { PushEPermitAlertDto } from 'src/modules/e-permit/dto/push-alert.dto';
+import { SpVendorDevicesResponseDataDto } from './dto/sp-vendor-device.dto';
+import { SpVendorSoftwareResponseDataDto } from './dto/sp-vendor-software.dto';
+import { Category4SSoftwareType } from 'src/common/constants/category4s.constant';
 
 /**
  * Service for pulling measurements from SP Vendor API
@@ -382,5 +384,143 @@ export class SpVendorPullService {
     };
 
     return patternMap[category4S] ?? null;
+  }
+
+  /**
+   * Handle pull devices from vendor API
+   * Centralized method that accepts a processFn callback to transform and publish devices
+   * @param siteId Site ID to pull devices for
+   * @param category4S Category 4S type code
+   * @param processFn Callback function to process each page of devices data
+   */
+  async handlePullDevices(
+    siteId: string,
+    category4S: string,
+    processFn: (data: SpVendorDevicesResponseDataDto, siteId: string) => void,
+  ): Promise<void> {
+    try {
+      this.logger.log(
+        `[SERVICE] Pulling devices for siteId: ${siteId} category4S: ${category4S}`,
+      );
+
+      const siteVendorConfig = await this.sitesService.getVendorKeysBySite(siteId);
+      if (!siteVendorConfig) {
+        throw new InternalServerErrorException(`Site with siteId '${siteId}' keys not found`);
+      }
+
+      const startTime = new Date(
+        siteVendorConfig.lastSyncedAt ||
+        new Date(new Date().setMinutes(new Date().getMinutes() - 5)).toISOString(),
+      ).toISOString();
+      const endTime = new Date().toISOString();
+
+      const spVendor = new SpVendorService({
+        baseUrl: siteVendorConfig.baseUrl,
+        oauth2Url: siteVendorConfig.oauth2Url,
+        clientId: siteVendorConfig.clientId,
+        clientSecret: siteVendorConfig.clientSecret,
+        siteId: siteId,
+      });
+
+      const { data } = await spVendor.getDevices({
+        siteId: siteId,
+        category4S: category4S,
+        pageNum: 1,
+        pageSize: this.pageSize,
+        startTime,
+        endTime,
+      });
+      processFn(data, siteId);
+
+      let pageNum = data.pageNum + 1;
+      while (pageNum <= Math.ceil(data.totalCount / data.pageSize)) {
+        const { data: nextPageData } = await spVendor.getDevices({
+          siteId: siteId,
+          category4S: category4S,
+          pageNum: pageNum,
+          pageSize: this.pageSize,
+          startTime,
+          endTime,
+        });
+        pageNum++;
+        processFn(nextPageData, siteId);
+      }
+
+      this.logger.log(
+        `[SERVICE] Synced ${pageNum - 1} pages of devices for siteId: ${siteId} category4S: ${category4S} from ${startTime} to ${endTime}`,
+      );
+    } catch (error) {
+      this.logger.error(`Failed to pull devices for siteId: ${siteId} category4S: ${category4S}: ${error.message}`);
+      throw error;
+    }
+  }
+
+  /**
+   * Handle pull software data from vendor API
+   * Centralized method that accepts a processFn callback to transform and publish software data
+   * @param siteId Site ID to pull software data for
+   * @param category4S Category 4S software type code
+   * @param processFn Callback function to process each page of software data
+   */
+  async handlePullSoftwareData(
+    siteId: string,
+    category4S: Category4SSoftwareType,
+    processFn: (data: SpVendorSoftwareResponseDataDto, siteId: string) => void,
+  ): Promise<void> {
+    try {
+      this.logger.log(
+        `[SERVICE] Pulling software data for siteId: ${siteId} category4S: ${category4S}`,
+      );
+
+      const siteVendorConfig = await this.sitesService.getVendorKeysBySite(siteId);
+      if (!siteVendorConfig) {
+        throw new InternalServerErrorException(`Site with siteId '${siteId}' keys not found`);
+      }
+
+      const startTime = new Date(
+        siteVendorConfig.lastSyncedAt ||
+        new Date(new Date().setMinutes(new Date().getMinutes() - 5)).toISOString(),
+      ).toISOString();
+      const endTime = new Date().toISOString();
+
+      const spVendor = new SpVendorService({
+        baseUrl: siteVendorConfig.baseUrl,
+        oauth2Url: siteVendorConfig.oauth2Url,
+        clientId: siteVendorConfig.clientId,
+        clientSecret: siteVendorConfig.clientSecret,
+        siteId: siteId,
+      });
+
+      const { data } = await spVendor.getSoftwareData({
+        category4S: category4S,
+        siteId: siteId,
+        pageNum: 1,
+        pageSize: this.pageSize,
+        startTime,
+        endTime,
+      });
+      processFn(data, siteId);
+
+      let pageNum = data.pageNum + 1;
+      while (pageNum <= Math.ceil(data.totalCount / data.pageSize)) {
+        const { data: nextPageData } = await spVendor.getSoftwareData({
+          category4S: category4S,
+          siteId: siteId,
+          pageNum: pageNum,
+          pageSize: this.pageSize,
+          startTime,
+          endTime,
+        });
+        pageNum++;
+        processFn(nextPageData, siteId);
+      }
+
+      this.logger.log(
+        `[SERVICE] Synced ${pageNum - 1} pages of software data for siteId: ${siteId} category4S: ${category4S} from ${startTime} to ${endTime}`,
+      );
+    } catch (error) {
+      this.logger.error(`Failed to pull software data for siteId: ${siteId} category4S: ${category4S}: ${error.message}`);
+      throw error;
+    }
   }
 }

@@ -98,6 +98,13 @@ export class EPermit extends Model {
   })
   createTime: Date;
 
+  @Column({
+    type: DataType.JSON,
+    allowNull: true,
+    comment: 'Optional metadata for e-permit',
+  })
+  metadata?: Record<string, any>;
+
   @CreatedAt
   createdAt: Date;
 

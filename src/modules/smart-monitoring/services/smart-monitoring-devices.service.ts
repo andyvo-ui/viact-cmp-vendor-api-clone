@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { Op } from 'sequelize';
 import { SmartMonitoringDevice } from 'src/database/models/smart-monitoring-device.model';
@@ -6,13 +6,15 @@ import { OrganizationsService } from '../../organizations/organizations.service'
 import { SitesService } from 'src/modules/sites/sites.service';
 import { UpsertDeviceDto } from '../dto/upsert.device.param.dto';
 import { QueryDeviceDto } from '../dto/list.device.param.dto';
-
+import { IMessageBroker } from 'src/common/interfaces/message-broker.interface';
 /**
  * Service for managing Smart Monitoring Device data
  * CIC 14.1HW-SW-001 Push devices data
  */
 @Injectable()
 export class SmartMonitoringDevicesService {
+  private readonly logger = new Logger(SmartMonitoringDevicesService.name);
+
   constructor(
     @InjectModel(SmartMonitoringDevice)
     private smartMonitoringDeviceModel: typeof SmartMonitoringDevice,
@@ -44,6 +46,7 @@ export class SmartMonitoringDevicesService {
         deviceName: upsertDto.deviceName,
         pushTime,
         context: upsertDto.context,
+        metadata: upsertDto.metadata,
       });
       return existingDevice;
     } else {
@@ -55,6 +58,7 @@ export class SmartMonitoringDevicesService {
         deviceName: upsertDto.deviceName,
         pushTime,
         context: upsertDto.context,
+        metadata: upsertDto.metadata,
       });
       return device;
     }

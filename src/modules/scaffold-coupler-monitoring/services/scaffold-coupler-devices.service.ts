@@ -1,4 +1,4 @@
-import { Injectable, BadRequestException, NotFoundException, Logger } from '@nestjs/common';
+import { Injectable, BadRequestException, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { ScaffoldCouplerDevice } from 'src/database/models/scaffold-coupler-device.model';
 import { PushScaffoldCouplerDeviceDto } from '../dto/push.scaffold-coupler-device.param.dto';
@@ -12,7 +12,7 @@ export class ScaffoldCouplerDevicesService {
     @InjectModel(ScaffoldCouplerDevice)
     private readonly scaffoldCouplerDeviceModel: typeof ScaffoldCouplerDevice,
     private readonly sitesService: SitesService,
-  ) { }
+  ) {}
 
   async upsertDevices(devices: PushScaffoldCouplerDeviceDto[]): Promise<void> {
     if (!Array.isArray(devices) || devices.length === 0) {
@@ -28,13 +28,22 @@ export class ScaffoldCouplerDevicesService {
       cicSiteId: resolvedSites[index].cicSiteId,
       deviceSn: device.deviceSn,
       deviceName: device.deviceName,
+      expirationTime: device.expirationTime,
       deviceType: device.deviceType,
       direction: device.direction,
       locationDesc: device.locationDesc,
     }));
 
     await this.scaffoldCouplerDeviceModel.bulkCreate(records, {
-      updateOnDuplicate: ['siteId', 'cicSiteId', 'deviceName', 'deviceType', 'direction', 'locationDesc'],
+      updateOnDuplicate: [
+        'siteId',
+        'cicSiteId',
+        'deviceName',
+        'expirationTime',
+        'deviceType',
+        'direction',
+        'locationDesc',
+      ],
     });
   }
 
@@ -53,5 +62,3 @@ export class ScaffoldCouplerDevicesService {
     }
   }
 }
-
-

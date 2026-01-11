@@ -1,8 +1,9 @@
-import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
+import { Injectable, BadRequestException, NotFoundException, Logger, Inject } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { DigitalTrackingDevice } from 'src/database/models/digital-tracking-device.model';
 import { SitesService } from 'src/modules/sites/sites.service';
 import { UpsertDigitalTrackingDeviceDto } from 'src/modules/digital-tracking/dto/upsert.digital-tracking-device.param.dto';
+import { IMessageBroker } from 'src/common/interfaces/message-broker.interface';
 
 /**
  * Service for managing Digital Tracking System device data
@@ -10,10 +11,14 @@ import { UpsertDigitalTrackingDeviceDto } from 'src/modules/digital-tracking/dto
  */
 @Injectable()
 export class DigitalTrackingDevicesService {
+  private readonly logger = new Logger(DigitalTrackingDevicesService.name);
+
   constructor(
     @InjectModel(DigitalTrackingDevice)
     private readonly deviceModel: typeof DigitalTrackingDevice,
     private readonly sitesService: SitesService,
+    @Inject('MESSAGE_BROKER')
+    private readonly messageBroker: IMessageBroker,
   ) {}
 
   /**

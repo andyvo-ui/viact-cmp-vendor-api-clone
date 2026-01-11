@@ -1,0 +1,75 @@
+import {
+  Controller,
+  InternalServerErrorException,
+  Logger,
+  OnModuleInit,
+  Inject,
+} from '@nestjs/common';
+import { MessagePattern, Payload, Ctx, RmqContext } from '@nestjs/microservices';
+import { QUEUE_MESSAGE_PATTERNS } from 'src/common/constants/message-patterns.constant';
+import { CATEGORY_4S_SOFTWARE } from 'src/common/constants/category4s.constant';
+import { SpVendorPullService } from 'src/sp-vendor/sp-vendor-pull.service';
+import { IMessageBroker } from 'src/common/interfaces/message-broker.interface';
+
+interface PullMessagePayload {
+  type: (typeof QUEUE_MESSAGE_PATTERNS)[keyof typeof QUEUE_MESSAGE_PATTERNS];
+  siteId: string;
+}
+
+/**
+ * Worker controller for processing E-Permit pull messages from RabbitMQ
+ * Handles pulling e-permit data from SP Vendor API
+ * Note: E-permit is a software category, not an IoT device, but still uses the device pull flow
+ */
+@Controller()
+export class EPermitPullWorker implements OnModuleInit {
+  private readonly logger = new Logger(EPermitPullWorker.name);
+
+  constructor(
+    private readonly spVendorPullService: SpVendorPullService,
+    @Inject('MESSAGE_BROKER')
+    private readonly messageBroker: IMessageBroker,
+  ) {}
+
+  onModuleInit(): void {
+    this.logger.log('E-Permit Pull Worker Controller initialized');
+  }
+
+  /**
+   * Handle pull software data messages
+   * Pattern: e_permit.pull.data
+   */
+  @MessagePattern(QUEUE_MESSAGE_PATTERNS.E_PERMIT_PULL_DATA)
+  async handlePullData(
+    @Payload() message: PullMessagePayload,
+    @Ctx() context: RmqContext,
+  ): Promise<void> {
+    this.logger.log(
+      `[PULL_WORKER] Received message on pattern: ${QUEUE_MESSAGE_PATTERNS.E_PERMIT_PULL_DATA}`,
+    );
+    const { siteId } = message;
+    const channel = context.getChannelRef();
+    const originalMsg = context.getMessage();
+    try {
+      if (!siteId) {
+        throw new InternalServerErrorException('Missing siteId in pull message');
+      }
+      await this.spVendorPullService.handlePullSoftwareData(
+        siteId,
+        CATEGORY_4S_SOFTWARE.E_PERMIT,
+        (data, siteId) => {
+          this.messageBroker.publish(QUEUE_MESSAGE_PATTERNS.SOFTWARE_INSERT_DATA, {
+            type: 'software',
+            category4S: CATEGORY_4S_SOFTWARE.E_PERMIT,
+            data: data.list,
+            siteId: siteId,
+          });
+        },
+      );
+      channel.ack(originalMsg);
+    } catch (error) {
+      this.logger.error(`Failed to pull E-Permit data for site ${siteId}: ${error.message}`);
+      channel.nack(originalMsg, false, true);
+    }
+  }
+}

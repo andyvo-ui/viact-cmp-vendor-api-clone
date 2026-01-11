@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { DevicesController } from './controllers/devices.controller';
+import { DevicesInsertWorker } from './controllers/devices.insert.worker';
 import { DevicesService } from './services/devices.service';
 import { AiMonitoringModule } from '../ai-monitoring/ai-monitoring.module';
 import { ConfinedSpaceMonitoringModule } from '../confined-space-monitoring/confined-space-monitoring.module';
@@ -30,7 +31,7 @@ import { HttpModule } from '@nestjs/axios';
     VrTrainingModule,
     HttpModule,
   ],
-  controllers: [DevicesController],
+  controllers: [DevicesController, DevicesInsertWorker],
   providers: [DevicesService],
   exports: [DevicesService],
 })

@@ -1,14 +1,15 @@
 import {
   Controller,
-  Inject,
   InternalServerErrorException,
   Logger,
   OnModuleInit,
+  Inject,
 } from '@nestjs/common';
 import { MessagePattern, Payload, Ctx, RmqContext } from '@nestjs/microservices';
 import { QUEUE_MESSAGE_PATTERNS } from 'src/common/constants/message-patterns.constant';
 import { CATEGORY_4S } from 'src/common/constants/category4s.constant';
-import { AiMonitoringDevicesService } from '../services/ai-monitoring-devices.service';
+import { SpVendorPullService } from 'src/sp-vendor/sp-vendor-pull.service';
+import { IMessageBroker } from 'src/common/interfaces/message-broker.interface';
 
 interface PullMessagePayload {
   type: (typeof QUEUE_MESSAGE_PATTERNS)[keyof typeof QUEUE_MESSAGE_PATTERNS];
@@ -25,7 +26,9 @@ export class AiMonitoringPullWorker implements OnModuleInit {
   private readonly logger = new Logger(AiMonitoringPullWorker.name);
 
   constructor(
-    private readonly aiMonitoringDevicesService: AiMonitoringDevicesService,
+    private readonly spVendorPullService: SpVendorPullService,
+    @Inject('MESSAGE_BROKER')
+    private readonly messageBroker: IMessageBroker,
   ) {}
 
   onModuleInit(): void {
@@ -51,7 +54,17 @@ export class AiMonitoringPullWorker implements OnModuleInit {
       if (!siteId) {
         throw new InternalServerErrorException('Missing siteId in pull message');
       }
-      await this.aiMonitoringDevicesService.handlePullDevices(siteId, CATEGORY_4S.AI_MONITORING);
+      await this.spVendorPullService.handlePullDevices(
+        siteId,
+        CATEGORY_4S.AI_MONITORING,
+        (data, siteId) => {
+          this.messageBroker.publish(QUEUE_MESSAGE_PATTERNS.IOT_DEVICE_4S, {
+            type: 'device',
+            data: data.list,
+            siteId: siteId,
+          });
+        },
+      );
       channel.ack(originalMsg);
     } catch (error) {
       this.logger.error(

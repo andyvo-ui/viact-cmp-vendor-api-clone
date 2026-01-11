@@ -65,11 +65,12 @@ export class UpsertDeviceDto {
   context: WorkerContextDto;
 
   @ApiPropertyOptional({
-    description: 'Optional metadata (imageUrl, zoneId, coordinateSystem)',
+    description: 'Optional metadata (imageUrl, zoneId, coordinateSystem, remark)',
     example: {
       imageUrl: 'https://xxxx.jpeg',
       zoneId: '4390490324',
       coordinateSystem: 'WGS-84',
+      remark: 'Device remark message',
     },
   })
   @IsOptional()
@@ -77,6 +78,7 @@ export class UpsertDeviceDto {
     imageUrl?: string;
     zoneId?: string;
     coordinateSystem?: string;
+    remark?: string;
   };
 }
 

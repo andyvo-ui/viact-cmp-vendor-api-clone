@@ -21,12 +21,6 @@ import { SitesService } from 'src/modules/sites/sites.service';
 import { IOAuthUser } from 'src/common/interfaces';
 import { AuthUser } from 'src/common/decorators/auth-user.decorator';
 
-import {
-  QUEUE_MESSAGE_PATTERNS,
-  AI_MONITORING_MESSAGE_TYPES,
-} from 'src/common/constants/message-patterns.constant';
-import { IMessageBroker } from 'src/common/interfaces/message-broker.interface';
-
 /**
  * Controller for managing AI Monitoring device alerts
  * API 17.3HW-AC-003 Push alerts data
@@ -40,8 +34,6 @@ export class AiMonitoringAlertsController {
   constructor(
     private readonly aiMonitoringAlertsService: AiMonitoringAlertsService,
     private readonly sitesService: SitesService,
-    @Inject('MESSAGE_BROKER')
-    private readonly messageBroker: IMessageBroker,
   ) {}
 
   /**

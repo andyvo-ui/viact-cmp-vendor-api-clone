@@ -39,18 +39,18 @@ export class DeviceMetadataDto {
     example: '114.17722',
     required: false,
   })
-  @IsNumber()
+  @IsString()
   @IsOptional()
   @ValidateIf((object, value) => object.locationType === 1)
-  longitude?: number;
+  longitude?: string;
 
   @ApiProperty({
     description: 'Floor plan Y-axis coordinate',
     example: '30',
     required: false,
   })
-  @IsNumber()
+  @IsString()
   @IsOptional()
   @ValidateIf((object, value) => object.locationType === 1)
-  latitude?: number;
+  latitude?: string;
 }

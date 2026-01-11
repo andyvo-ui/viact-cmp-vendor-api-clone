@@ -10,6 +10,7 @@ export interface InsertAlertPayload {
   siteId: string;
 }
 
+
 /**
  * Worker controller for processing Digital Tracking alerts from RabbitMQ
  * Receives batch messages and processes them as bulk database operations
@@ -61,4 +62,5 @@ export class DigitalTrackingInsertWorker implements OnModuleInit {
       channel.nack(originalMsg, false, true);
     }
   }
+
 }

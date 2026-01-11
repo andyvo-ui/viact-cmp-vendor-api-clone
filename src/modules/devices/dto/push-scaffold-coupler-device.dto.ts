@@ -1,4 +1,12 @@
-import { IsString, IsNotEmpty, IsOptional, IsNumber, IsInt, IsIn, ValidateNested } from 'class-validator';
+import {
+  IsString,
+  IsNotEmpty,
+  IsOptional,
+  IsNumber,
+  IsInt,
+  IsIn,
+  ValidateNested,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { DevicePropertiesDto, AdditionalPropertiesDto } from './base-device-properties.dto';
@@ -6,23 +14,7 @@ import { DevicePropertiesDto, AdditionalPropertiesDto } from './base-device-prop
 /**
  * Extended device properties for scaffold-coupler
  */
-export class ScaffoldCouplerDevicePropertiesDto {
-  @ApiProperty({
-    description: 'Device Serial Number',
-    example: 'SN-8655078237',
-  })
-  @IsString()
-  @IsNotEmpty()
-  deviceSn: string;
-
-  @ApiProperty({
-    description: 'Device Name',
-    example: 'scaffold-coupler 001',
-  })
-  @IsString()
-  @IsNotEmpty()
-  deviceName: string;
-
+export class ScaffoldCouplerDevicePropertiesDto extends DevicePropertiesDto {
   @ApiProperty({
     description: 'Expiration Time (ISO 8601)',
     example: '2025-01-06T14:40:16+08:00',
@@ -101,4 +93,3 @@ export class PushScaffoldCouplerDeviceDto {
   @IsOptional()
   additionalProperties?: AdditionalPropertiesDto;
 }
-

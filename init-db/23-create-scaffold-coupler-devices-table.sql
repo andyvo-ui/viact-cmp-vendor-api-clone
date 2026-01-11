@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS `scaffold_coupler_devices` (
   `cicSiteId` BIGINT NOT NULL COMMENT 'CIC Site ID (must not be null)',
   `deviceSn` VARCHAR(255) NOT NULL COMMENT 'Device Serial Number',
   `deviceName` VARCHAR(255) NOT NULL COMMENT 'Device Name',
+  `expirationTime` VARCHAR(255) NOT NULL COMMENT 'Expiration Time (ISO 8601)',
   `deviceType` INT NOT NULL COMMENT 'Device Type: 1-binary, 2-qizai, 3-drawcord',
   `direction` VARCHAR(255) NOT NULL COMMENT 'Device orientation (east, south, west, north)',
   `locationDesc` VARCHAR(255) NOT NULL COMMENT 'Location description',

@@ -1,4 +1,4 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import { Injectable, BadRequestException, Logger, Inject } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { LockKeyDevice } from 'src/database/models/lock-key-device.model';
 import { SitesService } from '../../sites/sites.service';
@@ -11,6 +11,8 @@ import { LocationType } from '../enums/location-type.enum';
  */
 @Injectable()
 export class LockKeyDevicesService {
+  private readonly logger = new Logger(LockKeyDevicesService.name);
+
   constructor(
     @InjectModel(LockKeyDevice)
     private readonly deviceModel: typeof LockKeyDevice,
@@ -128,4 +130,3 @@ export class LockKeyDevicesService {
     }
   }
 }
-

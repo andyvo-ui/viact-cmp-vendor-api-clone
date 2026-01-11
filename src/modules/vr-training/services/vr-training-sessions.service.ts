@@ -13,6 +13,7 @@ export class VrTrainingSessionsService {
   ) {}
 
   async upsertBatch(sessions: PushVrTrainingSessionDto[]): Promise<void> {
+    console.log('sessions', sessions);
     if (!Array.isArray(sessions) || sessions.length === 0) {
       throw new BadRequestException('Request body must be a non-empty array of sessions');
     }
@@ -37,6 +38,7 @@ export class VrTrainingSessionsService {
       trainingName: session.trainingName,
       processorName: session.processorName,
       processObjs: session.processObjs,
+      metadata: session.metadata,
     }));
 
     await this.sessionModel.bulkCreate(payload, {
@@ -47,6 +49,7 @@ export class VrTrainingSessionsService {
         'trainingName',
         'processorName',
         'processObjs',
+        'metadata',
         'updatedAt',
       ],
     });

@@ -39,6 +39,14 @@ export class PushScaffoldCouplerDeviceDto {
   deviceName: string;
 
   @ApiProperty({
+    description: 'Expiration Time (ISO 8601)',
+    example: '2025-01-06T14:40:16+08:00',
+  })
+  @IsString()
+  @IsNotEmpty()
+  expirationTime: string;
+
+  @ApiProperty({
     description: 'Device Type: 1-binary, 2-qizai, 3-drawcord',
     example: 1,
   })

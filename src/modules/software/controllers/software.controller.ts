@@ -156,6 +156,7 @@ export class SoftwareController {
   ) {
     this.validateCategory4S(category4S);
 
+    // Convert items to ensure DTO instances (safety check for HTTP requests)
     await this.softwareService.addSoftwareData(category4S as Category4SSoftwareType, items);
 
     return {

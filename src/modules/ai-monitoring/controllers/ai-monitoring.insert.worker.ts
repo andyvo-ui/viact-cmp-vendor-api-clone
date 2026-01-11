@@ -1,12 +1,10 @@
 import { Controller, InternalServerErrorException, Logger, OnModuleInit } from '@nestjs/common';
 import { MessagePattern, Payload, Ctx, RmqContext } from '@nestjs/microservices';
 import { AiMonitoringAlertsService } from '../services/ai-monitoring-alerts.service';
-import { AiMonitoringDevicesService } from '../services/ai-monitoring-devices.service';
 import { AiMonitoringMeasurementsService } from '../services/ai-monitoring-measurements.service';
 import { PushAiAlertDto } from '../dto/push.ai-alert.param.dto';
 import { PushAlertVideoDto } from '../dto/push.alert-video.param.dto';
 import { UpdateAiAlertHandlingStatusDto } from '../dto/update.ai-alert-handling-status.param.dto';
-import { PushAiMonitoringDeviceDto } from '../dto/push.ai-monitoring-device.param.dto';
 import { PushAiMonitoringMeasurementDto } from '../dto/push.ai-monitoring-measurement.param.dto';
 import {
   QUEUE_MESSAGE_PATTERNS,
@@ -19,7 +17,6 @@ export interface InsertMessagePayload {
     | PushAiAlertDto[]
     | PushAlertVideoDto[]
     | UpdateAiAlertHandlingStatusDto[]
-    | PushAiMonitoringDeviceDto[]
     | PushAiMonitoringMeasurementDto[];
   siteId: string;
 }
@@ -34,7 +31,6 @@ export class AiMonitoringInsertWorker implements OnModuleInit {
   private readonly logger = new Logger(AiMonitoringInsertWorker.name);
   constructor(
     private readonly aiMonitoringAlertsService: AiMonitoringAlertsService,
-    private readonly aiMonitoringDevicesService: AiMonitoringDevicesService,
     private readonly aiMonitoringMeasurementsService: AiMonitoringMeasurementsService,
   ) {}
 
@@ -154,40 +150,6 @@ export class AiMonitoringInsertWorker implements OnModuleInit {
         `Failed to bulk update alert statuses for site ${siteId}: ${error.message}`,
       );
       // requeue message
-      channel.nack(originalMsg, false, true);
-    }
-  }
-
-  /**
-   * Handle device messages as batch
-   * Pattern: ai_monitoring.sync.device
-   * Receives array of devices and processes as bulk upsert
-   */
-  @MessagePattern(QUEUE_MESSAGE_PATTERNS.AI_MONITORING_DEVICE)
-  async handleInsertDevices(
-    @Payload() message: InsertMessagePayload,
-    @Ctx() context: RmqContext,
-  ): Promise<void> {
-    this.logger.log(
-      `[INSERT_WORKER] Received message on pattern: ${QUEUE_MESSAGE_PATTERNS.AI_MONITORING_DEVICE}`,
-    );
-    const { siteId, data: devices } = message;
-    const channel = context.getChannelRef();
-    const originalMsg = context.getMessage();
-
-    try {
-      if (!siteId) {
-        throw new InternalServerErrorException('Missing siteId in device message');
-      }
-      if (!Array.isArray(devices) || devices.length === 0) {
-        throw new InternalServerErrorException('Invalid or empty devices array in device message');
-      }
-
-      await this.aiMonitoringDevicesService.upsertDevices(devices as PushAiMonitoringDeviceDto[]);
-      this.logger.log(`Bulk upserted ${devices.length} ai_monitoring devices for site ${siteId}`);
-      channel.ack(originalMsg);
-    } catch (error) {
-      this.logger.error(`Failed to bulk upsert ai_monitoring devices for site ${siteId}: ${error.message}`);
       channel.nack(originalMsg, false, true);
     }
   }

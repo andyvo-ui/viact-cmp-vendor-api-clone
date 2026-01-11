@@ -37,18 +37,18 @@ export class DeviceMetadataDto {
     example: 114.17722,
     required: false,
   })
-  @IsNumber()
+  @IsString()
   @IsOptional()
-  longitude?: number;
+  longitude?: string;
 
   @ApiProperty({
     description: 'Latitude - Required when locationType is 1 (GPS)',
     example: 22.31918,
     required: false,
   })
-  @IsNumber()
+  @IsString()
   @IsOptional()
-  latitude?: number;
+  latitude?: string;
 
   @ApiProperty({
     description: 'Location description',

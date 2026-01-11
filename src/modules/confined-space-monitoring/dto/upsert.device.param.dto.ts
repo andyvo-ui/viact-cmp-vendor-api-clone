@@ -16,7 +16,7 @@ import { LocationType } from '../enums/location-type.enum';
  * DTO for upserting (insert or update) a confined space device
  * CIC 18.1HW-GD-001 Push devices data
  */
-export class UpsertDeviceDto {
+export class UpsertConfinedSpaceDeviceDto {
   @ApiProperty({
     description: 'Site ID - either siteId or cicSiteId is required',
     example: 'XPC-CMP',

@@ -3,12 +3,19 @@ import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
 import { AxiosError } from 'axios';
 import { GetSpVendorDevicesDto } from './dto/get-sp-vendor-devices.param.dto';
-import { SpVendorDevicesResponseDto, SpVendorIotDeviceDto } from './dto/sp-vendor-device.dto';
+import { SpVendorDevicesResponseDto } from './dto/sp-vendor-device.dto';
 import { GetSpVendorAlertsDto } from './dto/get-sp-vendor-alerts.param.dto';
 import { SpVendorAlertsResponseDto, SpVendorAlertDto } from './dto/sp-vendor-alert.dto';
 import { GetSpVendorMeasurementsDto } from './dto/get-sp-vendor-measurements.param.dto';
-import { SpVendorMeasurementsResponseDto, SpVendorMeasurementDto, SpVendorMeasurementFieldDto } from './dto/sp-vendor-measurement.dto';
+import {
+  SpVendorMeasurementsResponseDto,
+  SpVendorMeasurementDto,
+  SpVendorMeasurementFieldDto,
+} from './dto/sp-vendor-measurement.dto';
+import { GetSpVendorSoftwareDto } from './dto/get-sp-vendor-software.param.dto';
+import { SpVendorSoftwareResponseDto } from './dto/sp-vendor-software.dto';
 import { SpVendorConfig, SpVendorTokenResponse } from './interfaces/sp-vendor-config.interface';
+import { PushDeviceDto } from 'src/modules/devices/dto/push-device.dto';
 
 /**
  * Service for calling SP Vendor API to retrieve devices data
@@ -34,7 +41,6 @@ export class SpVendorService {
         client_id: this.config.clientId,
         client_secret: this.config.clientSecret,
       };
-
       const { data } = await firstValueFrom(
         this.httpService.post<SpVendorTokenResponse>(this.config.oauth2Url, body, {
           headers: {
@@ -65,26 +71,26 @@ export class SpVendorService {
    */
   async getDevices(params: GetSpVendorDevicesDto): Promise<SpVendorDevicesResponseDto> {
     try {
-      const { access_token } = await this.authorize();
-      if (!access_token) {
-        throw new UnauthorizedException('Access token not found in OAuth2 response');
-      }
+      // const { access_token } = await this.authorize();
+      // if (!access_token) {
+      //   throw new UnauthorizedException('Access token not found in OAuth2 response');
+      // }
       const url = `${this.config.baseUrl}/api/v1/devices`;
       this.logger.log(`Calling SP Vendor API: ${url} with params: ${JSON.stringify(params)}`);
 
-      const { data } = await firstValueFrom(
-        this.httpService.get<SpVendorDevicesResponseDto>(url, {
-          params: {
-            ...params,
-            siteId: this.config.siteId,
-          },
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${access_token}`,
-          },
-        }),
-      );
-      // const data = await this.mockGetDevices();
+      // const { data } = await firstValueFrom(
+      //   this.httpService.get<SpVendorDevicesResponseDto>(url, {
+      //     params: {
+      //       ...params,
+      //       siteId: this.config.siteId,
+      //     },
+      //     headers: {
+      //       'Content-Type': 'application/json',
+      //       Authorization: `Bearer ${access_token}`,
+      //     },
+      //   }),
+      // );
+      const data = await this.mockGetDevices(params.category4S);
 
       if (data.code !== 10000) {
         this.logger.warn(`SP Vendor API returned error code: ${data.code}, message: ${data.msg}`);
@@ -116,10 +122,10 @@ export class SpVendorService {
    */
   async getAlerts(params: GetSpVendorAlertsDto): Promise<SpVendorAlertsResponseDto> {
     try {
-      // const { access_token } = await this.authorize();
-      // if (!access_token) {
-      //   throw new UnauthorizedException('Access token not found in OAuth2 response');
-      // }
+      const { access_token } = await this.authorize();
+      if (!access_token) {
+        throw new UnauthorizedException('Access token not found in OAuth2 response');
+      }
       const url = `${this.config.baseUrl}/api/v1/alerts`;
       this.logger.log(`Calling SP Vendor API: ${url} with params: ${JSON.stringify(params)}`);
 
@@ -160,42 +166,144 @@ export class SpVendorService {
     }
   }
 
-  mockGetDevices(): Promise<SpVendorDevicesResponseDto> {
+  mockGetDevices(category4S: string): Promise<SpVendorDevicesResponseDto> {
     return Promise.resolve({
       code: 10000,
       msg: 'success',
       data: {
-        totalCount: 2,
+        totalCount: 7,
         pageNum: 1,
         pageSize: 10,
         list: [
-          new SpVendorIotDeviceDto({
+          // AI Monitoring
+          new PushDeviceDto({
             category4S: 'ai-monitoring',
             siteId: 'CIC_SP1',
             cicSiteId: 1,
             pushAt: '2025-01-06T14:40:16+08:00',
             deviceProperties: {
-              deviceSn: 'SN-8655078237',
-              deviceName: 'Monitor 001',
+              deviceSn: 'AI-8655078237',
+              deviceName: 'AI Monitor 001',
             },
             additionalProperties: {
-              remark: 'this is a camera',
+              remark: 'this is an AI monitoring camera',
             },
           }),
-          new SpVendorIotDeviceDto({
-            category4S: 'ai-monitoring',
+          // Smart Monitoring Device
+          new PushDeviceDto({
+            category4S: 'smart-monitoring-device',
             siteId: 'CIC_SP1',
             cicSiteId: 1,
             pushAt: '2025-01-06T14:40:16+08:00',
             deviceProperties: {
-              deviceSn: 'SN-8655078238',
-              deviceName: 'Monitor 002',
+              deviceSn: 'SM-8655078238',
+              deviceName: 'Smart Monitor 001',
             },
             additionalProperties: {
-              remark: 'this is a camera',
+              remark: 'this is a smart monitoring device',
+            },
+            worker: {
+              workerId: '1234567890',
+              workerName: 'John Doe',
+              phone: '1234567890',
             },
           }),
-        ],
+          // Tower Crane
+          new PushDeviceDto({
+            category4S: 'tower-crane',
+            siteId: 'CIC_SP1',
+            cicSiteId: 1,
+            pushAt: '2025-01-06T14:40:16+08:00',
+            deviceProperties: {
+              deviceSn: 'TC-8655078239',
+              deviceName: 'Tower Crane 001',
+            },
+            machineProperties: {
+              machineType: 1,
+              machineId: '139209320',
+            },
+            additionalProperties: {
+              remark: 'this is a tower crane',
+            },
+          }),
+          // Mobile Plant Operation
+          new PushDeviceDto({
+            category4S: 'mobile-plant-operation',
+            siteId: 'CIC_SP1',
+            cicSiteId: 1,
+            pushAt: '2025-01-06T14:40:16+08:00',
+            deviceProperties: {
+              deviceSn: 'MP-8655078240',
+              deviceName: 'Mobile Plant 001',
+            },
+            machineProperties: {
+              machineType: 5,
+              machineId: '139209325',
+            },
+            additionalProperties: {
+              remark: 'this is a mobile plant operation device',
+              streamUrl: 'https://xxxx.flv',
+            },
+          }),
+          // Confined Space
+          new PushDeviceDto({
+            category4S: 'confined-space',
+            siteId: 'CIC_SP1',
+            cicSiteId: 1,
+            pushAt: '2025-01-06T14:40:16+08:00',
+            deviceProperties: {
+              deviceSn: 'CS-8655078241',
+              deviceName: 'Confined Space Monitor 001',
+              spaceName: 'space 1',
+              locationType: 2, // 1-GPS positioning, 2-Floor plan positioning
+            },
+            additionalProperties: {
+              remark: 'this is a confined space monitoring device',
+              locationDesc: 'Building A, Floor 3, Room 301',
+              locationUrl: 'https://xxxx.jpeg',
+              planX: '15.5',
+              planY: '30.2',
+            },
+          }),
+          // Lock Key
+          new PushDeviceDto({
+            category4S: 'lock-key',
+            siteId: 'CIC_SP1',
+            cicSiteId: 1,
+            pushAt: '2025-01-06T14:40:16+08:00',
+            deviceProperties: {
+              deviceSn: 'LK-8655078242',
+              deviceName: 'Lock Key Device 001',
+              lockType: 2,
+              blnState: 3,
+              locationType: 2,
+            },
+            additionalProperties: {
+              remark: 'this is a lock key device',
+              locationDesc: 'the second floor',
+              locationUrl: 'https://xxxx.jpeg',
+              planX: '15',
+              planY: '30',
+            },
+          }),
+          // Scaffold Coupler
+          new PushDeviceDto({
+            category4S: 'scaffold-coupler',
+            siteId: 'CIC_SP1',
+            cicSiteId: 1,
+            pushAt: '2025-01-06T14:40:16+08:00',
+            deviceProperties: {
+              deviceSn: 'SC-8655078243',
+              deviceName: 'Scaffold Coupler 001',
+              expirationTime: '2030-01-06T14:40:16+08:00',
+              deviceType: 2,
+              direction: 'south',
+            },
+            additionalProperties: {
+              remark: 'this is a scaffold coupler monitoring device',
+            },
+          }),
+        ].filter((device) => device.category4S === category4S),
       },
     });
   }
@@ -205,7 +313,9 @@ export class SpVendorService {
    * @param params Query parameters for the API request
    * @returns Response containing measurements list
    */
-  async getMeasurements(params: GetSpVendorMeasurementsDto): Promise<SpVendorMeasurementsResponseDto> {
+  async getMeasurements(
+    params: GetSpVendorMeasurementsDto,
+  ): Promise<SpVendorMeasurementsResponseDto> {
     try {
       const { access_token } = await this.authorize();
       if (!access_token) {
@@ -254,7 +364,7 @@ export class SpVendorService {
   mockGetAlerts(): Promise<SpVendorAlertsResponseDto> {
     const now = new Date();
     const baseTime = now.getTime();
-    
+
     return Promise.resolve({
       code: 10000,
       msg: 'success',
@@ -268,7 +378,7 @@ export class SpVendorService {
             deviceSn: 'SN-8655078238',
             pushAt: new Date(baseTime).toISOString(),
             alertProperties: {
-              alertId: (baseTime).toString(),
+              alertId: baseTime.toString(),
               alertStatus: 0,
               alertType: 'smoking-behaviour',
               alertLevel: 1,
@@ -738,6 +848,147 @@ export class SpVendorService {
         totalCount: 7,
         pageSize: 10,
         pageNum: 1,
+      },
+    });
+  }
+
+  /**
+   * Get software data from SP Vendor API
+   * @param params Query parameters for the API request (category4S is used as path parameter)
+   * @returns Response containing software data list with pagination info
+   */
+  async getSoftwareData(params: GetSpVendorSoftwareDto): Promise<SpVendorSoftwareResponseDto> {
+    try {
+      // const { access_token } = await this.authorize();
+      // if (!access_token) {
+      //   throw new UnauthorizedException('Access token not found in OAuth2 response');
+      // }
+      const url = `${this.config.baseUrl}/api/v1/software/${params.category4S}`;
+      this.logger.log(`Calling SP Vendor API: ${url} with params: ${JSON.stringify(params)}`);
+
+      // const { data } = await firstValueFrom(
+      //   this.httpService.get<SpVendorSoftwareResponseDto>(url, {
+      //     params: {
+      //       siteId: params.siteId,
+      //       cicSiteId: params.cicSiteId,
+      //       startTime: params.startTime,
+      //       endTime: params.endTime,
+      //       pageNum: params.pageNum,
+      //       pageSize: params.pageSize,
+      //     },
+      //     headers: {
+      //       'Content-Type': 'application/json',
+      //       Authorization: `Bearer ${access_token}`,
+      //     },
+      //   }),
+      // );
+      const data = await this.mockGetSoftwareData(params.category4S);
+
+      if (data.code !== 10000) {
+        this.logger.warn(`SP Vendor API returned error code: ${data.code}, message: ${data.msg}`);
+        throw new BadRequestException(`SP Vendor API error: ${data.msg}`);
+      }
+
+      return data;
+    } catch (error) {
+      if (error instanceof AxiosError) {
+        this.logger.error(`SP Vendor API request failed: ${error.message}`, error.stack);
+        throw new BadRequestException(
+          `Failed to fetch software data from SP Vendor API: ${error.message}`,
+        );
+      }
+
+      if (error instanceof BadRequestException || error instanceof UnauthorizedException) {
+        throw error;
+      }
+
+      this.logger.error(`Unexpected error in getSoftwareData: ${error.message}`, error.stack);
+      throw new BadRequestException('Failed to fetch software data from SP Vendor API');
+    }
+  }
+
+  mockGetSoftwareData(category4S: string): Promise<SpVendorSoftwareResponseDto> {
+    const mockData: any[] = [];
+
+    if (category4S === 'e-permit') {
+      mockData.push({
+        siteId: 'CIC_SP1',
+        cicSiteId: 1,
+        epermitProperties: {
+          epermitId: 'EP-8655078246',
+          epermitName: 'E-Permit System 001',
+          epermitUrl: 'https://example.com/e-permit.pdf',
+          epermitStatus: 1,
+          expirationTime: '2025-01-10T00:00:01+08:00',
+          createTime: '2025-01-03T10:19:32+08:00',
+        },
+        additionalProperties: {
+          remark: 'this is a e-permit device',
+        },
+      });
+    } else if (category4S === 'digitalised-tracking-system') {
+      mockData.push({
+        siteId: 'CIC_SP1',
+        cicSiteId: 1,
+        plantToolProperties: {
+          deviceSn: 'DT-8655078247',
+          deviceStatus: 1,
+          machineId: '1504855704',
+          machineType: 145,
+          type: 1,
+          operators: 'zhangsan,lisi',
+          entryDate: '2023-11-19T12:00:00+08:00',
+          departureDate: '2023-11-19T12:00:00+08:00',
+          checkStatus: 1,
+          imageUrl: 'http://example.com/image.jpg',
+          model: 'DGA402',
+          safeLoad: '27.82T',
+          brand: 'Makita',
+          voltage: 2,
+          manufacturer: 'test manufacturer',
+          certificateNumber: 'C0001',
+          certificateStartDate: '2025-04-08T00:00:00+08:00',
+          certificateEndDate: '2026-04-08T00:00:00+08:00',
+          certificateStatus: 0,
+          inspectorId: 4839480343,
+          inspectorName: 'kris',
+          manufacturerDate: '2025-04-08T00:00:00+08:00',
+          creator: 'kris',
+          createTime: '2025-05-16T09:00:01+08:00',
+        },
+        additionalProperties: {
+          qrCode: '403483984',
+          size: '10m',
+          locationDesc: 'The second floor 204',
+          operationManual: 'https://example.com/operation-manual.pdf',
+          remark: 'this is a digital tracking system device',
+        },
+      });
+    } else if (category4S === 'vr-training') {
+      mockData.push({
+        siteId: 'CIC_SP1',
+        cicSiteId: 1,
+        trainingRecordProperties: {
+          trainingId: 'P49348934',
+          trainingType: 2,
+          trainingName: 'process 1',
+          disclosingParty: 'roman',
+          disclosingRecipient: ['Jack', 'Iris', 'Micky'],
+        },
+        additionalProperties: {
+          remark: 'this is a vr training device',
+        },
+      });
+    }
+
+    return Promise.resolve({
+      code: 10000,
+      msg: 'success',
+      data: {
+        totalCount: mockData.length,
+        pageNum: 1,
+        pageSize: 10,
+        list: mockData,
       },
     });
   }

@@ -13,7 +13,6 @@ import {
   Max,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import { Category4SSoftwareType } from 'src/common/constants/category4s.constant';
 import { UpsertEPermitDto } from '../../e-permit/dto/upsert-e-permit.dto';
 import { UpsertDigitalTrackingDeviceDto } from '../../digital-tracking/dto/upsert.digital-tracking-device.param.dto';
 import { PushVrTrainingSessionDto } from '../../vr-training/dto/push.vr-training-session.dto';
@@ -21,7 +20,7 @@ import { EPermitStatus } from '../../e-permit/enums/e-permit-status.enum';
 import { EquipmentType } from '../../digital-tracking/enums/equipment-type.enum';
 import { InspectionStatus } from '../../digital-tracking/enums/inspection-status.enum';
 import { VoltageType } from '../../digital-tracking/enums/voltage.enum';
-import { CertificateStatus } from '../../digital-tracking/enums/certificate-status.enum';
+import { BadRequestException } from '@nestjs/common';
 
 /**
  * E-Permit properties for software data
@@ -78,20 +77,10 @@ export class EPermitPropertiesDto {
   @IsNotEmpty()
   createTime: string;
 
-  /**
-   * Convert to UpsertEPermitDto
-   */
-  toEPermitDto(siteId?: string, cicSiteId?: number): UpsertEPermitDto {
-    return {
-      siteId,
-      cicSiteId,
-      epermitId: this.epermitId,
-      epermitName: this.epermitName,
-      epermitUrl: this.epermitUrl,
-      status: this.epermitStatus as EPermitStatus,
-      expirationTime: this.expirationTime,
-      createTime: this.createTime,
-    };
+  constructor(partial?: Partial<EPermitPropertiesDto>) {
+    if (partial) {
+      Object.assign(this, partial);
+    }
   }
 }
 
@@ -236,48 +225,42 @@ export class PlantToolPropertiesDto {
     example: '2025-04-08T00:00:00+08:00',
   })
   @IsString()
-  @IsOptional()
-  certificateStartDate?: string;
+  certificateStartDate: string;
 
   @ApiProperty({
     description: 'Certificate End Date (ISO 8601)',
     example: '2026-04-08T00:00:00+08:00',
   })
   @IsString()
-  @IsOptional()
-  certificateEndDate?: string;
+  certificateEndDate: string;
 
   @ApiProperty({
     description: 'Certificate Status',
     example: 0,
   })
   @IsInt()
-  @IsOptional()
-  certificateStatus?: number;
+  certificateStatus: number;
 
   @ApiProperty({
     description: 'Inspector ID',
     example: 4839480343,
   })
   @IsNumber()
-  @IsOptional()
-  inspectorId?: number;
+  inspectorId: number;
 
   @ApiProperty({
     description: 'Inspector Name',
     example: 'kris',
   })
   @IsString()
-  @IsOptional()
-  inspectorName?: string;
+  inspectorName: string;
 
   @ApiProperty({
     description: 'Manufacturer Date (ISO 8601)',
     example: '2025-04-08T00:00:00+08:00',
   })
   @IsString()
-  @IsOptional()
-  manufacturerDate?: string;
+  manufacturerDate: string;
 
   @ApiProperty({
     description: 'Creator Name',
@@ -295,39 +278,10 @@ export class PlantToolPropertiesDto {
   @IsOptional()
   createTime: string;
 
-  /**
-   * Convert to UpsertDigitalTrackingDeviceDto
-   * Note: Fields not in plantToolProperties spec are set to default values
-   */
-  toDigitalTrackingDto(siteId?: string, cicSiteId?: number): UpsertDigitalTrackingDeviceDto {
-    return {
-      siteId,
-      cicSiteId,
-      deviceSn: this.deviceSn,
-      machineId: this.machineId,
-      machineType: this.machineType,
-      type: this.type as EquipmentType,
-      operators: this.operators,
-      entryDate: this.entryDate,
-      departureDate: this.departureDate,
-      status: this.deviceStatus,
-      checkStatus: this.checkStatus as InspectionStatus,
-      imageUrl: this.imageUrl,
-      model: this.model,
-      safeLoad: this.safeLoad,
-      brand: this.brand,
-      voltage: this.voltage as VoltageType,
-      manufacturer: this.manufacturer,
-      manufacturerDate: this.manufacturerDate,
-      certificateNumber: this.certificateNumber,
-      certificateStartDate: this.certificateStartDate,
-      certificateEndDate: this.certificateEndDate,
-      certificateStatus: this.certificateStatus,
-      inspectorId: this.inspectorId,
-      inspectorName: this.inspectorName,
-      creator: this.creator,
-      createTime: this.createTime,
-    };
+  constructor(partial?: Partial<PlantToolPropertiesDto>) {
+    if (partial) {
+      Object.assign(this, partial);
+    }
   }
 }
 
@@ -376,20 +330,55 @@ export class VrTrainingPropertiesDto {
   @IsNotEmpty()
   disclosingRecipient: string[];
 
-  /**
-   * Convert to PushVrTrainingSessionDto
-   */
-  toVrTrainingDto(siteId?: string, cicSiteId?: number): PushVrTrainingSessionDto {
-    return {
-      siteId,
-      cicSiteId,
-      trainingId: this.trainingId,
-      trainingType: this.trainingType,
-      trainingName: this.trainingName,
-      processorName: this.disclosingParty,
-      processObjs: this.disclosingRecipient.join(','),
-    };
+  constructor(partial?: Partial<VrTrainingPropertiesDto>) {
+    if (partial) {
+      Object.assign(this, partial);
+    }
   }
+}
+
+export class SoftwareAdditionalPropertiesDto {
+  @ApiPropertyOptional({
+    description: 'Remark',
+    example: 'this is a software additional properties',
+  })
+  @IsString()
+  @IsOptional()
+  remark?: string;
+}
+
+export class DigitalizedTrackingAdditionalPropertiesDto extends SoftwareAdditionalPropertiesDto {
+  @ApiPropertyOptional({
+    description: 'QR Code',
+    example: '403483984',
+  })
+  @IsString()
+  @IsOptional()
+  qrCode?: string;
+
+  @ApiPropertyOptional({
+    description: 'Size',
+    example: '10m',
+  })
+  @IsString()
+  @IsOptional()
+  size?: string;
+
+  @ApiPropertyOptional({
+    description: 'Location Description',
+    example: 'The second floor 204',
+  })
+  @IsString()
+  @IsOptional()
+  locationDesc?: string;
+
+  @ApiPropertyOptional({
+    description: 'Operation Manual URL',
+    example: 'https://example.com/operation-manual.pdf',
+  })
+  @IsString()
+  @IsOptional()
+  operationManual?: string;
 }
 
 /**
@@ -443,4 +432,93 @@ export class AddSoftwareItemDto {
   @Type(() => VrTrainingPropertiesDto)
   @IsOptional()
   trainingRecordProperties?: VrTrainingPropertiesDto;
+
+  @ApiPropertyOptional({
+    description: 'Software additional properties',
+    type: SoftwareAdditionalPropertiesDto,
+  })
+  @ValidateNested()
+  @Type(() => SoftwareAdditionalPropertiesDto)
+  @IsOptional()
+  additionalProperties?:
+    | SoftwareAdditionalPropertiesDto
+    | DigitalizedTrackingAdditionalPropertiesDto;
+
+  constructor(params?: Partial<AddSoftwareItemDto>) {
+    if (params) {
+      this.siteId = params.siteId;
+      this.cicSiteId = params.cicSiteId;
+      this.epermitProperties =
+        params.epermitProperties instanceof EPermitPropertiesDto
+          ? params.epermitProperties
+          : params.epermitProperties
+            ? Object.assign(new EPermitPropertiesDto(), params.epermitProperties)
+            : undefined;
+      this.plantToolProperties =
+        params.plantToolProperties instanceof PlantToolPropertiesDto
+          ? params.plantToolProperties
+          : params.plantToolProperties
+            ? (Object.assign(
+                new PlantToolPropertiesDto(),
+                params.plantToolProperties,
+              ) as PlantToolPropertiesDto)
+            : undefined;
+      this.trainingRecordProperties =
+        params.trainingRecordProperties instanceof VrTrainingPropertiesDto
+          ? params.trainingRecordProperties
+          : params.trainingRecordProperties
+            ? Object.assign(new VrTrainingPropertiesDto(), params.trainingRecordProperties)
+            : undefined;
+      this.additionalProperties =
+        params.additionalProperties instanceof SoftwareAdditionalPropertiesDto
+          ? params.additionalProperties
+          : params.additionalProperties
+            ? Object.assign(new SoftwareAdditionalPropertiesDto(), params.additionalProperties)
+            : undefined;
+    }
+  }
+
+  toEPermitDto(): UpsertEPermitDto {
+    if (!this.epermitProperties) {
+      throw new BadRequestException('epermitProperties is required for e-permit category');
+    }
+    return {
+      ...this.epermitProperties,
+      siteId: this.siteId,
+      cicSiteId: this.cicSiteId,
+      status: this.epermitProperties.epermitStatus,
+      metadata: this.additionalProperties,
+    };
+  }
+
+  toDigitalTrackingDto(): UpsertDigitalTrackingDeviceDto {
+    if (!this.plantToolProperties) {
+      throw new BadRequestException(
+        'plantToolProperties is required for digitalised-tracking-system category',
+      );
+    }
+    return {
+      ...this.plantToolProperties,
+      siteId: this.siteId,
+      cicSiteId: this.cicSiteId,
+      status: this.plantToolProperties.deviceStatus,
+      metadata: this.additionalProperties,
+    };
+  }
+
+  toVrTrainingDto(): PushVrTrainingSessionDto {
+    if (!this.trainingRecordProperties) {
+      throw new BadRequestException(
+        'trainingRecordProperties is required for vr-training category',
+      );
+    }
+    return {
+      ...this.trainingRecordProperties,
+      siteId: this.siteId,
+      cicSiteId: this.cicSiteId,
+      processorName: this.trainingRecordProperties.disclosingParty,
+      processObjs: this.trainingRecordProperties.disclosingRecipient.join(','),
+      metadata: this.additionalProperties,
+    };
+  }
 }

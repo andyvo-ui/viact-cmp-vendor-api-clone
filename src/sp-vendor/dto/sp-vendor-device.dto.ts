@@ -1,10 +1,22 @@
-import { IsString, IsOptional, IsNumber, IsInt, IsArray, ValidateNested } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsNumber,
+  IsInt,
+  IsArray,
+  ValidateNested,
+  ValidateIf,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { AiMonitoringDevice } from 'src/database/models/ai-monitoring-device.model';
-import { SmartMonitoringDevice, WorkerContext } from 'src/database/models/smart-monitoring-device.model';
-import { CATEGORY_4S_IOT_DEVICE } from 'src/common/constants/category4s.constant';
+import {
+  SmartMonitoringDevice,
+  WorkerContext,
+} from 'src/database/models/smart-monitoring-device.model';
+import { CATEGORY_4S, CATEGORY_4S_IOT_DEVICE } from 'src/common/constants/category4s.constant';
 import { BadRequestException } from '@nestjs/common';
+import { PushDeviceDto } from 'src/modules/devices/dto/push-device.dto';
 
 /**
  * DTO for device properties
@@ -24,10 +36,23 @@ export class SpVendorDevicePropertiesDto {
   @IsString()
   deviceName: string;
 
-  constructor(params?: { deviceSn?: string; deviceName?: string }) {
+  @ApiProperty({
+    description: 'Location Type: 1-GPS positioning, 2-Floor plan positioning',
+    example: 1,
+  })
+  @IsInt()
+  locationType: number;
+
+  constructor(params?: {
+    deviceSn: string;
+    deviceName: string;
+    locationType?: number;
+    spaceName?: string;
+  }) {
     if (params) {
-      this.deviceSn = params.deviceSn ?? '';
-      this.deviceName = params.deviceName ?? '';
+      this.deviceSn = params.deviceSn;
+      this.deviceName = params.deviceName;
+      this.locationType = params.locationType;
     }
   }
 }
@@ -121,186 +146,64 @@ export class SpVendorAdditionalPropertiesDto {
   @IsOptional()
   locationDesc?: string;
 
+  @ApiPropertyOptional({
+    description: 'Location URL',
+    example: 'https://xxxx.jpeg',
+  })
+  @IsString()
+  @IsOptional()
+  locationUrl?: string;
+
+  @ApiPropertyOptional({
+    description: 'Floor plan X-axis coordinate',
+    example: '15',
+  })
+  @IsString()
+  @IsOptional()
+  planX?: string;
+
+  @ApiPropertyOptional({
+    description: 'Floor plan Y-axis coordinate',
+    example: '30',
+  })
+  @IsString()
+  @IsOptional()
+  planY?: string;
+
+  @ApiPropertyOptional({
+    description: 'Longitude',
+    example: 114.17722,
+  })
+  @IsNumber()
+  @IsOptional()
+  longitude?: number;
+
+  @ApiPropertyOptional({
+    description: 'Latitude',
+    example: 22.32232,
+  })
+  @IsNumber()
+  @IsOptional()
+  latitude?: number;
+
   constructor(params?: {
     remark?: string;
     streamUrl?: string;
     locationDesc?: string;
+    planX?: string;
+    planY?: string;
+    longitude?: number;
+    latitude?: number;
   }) {
     if (params) {
       this.remark = params.remark;
       this.streamUrl = params.streamUrl;
       this.locationDesc = params.locationDesc;
+      this.planX = params.planX;
+      this.planY = params.planY;
+      this.longitude = params.longitude;
+      this.latitude = params.latitude;
     }
-  }
-}
-
-/**
- * DTO for SP Vendor IoT device data item
- */
-export class SpVendorIotDeviceDto {
-  @ApiProperty({
-    description: 'Category 4S Type Code',
-    example: 'smart-monitoring-device',
-  })
-  @IsString()
-  category4S: string;
-
-  @ApiProperty({
-    description: 'A unique Site ID defined by solution vendor as the key for corresponding site',
-    example: '1693279120646',
-  })
-  @IsString()
-  siteId: string;
-
-  @ApiPropertyOptional({
-    description: 'A unique site ID provided by CIC',
-    example: 438493849,
-  })
-  @Type(() => Number)
-  @IsNumber()
-  @IsOptional()
-  cicSiteId?: number;
-
-  @ApiProperty({
-    description: 'Push timestamp (ISO 8601)',
-    example: '2025-01-06T14:40:16+08:00',
-  })
-  @IsString()
-  pushAt: string;
-
-  @ApiProperty({
-    description: 'Device properties',
-    type: SpVendorDevicePropertiesDto,
-  })
-  @ValidateNested()
-  @Type(() => SpVendorDevicePropertiesDto)
-  deviceProperties: SpVendorDevicePropertiesDto;
-
-  @ApiPropertyOptional({
-    description: 'Worker information',
-    type: SpVendorWorkerDto,
-  })
-  @ValidateNested()
-  @Type(() => SpVendorWorkerDto)
-  @IsOptional()
-  worker?: SpVendorWorkerDto;
-
-  @ApiPropertyOptional({
-    description: 'Machine properties',
-    type: SpVendorMachinePropertiesDto,
-  })
-  @ValidateNested()
-  @Type(() => SpVendorMachinePropertiesDto)
-  @IsOptional()
-  machineProperties?: SpVendorMachinePropertiesDto;
-
-  @ApiPropertyOptional({
-    description: 'Additional properties',
-    type: SpVendorAdditionalPropertiesDto,
-  })
-  @ValidateNested()
-  @Type(() => SpVendorAdditionalPropertiesDto)
-  @IsOptional()
-  additionalProperties?: SpVendorAdditionalPropertiesDto;
-
-  constructor(params?: {
-    category4S?: string;
-    siteId?: string;
-    cicSiteId?: number;
-    pushAt?: string;
-    deviceProperties?: SpVendorDevicePropertiesDto | { deviceSn?: string; deviceName?: string };
-    machineProperties?: SpVendorMachinePropertiesDto | { machineType?: number; machineId?: string };
-    worker?: SpVendorWorkerDto | { workerId?: string; workerName?: string; phone?: string };
-    additionalProperties?:
-      | SpVendorAdditionalPropertiesDto
-      | { remark?: string; streamUrl?: string; locationDesc?: string };
-  }) {
-    if (params) {
-      this.category4S = params.category4S ?? '';
-      this.siteId = params.siteId ?? '';
-      this.cicSiteId = params.cicSiteId;
-      this.pushAt = params.pushAt ?? '';
-      this.deviceProperties =
-        params.deviceProperties instanceof SpVendorDevicePropertiesDto
-          ? params.deviceProperties
-          : new SpVendorDevicePropertiesDto(params.deviceProperties);
-      this.machineProperties =
-        params.machineProperties instanceof SpVendorMachinePropertiesDto
-          ? params.machineProperties
-          : params.machineProperties
-            ? new SpVendorMachinePropertiesDto(params.machineProperties)
-            : undefined;
-      this.worker =
-        params.worker instanceof SpVendorWorkerDto
-          ? params.worker
-          : params.worker
-            ? new SpVendorWorkerDto(params.worker)
-            : undefined;
-      this.additionalProperties =
-        params.additionalProperties instanceof SpVendorAdditionalPropertiesDto
-          ? params.additionalProperties
-          : params.additionalProperties
-            ? new SpVendorAdditionalPropertiesDto(params.additionalProperties)
-            : undefined;
-    }
-  }
-
-  /**
-   * Convert SP Vendor IoT Device to CMP Device based on category4S
-   * @returns Partial<AiMonitoringDevice> for ai-monitoring category
-   * @returns Partial<SmartMonitoringDevice> for smart-monitoring-device category
-   * @throws BadRequestException for unsupported category4S values
-   */
-  toCMPDevice(): Partial<AiMonitoringDevice> | Partial<SmartMonitoringDevice> {
-    const pushTime = new Date(this.pushAt);
-    if (isNaN(pushTime.getTime())) {
-      throw new BadRequestException('Invalid pushAt format. Must be ISO 8601');
-    }
-
-    if (this.category4S === CATEGORY_4S_IOT_DEVICE.AI_MONITORING) {
-      return {
-        siteId: this.siteId,
-        cicSiteId: this.cicSiteId,
-        deviceSn: this.deviceProperties.deviceSn,
-        deviceName: this.deviceProperties.deviceName,
-        machineId: this.machineProperties?.machineId ?? '',
-        machineType: this.machineProperties?.machineType ?? 0,
-        pushTime,
-        metadata: this.additionalProperties
-          ? {
-              remark: this.additionalProperties.remark,
-              streamUrl: this.additionalProperties.streamUrl,
-              locationDesc: this.additionalProperties.locationDesc,
-            }
-          : undefined,
-      } as Partial<AiMonitoringDevice>;
-    }
-
-    if (this.category4S === CATEGORY_4S_IOT_DEVICE.SMART_MONITORING_DEVICE) {
-      if (!this.worker) {
-        throw new BadRequestException(
-          'Worker information is required for smart-monitoring-device category',
-        );
-      }
-
-      const context: WorkerContext = {
-        workerName: this.worker.workerName,
-        phone: this.worker.phone,
-      };
-
-      return {
-        siteId: this.siteId,
-        cicSiteId: this.cicSiteId,
-        deviceSn: this.deviceProperties.deviceSn,
-        deviceName: this.deviceProperties.deviceName,
-        pushTime,
-        context,
-      } as Partial<SmartMonitoringDevice>;
-    }
-
-    throw new BadRequestException(
-      `Unsupported category4S: ${this.category4S}. Supported values: ${CATEGORY_4S_IOT_DEVICE.AI_MONITORING}, ${CATEGORY_4S_IOT_DEVICE.SMART_MONITORING_DEVICE}`,
-    );
   }
 }
 
@@ -334,12 +237,12 @@ export class SpVendorDevicesResponseDataDto {
 
   @ApiProperty({
     description: 'List of devices',
-    type: [SpVendorIotDeviceDto],
+    type: [PushDeviceDto],
   })
   @IsArray()
   @ValidateNested({ each: true })
-  @Type(() => SpVendorIotDeviceDto)
-  list: SpVendorIotDeviceDto[];
+  @Type(() => PushDeviceDto)
+  list: PushDeviceDto[];
 }
 
 /**
@@ -370,3 +273,43 @@ export class SpVendorDevicesResponseDto {
   data: SpVendorDevicesResponseDataDto;
 }
 
+export class SpVendorConfinedSpaceDevicePropertiesDto extends SpVendorDevicePropertiesDto {
+  @ApiProperty({
+    description: 'Space Name',
+    example: 'space 1',
+  })
+  @IsString()
+  spaceName: string;
+
+  constructor(params?: { deviceSn: string; deviceName: string; spaceName: string }) {
+    super(params);
+    this.spaceName = params.spaceName;
+  }
+}
+
+export class SpVendorLockKeyDevicePropertiesDto extends SpVendorDevicePropertiesDto {
+  @ApiPropertyOptional({
+    description: 'Lock Type',
+    example: 2,
+  })
+  @IsInt()
+  lockType?: number;
+
+  @ApiPropertyOptional({
+    description: 'Binding State: 1-Binding in progress, 2-Disabled, 3-Idle',
+    example: 1,
+  })
+  @IsInt()
+  blnState?: number;
+
+  constructor(params?: {
+    deviceSn: string;
+    deviceName: string;
+    lockType?: number;
+    blnState?: number;
+  }) {
+    super(params);
+    this.lockType = params.lockType;
+    this.blnState = params.blnState;
+  }
+}

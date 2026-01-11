@@ -1,5 +1,5 @@
 import { IsString, IsOptional, IsNumber, IsNotEmpty, IsInt, IsEnum, IsUrl, Min, Max } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { EPermitStatus } from '../enums/e-permit-status.enum';
 
 /**
@@ -77,5 +77,12 @@ export class UpsertEPermitDto {
   @IsString()
   @IsNotEmpty()
   createTime: string;
+
+  @ApiPropertyOptional({
+    description: 'Optional metadata for e-permit',
+    example: {},
+  })
+  @IsOptional()
+  metadata?: Record<string, any>;
 }
 

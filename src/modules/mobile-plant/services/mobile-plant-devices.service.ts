@@ -1,11 +1,11 @@
 import { Injectable, BadRequestException, Logger, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
+import { Op } from 'sequelize';
+
 import { MobilePlantDevice } from 'src/database/models/mobile-plant-device.model';
-import { OrganizationsService } from '../../organizations/organizations.service';
 import { SitesService } from 'src/modules/sites/sites.service';
 import { PushMobilePlantDeviceDto } from '../dto/push.mobile-plant-device.param.dto';
 import { QueryMobilePlantDeviceDto } from '../dto/query.mobile-plant-device.param.dto';
-import { Op } from 'sequelize';
 
 /**
  * Service for managing Mobile Plant device data
@@ -14,10 +14,10 @@ import { Op } from 'sequelize';
 @Injectable()
 export class MobilePlantDevicesService {
   private readonly logger = new Logger(MobilePlantDevicesService.name);
+
   constructor(
     @InjectModel(MobilePlantDevice)
     private readonly mobilePlantDeviceModel: typeof MobilePlantDevice,
-    private readonly organizationsService: OrganizationsService,
     private readonly sitesService: SitesService,
   ) {}
 
@@ -26,34 +26,20 @@ export class MobilePlantDevicesService {
       throw new BadRequestException('Request body must be a non-empty array of devices');
     }
 
-    const uniqueSiteIds = [...new Set(dtos.map((dto) => dto.siteId))];
-    const uniqueCicSiteIds = [
-      ...new Set(
-        dtos
-          .map((dto) => dto.cicSiteId)
-          .filter((id): id is number => id !== undefined && id !== null),
-      ),
-    ];
-
-    // Preload organizations for siteId validation and mapping
-    if (uniqueSiteIds.length > 0) {
-      await this.sitesService.validateSiteIds(uniqueSiteIds);
-    }
-
-    if (uniqueCicSiteIds.length > 0) {
-      await this.sitesService.validateCicSiteIds(uniqueCicSiteIds);
-    }
+    const resolvedSites = await this.sitesService.batchResolveSiteIds(
+      dtos.map((dto) => ({ siteId: dto.siteId, cicSiteId: dto.cicSiteId })),
+    );
 
     // Prepare payloads for bulk upsert
-    const payloads: Partial<MobilePlantDevice>[] = dtos.map((dto) => {
+    const payloads: Partial<MobilePlantDevice>[] = dtos.map((dto, index) => {
       const pushTime = new Date(dto.pushTime);
       if (isNaN(pushTime.getTime())) {
         throw new BadRequestException('Invalid pushTime format. Must be ISO 8601');
       }
 
       return {
-        siteId: dto.siteId,
-        cicSiteId: dto.cicSiteId,
+        siteId: resolvedSites[index].siteId,
+        cicSiteId: resolvedSites[index].cicSiteId,
         deviceSn: dto.deviceSn,
         deviceName: dto.deviceName,
         machineId: dto.machineId,
@@ -178,7 +164,11 @@ export class MobilePlantDevicesService {
   /**
    * Find a single device by ID with site-based filtering
    */
-  async findOne(id: number, userSiteId?: string, userCicSiteId?: number): Promise<MobilePlantDevice> {
+  async findOne(
+    id: number,
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<MobilePlantDevice> {
     const where: any = { id };
 
     if (userSiteId) {

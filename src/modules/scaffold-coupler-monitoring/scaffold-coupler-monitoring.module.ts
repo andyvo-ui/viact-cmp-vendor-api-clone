@@ -6,13 +6,14 @@ import { ScaffoldCouplerAlert } from 'src/database/models/scaffold-coupler-alert
 import { AuthModule } from 'src/auth/auth.module';
 import { SitesModule } from '../sites/sites.module';
 import { MessagingModule } from 'src/common/messaging/messaging.module';
+import { SpVendorModule } from 'src/sp-vendor/sp-vendor.module';
 import { ScaffoldCouplerDevicesController } from './controllers/scaffold-coupler-devices.controller';
 import { ScaffoldCouplerDevicesService } from './services/scaffold-coupler-devices.service';
 import { ScaffoldCouplerMeasurementsController } from './controllers/scaffold-coupler-measurements.controller';
 import { ScaffoldCouplerMeasurementsService } from './services/scaffold-coupler-measurements.service';
 import { ScaffoldCouplerAlertsController } from './controllers/scaffold-coupler-alerts.controller';
 import { ScaffoldCouplerAlertsService } from './services/scaffold-coupler-alerts.service';
-import { ScaffoldCouplerInsertWorker } from './controllers/scaffold-coupler.insert.worker';
+import { ScaffoldCouplerPullWorker } from './controllers/scaffold-coupler.pull.worker';
 
 /**
  * Module for Scaffold Coupler Monitoring devices
@@ -24,12 +25,13 @@ import { ScaffoldCouplerInsertWorker } from './controllers/scaffold-coupler.inse
     AuthModule,
     SitesModule,
     MessagingModule,
+    SpVendorModule,
   ],
   controllers: [
     ScaffoldCouplerDevicesController,
     ScaffoldCouplerMeasurementsController,
     ScaffoldCouplerAlertsController,
-    ScaffoldCouplerInsertWorker,
+    ScaffoldCouplerPullWorker,
   ],
   providers: [
     ScaffoldCouplerDevicesService,

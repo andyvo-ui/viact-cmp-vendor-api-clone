@@ -16,6 +16,7 @@ export interface InsertAlertPayload {
   siteId: string;
 }
 
+
 /**
  * Worker controller for processing Confined Space data from RabbitMQ
  * Receives batch messages and processes them as bulk database operations
@@ -104,4 +105,5 @@ export class ConfinedSpaceInsertWorker implements OnModuleInit {
       channel.nack(originalMsg, false, true);
     }
   }
+
 }

@@ -81,6 +81,13 @@ export class VrSafetyTrainingSession extends Model {
   })
   processObjs: string;
 
+  @Column({
+    type: DataType.JSON,
+    allowNull: true,
+    comment: 'Optional metadata for vr-training session',
+  })
+  metadata?: Record<string, any>;
+
   @CreatedAt
   createdAt: Date;
 

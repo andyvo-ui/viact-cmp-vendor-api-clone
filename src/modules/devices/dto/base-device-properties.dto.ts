@@ -1,5 +1,6 @@
-import { IsString, IsNotEmpty, IsOptional, IsNumber } from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional, IsNumber, IsInt } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { LocationType } from 'src/modules/confined-space-monitoring/enums/location-type.enum';
 
 /**
  * Base DTO for device properties
@@ -20,6 +21,14 @@ export class DevicePropertiesDto {
   @IsString()
   @IsNotEmpty()
   deviceName: string;
+
+  @ApiPropertyOptional({
+    description: 'Location Type: 1-GPS positioning, 2-Floor plan positioning',
+    example: 1,
+  })
+  @IsInt()
+  @IsOptional()
+  locationType?: LocationType;
 }
 
 /**
@@ -94,5 +103,21 @@ export class AdditionalPropertiesDto {
   @IsString()
   @IsOptional()
   planY?: string;
+
+  @ApiPropertyOptional({
+    description: 'Longitude',
+    example: '114.123456',
+  })
+  @IsString()
+  @IsOptional()
+  longitude?: string;
+
+  @ApiPropertyOptional({
+    description: 'Latitude',
+    example: '22.123456',
+  })
+  @IsString()
+  @IsOptional()
+  latitude?: string;
 }
 

@@ -3,7 +3,7 @@ import { SequelizeModule } from '@nestjs/sequelize';
 import { LockKeyDevicesController } from './controllers/lock-key-devices.controller';
 import { LockKeyAlertsController } from './controllers/lock-key-alerts.controller';
 import { LockKeyMeasurementsController } from './controllers/lock-key-measurements.controller';
-import { LockKeyInsertWorker } from './controllers/lock-key.insert.worker';
+import { LockKeyPullWorker } from './controllers/lock-key.pull.worker';
 import { LockKeyDevicesService } from './services/lock-key-devices.service';
 import { LockKeyAlertsService } from './services/lock-key-alerts.service';
 import { LockKeyMeasurementsService } from './services/lock-key-measurements.service';
@@ -13,6 +13,7 @@ import { LockKeyMeasurement } from 'src/database/models/lock-key-measurement.mod
 import { AuthModule } from 'src/auth/auth.module';
 import { SitesModule } from '../sites/sites.module';
 import { MessagingModule } from 'src/common/messaging/messaging.module';
+import { SpVendorModule } from 'src/sp-vendor/sp-vendor.module';
 
 /**
  * Module for Lock & Key System device data, alerts, and measurements
@@ -28,12 +29,13 @@ import { MessagingModule } from 'src/common/messaging/messaging.module';
     AuthModule,
     SitesModule,
     MessagingModule,
+    SpVendorModule,
   ],
   controllers: [
     LockKeyDevicesController,
     LockKeyAlertsController,
     LockKeyMeasurementsController,
-    LockKeyInsertWorker,
+    LockKeyPullWorker,
   ],
   providers: [
     LockKeyDevicesService,

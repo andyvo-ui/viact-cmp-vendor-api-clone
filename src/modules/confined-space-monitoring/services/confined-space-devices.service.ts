@@ -1,8 +1,8 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import { Injectable, BadRequestException, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { ConfinedSpaceDevice } from 'src/database/models/confined-space-device.model';
 import { SitesService } from '../../sites/sites.service';
-import { UpsertDeviceDto } from '../dto/upsert.device.param.dto';
+import { UpsertConfinedSpaceDeviceDto } from '../dto/upsert.device.param.dto';
 
 /**
  * Service for managing Confined Space device data
@@ -10,6 +10,8 @@ import { UpsertDeviceDto } from '../dto/upsert.device.param.dto';
  */
 @Injectable()
 export class ConfinedSpaceDevicesService {
+  private readonly logger = new Logger(ConfinedSpaceDevicesService.name);
+
   constructor(
     @InjectModel(ConfinedSpaceDevice)
     private readonly deviceModel: typeof ConfinedSpaceDevice,
@@ -20,7 +22,7 @@ export class ConfinedSpaceDevicesService {
    * Batch upsert Confined Space devices using bulkInsert for better performance
    * Uses batch resolveOrganizationIds to minimize database queries
    */
-  async upsertDevices(dtos: UpsertDeviceDto[]): Promise<void> {
+  async upsertDevices(dtos: UpsertConfinedSpaceDeviceDto[]): Promise<void> {
     if (!Array.isArray(dtos) || dtos.length === 0) {
       throw new BadRequestException('Request body must be a non-empty array of devices');
     }

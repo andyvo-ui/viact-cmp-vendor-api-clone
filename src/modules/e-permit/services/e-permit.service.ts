@@ -45,13 +45,14 @@ export class EPermitService {
         status: dto.status,
         expirationTime: new Date(dto.expirationTime),
         createTime: new Date(dto.createTime),
+        metadata: dto.metadata,
       };
     });
 
     // Perform bulk upsert
     // If a record with the same cicSiteId and epermitId exists, update it; otherwise, insert
     await this.ePermitModel.bulkCreate(resolvedDtos, {
-      updateOnDuplicate: ['epermitName', 'epermitUrl', 'status', 'expirationTime', 'createTime'],
+      updateOnDuplicate: ['epermitName', 'epermitUrl', 'status', 'expirationTime', 'createTime', 'metadata'],
     });
 
     this.logger.log(`Successfully processed ${dtos.length} e-permit(s)`);

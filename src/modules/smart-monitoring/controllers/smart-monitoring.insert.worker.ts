@@ -18,6 +18,7 @@ export interface InsertAlertPayload {
   siteId: string;
 }
 
+
 /**
  * Worker controller for processing Smart Monitoring data from RabbitMQ
  * Receives batch messages and processes them as bulk database operations
@@ -106,4 +107,5 @@ export class SmartMonitoringInsertWorker implements OnModuleInit {
       channel.nack(originalMsg, false, true);
     }
   }
+
 }

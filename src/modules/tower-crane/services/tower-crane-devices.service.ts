@@ -1,8 +1,9 @@
-import { Injectable, BadRequestException, Logger } from '@nestjs/common';
+import { Injectable, BadRequestException, Logger, Inject } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { TowerCraneDevice } from 'src/database/models/tower-crane-device.model';
 import { PushTowerCraneDeviceDto } from '../dto/push.tower-crane-device.param.dto';
 import { SitesService } from 'src/modules/sites/sites.service';
+import { IMessageBroker } from 'src/common/interfaces/message-broker.interface';
 
 /**
  * Service for managing Tower Crane device data
@@ -11,6 +12,7 @@ import { SitesService } from 'src/modules/sites/sites.service';
 @Injectable()
 export class TowerCraneDevicesService {
   private readonly logger = new Logger(TowerCraneDevicesService.name);
+
   constructor(
     @InjectModel(TowerCraneDevice)
     private readonly towerCraneDeviceModel: typeof TowerCraneDevice,
@@ -22,34 +24,15 @@ export class TowerCraneDevicesService {
       throw new BadRequestException('Request body must be a non-empty array of devices');
     }
 
-    const uniqueSiteIds = [...new Set(dtos.map((dto) => dto.siteId))];
-    const uniqueCicSiteIds = [
-      ...new Set(
-        dtos
-          .map((dto) => dto.cicSiteId)
-          .filter((id): id is number => id !== undefined && id !== null),
-      ),
-    ];
-
-    // Validate all siteIds exist in the database
-    if (uniqueSiteIds.length > 0) {
-      await this.sitesService.validateSiteIds(uniqueSiteIds);
-    }
-
-    // Validate all cicSiteIds exist in the database if provided (reusing SitesService)
-    if (uniqueCicSiteIds.length > 0) {
-      await this.sitesService.validateCicSiteIds(uniqueCicSiteIds);
-    }
-
-    const [siteIds, cicSiteIds] = await this.sitesService.batchResolveSiteIds(
+    const resolvedSites = await this.sitesService.batchResolveSiteIds(
       dtos.map((dto) => ({ siteId: dto.siteId, cicSiteId: dto.cicSiteId })),
     );
 
     // Prepare payloads for bulk upsert
     const payloads: Partial<TowerCraneDevice>[] = dtos.map((dto, index) => {
       return {
-        siteId: siteIds[index],
-        cicSiteId: cicSiteIds[index],
+        siteId: resolvedSites[index].siteId,
+        cicSiteId: resolvedSites[index].cicSiteId,
         deviceSn: dto.deviceSn,
         deviceName: dto.deviceName,
         machineId: dto.machineId,

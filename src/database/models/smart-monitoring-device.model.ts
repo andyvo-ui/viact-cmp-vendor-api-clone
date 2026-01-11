@@ -92,6 +92,18 @@ export class SmartMonitoringDevice extends Model {
   })
   context: WorkerContext;
 
+  @Column({
+    type: DataType.JSON,
+    allowNull: true,
+    comment: 'Metadata (imageUrl, zoneId, coordinateSystem, remark)',
+  })
+  metadata?: {
+    imageUrl?: string;
+    zoneId?: string;
+    coordinateSystem?: string;
+    remark?: string;
+  };
+
   @CreatedAt
   createdAt: Date;
 

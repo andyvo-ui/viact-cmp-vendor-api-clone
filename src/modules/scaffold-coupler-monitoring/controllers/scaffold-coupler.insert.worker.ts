@@ -16,6 +16,7 @@ export interface InsertAlertPayload {
   siteId: string;
 }
 
+
 /**
  * Worker controller for processing Scaffold Coupler data from RabbitMQ
  * Receives batch messages and processes them as bulk database operations
@@ -104,4 +105,5 @@ export class ScaffoldCouplerInsertWorker implements OnModuleInit {
       channel.nack(originalMsg, false, true);
     }
   }
+
 }
