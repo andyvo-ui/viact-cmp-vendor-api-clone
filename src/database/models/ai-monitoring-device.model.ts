@@ -77,11 +77,11 @@ export class AiMonitoringDevice extends Model {
   machineId: string;
 
   @Column({
-    type: DataType.INTEGER,
+    type: DataType.STRING(255),
     allowNull: true,
     comment: 'Machine Type',
   })
-  machineType?: number;
+  machineType?: string;
 
   @Column({
     type: DataType.DATE,

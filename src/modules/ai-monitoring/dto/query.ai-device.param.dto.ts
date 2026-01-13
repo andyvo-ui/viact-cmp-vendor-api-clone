@@ -50,13 +50,13 @@ export class QueryAiDeviceDto {
 
   @ApiPropertyOptional({
     description: 'Filter by machine type',
-    example: 1,
+    example: '1',
     required: false,
+    type: String,
   })
-  @Type(() => Number)
-  @IsInt()
+  @IsString()
   @IsOptional()
-  machineType?: number;
+  machineType?: string;
 
   @ApiPropertyOptional({
     description: 'Search by device name',

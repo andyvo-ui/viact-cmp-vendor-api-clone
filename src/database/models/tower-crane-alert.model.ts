@@ -1,5 +1,6 @@
-import { Table } from 'sequelize-typescript';
-import { AiMonitoringDeviceAlert } from './ai-monitoring-alert.model';
+import { BelongsTo, Column, DataType, Table } from 'sequelize-typescript';
+import { TowerCraneDevice } from './tower-crane-device.model';
+import { BaseAlert } from './base-alert.model';
 
 /**
  * Tower Crane Device Alert model
@@ -11,6 +12,32 @@ import { AiMonitoringDeviceAlert } from './ai-monitoring-alert.model';
   tableName: 'tower_crane_alerts',
   timestamps: true,
 })
-export class TowerCraneDeviceAlert extends AiMonitoringDeviceAlert {}
+export class TowerCraneDeviceAlert extends BaseAlert {
+  @Column({
+    type: DataType.STRING(500),
+    allowNull: true,
+    comment: 'Video URL of alert (mp4/avi/wmv/rmvb)',
+  })
+  videoUrl: string;
 
+  @Column({
+    type: DataType.DATE,
+    allowNull: true,
+    comment: 'Video upload time (ISO 8601)',
+  })
+  videoUploadedAt: Date;
 
+  @Column({
+    type: DataType.DATE,
+    allowNull: true,
+    comment: 'Handle Time (ISO 8601), Required when the status is processed',
+  })
+  handleTime?: Date;
+
+  @BelongsTo(() => TowerCraneDevice, {
+    foreignKey: 'deviceSn',
+    targetKey: 'deviceSn',
+    as: 'device',
+  })
+  device?: TowerCraneDevice;
+}

@@ -80,12 +80,13 @@ export class UpdatePlantToolPropertiesDto {
   machineId?: string;
 
   @ApiPropertyOptional({
-    description: 'Coded integer (e.g., 1 for Loader, 2 for Crane) - Type of machine',
-    example: 145,
+    description: 'Coded string (e.g., "1" for Loader, "2" for Crane) - Type of machine',
+    example: '145',
+    type: String,
   })
-  @IsInt()
+  @IsString()
   @IsOptional()
-  machineType?: number;
+  machineType?: string;
 
   @ApiPropertyOptional({
     description: 'Coded integer (e.g., 1 for Forklift) - Specific type of equipment',

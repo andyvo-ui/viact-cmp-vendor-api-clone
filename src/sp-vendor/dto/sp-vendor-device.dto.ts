@@ -97,11 +97,11 @@ export class SpVendorWorkerDto {
 export class SpVendorMachinePropertiesDto {
   @ApiProperty({
     description: 'Machine Type',
-    example: 182,
+    example: '182',
+    type: String,
   })
-  @Type(() => Number)
-  @IsInt()
-  machineType: number;
+  @IsString()
+  machineType: string;
 
   @ApiProperty({
     description: 'Machine ID',
@@ -110,9 +110,9 @@ export class SpVendorMachinePropertiesDto {
   @IsString()
   machineId: string;
 
-  constructor(params?: { machineType?: number; machineId?: string }) {
+  constructor(params?: { machineType?: string; machineId?: string }) {
     if (params) {
-      this.machineType = params.machineType ?? 0;
+      this.machineType = params.machineType ?? '';
       this.machineId = params.machineId ?? '';
     }
   }

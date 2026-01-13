@@ -37,11 +37,12 @@ export class DevicePropertiesDto {
 export class MachinePropertiesDto {
   @ApiPropertyOptional({
     description: 'Machine Type',
-    example: 182,
+    example: '182',
+    type: String,
   })
-  @IsNumber()
+  @IsString()
   @IsOptional()
-  machineType?: number;
+  machineType?: string;
 
   @ApiPropertyOptional({
     description: 'Machine ID',

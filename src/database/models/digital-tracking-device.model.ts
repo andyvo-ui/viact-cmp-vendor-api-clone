@@ -79,11 +79,11 @@ export class DigitalTrackingDevice extends Model {
   machineId: string;
 
   @Column({
-    type: DataType.INTEGER,
+    type: DataType.STRING(255),
     allowNull: true,
     comment: 'Machine Type (refer to Machine Type Table)',
   })
-  machineType: number | null;
+  machineType: string | null;
 
   @Column({
     type: DataType.INTEGER,

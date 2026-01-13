@@ -13,7 +13,6 @@ export class VrTrainingSessionsService {
   ) {}
 
   async upsertBatch(sessions: PushVrTrainingSessionDto[]): Promise<void> {
-    console.log('sessions', sessions);
     if (!Array.isArray(sessions) || sessions.length === 0) {
       throw new BadRequestException('Request body must be a non-empty array of sessions');
     }

@@ -219,7 +219,7 @@ export class SpVendorService {
               deviceName: 'Tower Crane 001',
             },
             machineProperties: {
-              machineType: 1,
+              machineType: 'Hammerhead',
               machineId: '139209320',
             },
             additionalProperties: {
@@ -237,7 +237,7 @@ export class SpVendorService {
               deviceName: 'Mobile Plant 001',
             },
             machineProperties: {
-              machineType: 5,
+              machineType: 'Excavator',
               machineId: '139209325',
             },
             additionalProperties: {
@@ -429,25 +429,35 @@ export class SpVendorService {
               },
             },
           }),
-          // Tower Crane Alert
+          // Tower Crane Alert - People in Lifting Range
           new SpVendorAlertDto({
             category4S: 'tower-crane',
             siteId: 'CIC_SP1',
             cicSiteId: 1,
-            deviceSn: 'TC-001',
-            pushAt: new Date(baseTime + 2000).toISOString(),
+            deviceSn: 'TC-8655078239',
+            pushAt: new Date().toISOString(),
             alertProperties: {
               alertId: (baseTime + 2).toString(),
               alertStatus: 0,
-              alertType: 'overload',
+              alertType: 'people-in-lifting-range',
               alertLevel: 2,
               alertMessage: {
-                'en-HK': 'Tower crane overload detected',
-                'zh-HK': '塔式起重機超載',
-                'zh-CN': '塔式起重机超载',
+                'en-HK': 'There are people in the lifting range',
+                'zh-HK': '起重範圍內有人員',
+                'zh-CN': '起重范围内有人员',
               },
-              alertTime: new Date(baseTime + 2000).toISOString(),
-              alertNum: 150,
+              alertTime: new Date().toISOString(),
+            },
+            additionalProperties: {
+              imageUrl: 'https://example.com/tower-crane-alert1.jpeg',
+              notifyRecipient: {
+                name: 'Mike',
+                phone: '65460369',
+              },
+              triggerPersonnel: {
+                id: 'W1002',
+                name: 'Jack',
+              },
             },
           }),
           // Confined Space Alert
@@ -456,7 +466,7 @@ export class SpVendorService {
             siteId: 'CIC_SP1',
             cicSiteId: 1,
             deviceSn: 'CS-001',
-            pushAt: new Date(baseTime + 3000).toISOString(),
+            pushAt: new Date().toISOString(),
             alertProperties: {
               alertId: (baseTime + 3).toString(),
               alertStatus: 0,
@@ -934,7 +944,7 @@ export class SpVendorService {
           deviceSn: 'DT-8655078247',
           deviceStatus: 1,
           machineId: '1504855704',
-          machineType: 145,
+          machineType: '145',
           type: 1,
           operators: 'zhangsan,lisi',
           entryDate: '2023-11-19T12:00:00+08:00',

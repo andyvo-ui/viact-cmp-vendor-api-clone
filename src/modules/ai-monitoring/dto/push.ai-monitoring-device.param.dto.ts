@@ -60,11 +60,12 @@ export class PushAiMonitoringDeviceDto {
 
   @ApiPropertyOptional({
     description: 'Machine Type (refer to Machine Type Table)',
-    example: 1,
+    example: '1',
+    type: String,
   })
-  @IsNumber()
+  @IsString()
   @IsOptional()
-  machineType?: number;
+  machineType?: string;
 
   @ApiProperty({
     description: 'Push Time (ISO 8601)',

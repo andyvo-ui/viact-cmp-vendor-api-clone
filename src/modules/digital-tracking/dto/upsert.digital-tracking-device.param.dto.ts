@@ -57,11 +57,12 @@ export class UpsertDigitalTrackingDeviceDto {
 
   @ApiPropertyOptional({
     description: 'Machine Type (refer to Machine Type Table)',
-    example: 145,
+    example: '145',
+    type: String,
   })
-  @IsNumber()
+  @IsString()
   @IsOptional()
-  machineType?: number;
+  machineType?: string;
 
   @ApiProperty({
     description: 'Equipment type: 1- Electrical tools, 2- Ladders, 3- LA, 4- LG, 5- Other',

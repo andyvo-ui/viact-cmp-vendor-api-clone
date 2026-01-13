@@ -46,7 +46,7 @@ export class TowerCraneDevicesController {
             cicSiteId: 4348493849,
             deviceSn: 'ac0003a0550',
             deviceName: 'ADT44',
-            machineType: 182,
+            machineType: '182',
             machineId: '139209320',
             pushTime: '2025-04-21T15:41:43+08:00',
             metadata: {

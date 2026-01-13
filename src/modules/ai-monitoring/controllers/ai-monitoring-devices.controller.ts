@@ -56,7 +56,7 @@ export class AiMonitoringDevicesController {
             cicSiteId: 1000000001,
             deviceSn: 'DEV-SN-12345',
             machineId: 'MACHINE-001',
-            machineType: 1,
+            machineType: '1',
             deviceName: 'AI Monitoring Device 001',
             pushTime: '2024-12-04T10:30:00Z',
             metadata: {

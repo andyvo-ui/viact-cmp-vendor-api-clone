@@ -49,9 +49,10 @@ export class MobilePlantDeviceResponseDto {
 
   @ApiPropertyOptional({
     description: 'Machine Type',
-    example: 1,
+    example: '1',
+    type: String,
   })
-  machineType?: number;
+  machineType?: string;
 
   @ApiProperty({
     description: 'Push Time (ISO 8601)',

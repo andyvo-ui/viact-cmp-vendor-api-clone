@@ -1,13 +1,15 @@
 import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
+import { Op, Sequelize } from 'sequelize';
 import { TowerCraneDeviceAlert } from 'src/database/models/tower-crane-alert.model';
 import { PushTowerCraneAlertDto } from '../dto/push-ai-alert.dto';
 import { PushAlertVideoDto } from '../dto/push-alert-video.dto';
 import { UpdateAiAlertHandlingStatusDto } from '../dto/update-ai-alert-handling-status.dto';
-import { AlertStatus } from 'src/common/enums/alert-status.enum';
+import { QueryTowerCraneAlertDto } from '../dto/query.tower-crane-alert.param.dto';
 import { OrganizationsService } from '../../organizations/organizations.service';
 import { TowerCraneDevicesService } from './tower-crane-devices.service';
 import { SitesService } from 'src/modules/sites/sites.service';
+import { TowerCraneDevice } from 'src/database/models/tower-crane-device.model';
 
 /**
  * Service for managing Tower Crane Device Alert data
@@ -113,6 +115,7 @@ export class TowerCraneAlertsService {
   }
 
   async createBatch(alerts: PushTowerCraneAlertDto[]): Promise<TowerCraneDeviceAlert[]> {
+    console.log(alerts);
     if (!Array.isArray(alerts) || alerts.length === 0) {
       throw new BadRequestException('Request body must be a non-empty array of alerts');
     }
@@ -268,5 +271,187 @@ export class TowerCraneAlertsService {
         this.logger.error(error);
       }
     }
+  }
+
+  /**
+   * Query alerts with site-based filtering and pagination
+   * Filters by user's siteId or cicSiteId
+   */
+  async findAll(
+    query: QueryTowerCraneAlertDto,
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<{
+    data: TowerCraneDeviceAlert[];
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  }> {
+    const { page = 1, pageSize = 20, ...filters } = query;
+    const offset = (page - 1) * pageSize;
+
+    const where: any = {};
+
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    } else {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+
+    if (filters.deviceSn) {
+      const deviceSnValues = filters.deviceSn.split(',').map((sn) => sn.trim()).filter((sn) => sn);
+      if (deviceSnValues.length === 1) {
+        where.deviceSn = deviceSnValues[0];
+      } else if (deviceSnValues.length > 1) {
+        where.deviceSn = { [Op.in]: deviceSnValues };
+      }
+    }
+
+    if (filters.alertId) {
+      where.alertId = filters.alertId;
+    }
+
+    if (filters.alertType !== undefined) {
+      const alertTypeValues = filters.alertType.split(',').map((type) => type.trim()).filter((type) => type);
+      if (alertTypeValues.length === 1) {
+        where.alertType = alertTypeValues[0];
+      } else if (alertTypeValues.length > 1) {
+        where.alertType = { [Op.in]: alertTypeValues };
+      }
+    }
+
+    if (filters.alertLevel !== undefined) {
+      where.alertLevel = filters.alertLevel;
+    }
+
+    if (filters.alertStatus !== undefined) {
+      const statusValues = filters.alertStatus
+        .split(',')
+        .map((status) => status.trim())
+        .filter((status) => status)
+        .map((status) => parseInt(status, 10))
+        .filter((status) => !isNaN(status));
+      if (statusValues.length === 1) {
+        where.alertStatus = statusValues[0];
+      } else if (statusValues.length > 1) {
+        where.alertStatus = { [Op.in]: statusValues };
+      }
+    }
+
+    if (filters.startDate || filters.endDate) {
+      where.alertTime = {};
+      if (filters.startDate) {
+        where.alertTime[Op.gte] = new Date(filters.startDate);
+      }
+      if (filters.endDate) {
+        where.alertTime[Op.lte] = new Date(filters.endDate);
+      }
+    }
+
+    if (filters.keyword) {
+      const keyword = filters.keyword.trim();
+      if (keyword) {
+        const escapedKeyword = keyword.replace(/%/g, '\\%').replace(/_/g, '\\_');
+        const sequelize = this.alertModel.sequelize;
+        const escapedJsonKeyword = sequelize?.escape(`%${escapedKeyword}%`) || `'%${escapedKeyword.replace(/'/g, "''")}%'`;
+        where[Op.or] = [
+          { alertId: { [Op.like]: `%${escapedKeyword}%` } },
+          { deviceSn: { [Op.like]: `%${escapedKeyword}%` } },
+          { alertType: { [Op.like]: `%${escapedKeyword}%` } },
+          Sequelize.literal(
+            `JSON_SEARCH(alertMessage, 'one', ${escapedJsonKeyword}, NULL, '$.*') IS NOT NULL`,
+          ),
+        ];
+      }
+    }
+
+    const { rows: data, count: total } = await this.alertModel.findAndCountAll({
+      where,
+      include: [
+        {
+          model: TowerCraneDevice,
+          as: 'device',
+          attributes: ['id', 'deviceName'],
+          required: false,
+        },
+      ],
+      limit: pageSize,
+      offset,
+      order: [['alertTime', 'DESC']],
+    });
+
+    const totalPages = Math.ceil(total / pageSize);
+
+    return {
+      data,
+      total,
+      page,
+      pageSize,
+      totalPages,
+    };
+  }
+
+  /**
+   * Find a single alert by ID with site-based filtering
+   */
+  async findOne(
+    id: number,
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<TowerCraneDeviceAlert> {
+    const where: any = { id };
+
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    } else {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+
+    const alert = await this.alertModel.findOne({ where });
+
+    if (!alert) {
+      throw new NotFoundException(`Alert with id ${id} not found`);
+    }
+
+    return alert;
+  }
+
+  /**
+   * Get all distinct alert types from tower crane alerts
+   * Returns unique alertType values that exist in the database
+   */
+  async findAllAlertTypes(
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<string[]> {
+    const where: any = {};
+
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    } else {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+
+    const results = await this.alertModel.findAll({
+      where,
+      attributes: [
+        [Sequelize.fn('DISTINCT', Sequelize.col('alertType')), 'alertType'],
+      ],
+      raw: true,
+    });
+
+    const alertTypes = results
+      .map((result: any) => result.alertType)
+      .filter((type: string | null | undefined) => type != null && type !== '')
+      .sort();
+
+    return alertTypes;
   }
 }

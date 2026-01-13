@@ -56,7 +56,7 @@ export class DigitalTrackingDevicesController {
             siteId: 'XPC-CMP',
             cicSiteId: 1000000001,
             machineId: '1504855704',
-            machineType: 145,
+            machineType: '145',
             type: 1,
             deviceSn: '9125-0007',
             operators: 'zhangsan,lisi',
