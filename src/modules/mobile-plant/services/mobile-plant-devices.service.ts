@@ -1,6 +1,6 @@
 import { Injectable, BadRequestException, Logger, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
-import { Op } from 'sequelize';
+import { Op, Sequelize } from 'sequelize';
 
 import { MobilePlantDevice } from 'src/database/models/mobile-plant-device.model';
 import { SitesService } from 'src/modules/sites/sites.service';
@@ -114,7 +114,7 @@ export class MobilePlantDevicesService {
     pageSize: number;
     totalPages: number;
   }> {
-    const { page = 1, pageSize = 20, ...filters } = query;
+    const { page = 1, pageSize = 20, from, to, keyword, sortBy, sortOrder, ...filters } = query;
     const offset = (page - 1) * pageSize;
 
     const where: any = {};
@@ -139,15 +139,42 @@ export class MobilePlantDevicesService {
       where.machineType = filters.machineType;
     }
 
-    if (filters.searchName) {
-      where.deviceName = { [Op.like]: `%${filters.searchName}%` };
+    if (from || to) {
+      where.pushTime = {};
+      if (from) {
+        where.pushTime[Op.gte] = new Date(from);
+      }
+      if (to) {
+        where.pushTime[Op.lte] = new Date(to);
+      }
     }
+
+    if (keyword) {
+      const escapedKeyword = keyword.replace(/%/g, '\\%').replace(/_/g, '\\_');
+      const keywordLike = `%${escapedKeyword}%`;
+      const searchConditions: any[] = [
+        { deviceName: { [Op.like]: keywordLike } },
+        { deviceSn: { [Op.like]: keywordLike } },
+        { machineId: { [Op.like]: keywordLike } },
+        { machineType: { [Op.like]: keywordLike } },
+      ];
+
+      // If the keyword is a number, also search by ID
+      if (!isNaN(Number(keyword))) {
+        searchConditions.push({ id: Number(keyword) });
+      }
+      where[Op.or] = searchConditions;
+    }
+
+    const allowedSortFields = ['createdAt', 'pushTime', 'deviceName'];
+    const finalSortBy = sortBy && allowedSortFields.includes(sortBy) ? sortBy : 'createdAt';
+    const finalSortOrder = sortOrder || 'DESC';
 
     const { rows: data, count: total } = await this.mobilePlantDeviceModel.findAndCountAll({
       where,
       limit: pageSize,
       offset,
-      order: [['createdAt', 'DESC']],
+      order: [[finalSortBy, finalSortOrder]],
     });
 
     const totalPages = Math.ceil(total / pageSize);
@@ -186,5 +213,39 @@ export class MobilePlantDevicesService {
     }
 
     return device;
+  }
+
+  /**
+   * Get all distinct machine types from mobile plant devices
+   * Returns unique machineType values that exist in the database
+   */
+  async findAllMachineTypes(
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<string[]> {
+    const where: any = {};
+
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    } else {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+
+    const results = await this.mobilePlantDeviceModel.findAll({
+      where,
+      attributes: [
+        [Sequelize.fn('DISTINCT', Sequelize.col('machineType')), 'machineType'],
+      ],
+      raw: true,
+    });
+
+    const machineTypes = results
+      .map((result: any) => result.machineType)
+      .filter((type: string | null | undefined) => type != null && type !== '')
+      .sort();
+
+    return machineTypes;
   }
 }

@@ -17,6 +17,7 @@ import { OrganizationsModule } from '../organizations/organizations.module';
 import { SitesModule } from '../sites/sites.module';
 import { MessagingModule } from 'src/common/messaging/messaging.module';
 import { SpVendorModule } from 'src/sp-vendor/sp-vendor.module';
+import { MobilePlantInsertWorker } from './controllers/mobile-plant.insert.worker';
 
 /**
  * Module for Mobile Plant device data, alerts, and measurements
@@ -37,10 +38,9 @@ import { SpVendorModule } from 'src/sp-vendor/sp-vendor.module';
     MobilePlantDevicesCmpController,
     MobilePlantAlertsCmpController,
     MobilePlantPullWorker,
+    MobilePlantInsertWorker,
   ],
   providers: [MobilePlantDevicesService, MobilePlantAlertsService, MobilePlantMeasurementsService],
   exports: [MobilePlantDevicesService, MobilePlantAlertsService, MobilePlantMeasurementsService],
 })
 export class MobilePlantModule {}
-
-

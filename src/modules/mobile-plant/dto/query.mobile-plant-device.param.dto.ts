@@ -1,9 +1,10 @@
-import { IsString, IsOptional, IsInt, Min } from 'class-validator';
+import { IsString, IsOptional, IsInt, Min, IsDateString, IsEnum } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 /**
- * DTO for querying Mobile Plant devices with filtering and pagination
+ * DTO for querying Mobile Plant devices with filtering, search, sorting, and pagination
+ * Supports filtering by device serial number, machine type, date range, keyword search (across machineId, id, deviceName, deviceSn, machineType), and custom sorting
  */
 export class QueryMobilePlantDeviceDto {
   @ApiProperty({
@@ -59,11 +60,56 @@ export class QueryMobilePlantDeviceDto {
   machineType?: string;
 
   @ApiPropertyOptional({
-    description: 'Search by device name',
-    example: 'Mobile Plant Device 1',
+    description: 'Filter by start date (ISO 8601 format). Filters devices based on pushTime field',
+    example: '2024-12-01T00:00:00Z',
     required: false,
+    format: 'date-time',
+  })
+  @IsDateString()
+  @IsOptional()
+  from?: string;
+
+  @ApiPropertyOptional({
+    description: 'Filter by end date (ISO 8601 format). Filters devices based on pushTime field',
+    example: '2024-12-31T23:59:59Z',
+    required: false,
+    format: 'date-time',
+  })
+  @IsDateString()
+  @IsOptional()
+  to?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Search keyword to filter devices by machineId, id, deviceName, deviceSn, or machineType. Performs partial match search across all these fields.',
+    example: 'MP-DEV-001',
+    required: false,
+    type: String,
   })
   @IsString()
   @IsOptional()
-  searchName?: string;
+  keyword?: string;
+
+  @ApiPropertyOptional({
+    description: 'Field to sort by. Allowed values: createdAt, pushTime, deviceName',
+    example: 'createdAt',
+    enum: ['createdAt', 'pushTime', 'deviceName'],
+    required: false,
+  })
+  @IsString()
+  @IsEnum(['createdAt', 'pushTime', 'deviceName'])
+  @IsOptional()
+  sortBy?: string;
+
+  @ApiPropertyOptional({
+    description: 'Sort order. ASC for ascending, DESC for descending',
+    example: 'DESC',
+    enum: ['ASC', 'DESC'],
+    default: 'DESC',
+    required: false,
+  })
+  @IsString()
+  @IsEnum(['ASC', 'DESC'])
+  @IsOptional()
+  sortOrder?: 'ASC' | 'DESC' = 'DESC';
 }

@@ -526,10 +526,10 @@ export class SpVendorService {
             category4S: 'mobile-plant-operation',
             siteId: 'CIC_SP1',
             cicSiteId: 1,
-            deviceSn: 'MP-001',
-            pushAt: new Date(baseTime + 6000).toISOString(),
+            deviceSn: 'MP-8655078240',
+            pushAt: new Date().toISOString(),
             alertProperties: {
-              alertId: (baseTime + 6).toString(),
+              alertId: baseTime.toString(),
               alertStatus: 0,
               alertType: 'speeding',
               alertLevel: 1,
@@ -538,8 +538,15 @@ export class SpVendorService {
                 'zh-HK': '檢測到車輛超速',
                 'zh-CN': '检测到车辆超速',
               },
-              alertTime: new Date(baseTime + 6000).toISOString(),
+              alertTime: new Date().toISOString(),
               alertNum: 45,
+            },
+            additionalProperties: {
+              imageUrl: 'https://example.com/mobile-plant-speeding.jpeg',
+              notifyRecipient: {
+                name: 'Sarah',
+                phone: '65460371',
+              },
             },
           }),
           // E-Permit Alert

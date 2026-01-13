@@ -426,4 +426,38 @@ export class MobilePlantAlertsService {
 
     return alert;
   }
+
+  /**
+   * Get all distinct alert types from mobile plant alerts
+   * Returns unique alertType values that exist in the database
+   */
+  async findAllAlertTypes(
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<string[]> {
+    const where: any = {};
+
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    } else {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+
+    const results = await this.alertModel.findAll({
+      where,
+      attributes: [
+        [Sequelize.fn('DISTINCT', Sequelize.col('alertType')), 'alertType'],
+      ],
+      raw: true,
+    });
+
+    const alertTypes = results
+      .map((result: any) => result.alertType)
+      .filter((type: string | null | undefined) => type != null && type !== '')
+      .sort();
+
+    return alertTypes;
+  }
 }
