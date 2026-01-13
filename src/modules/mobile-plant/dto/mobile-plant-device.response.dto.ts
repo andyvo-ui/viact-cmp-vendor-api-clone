@@ -8,6 +8,58 @@ export class MobilePlantDeviceMetadataDto {
 }
 
 /**
+ * Measurement summary DTO for Mobile Plant devices
+ */
+export class MobilePlantDeviceMeasurementSummaryDto {
+  @ApiProperty({
+    description: 'Measurement type (e.g., engineTemp, speed, fuelLevel)',
+    example: 'engineTemp',
+  })
+  measurementType: string;
+
+  @ApiProperty({
+    description:
+      'The format to which the data needs to be converted (String, Number, Integer - case insensitive)',
+    example: 'Number',
+    enum: ['String', 'string', 'Number', 'number', 'Integer', 'integer'],
+  })
+  dataType: string;
+
+  @ApiProperty({
+    description:
+      'Measurement value. The data is transmitted in string form and then converted by dataType',
+    example: '85.5',
+  })
+  value: string;
+
+  @ApiProperty({
+    description: 'The unit of value',
+    example: 'Cel',
+  })
+  unit: string;
+
+  @ApiProperty({
+    description: 'Push Time (ISO 8601)',
+    example: '2024-12-15T10:30:00Z',
+    format: 'date-time',
+  })
+  pushTime: Date;
+
+  @ApiPropertyOptional({
+    description: 'Observed Time (ISO 8601) - when the measurement was actually observed',
+    example: '2024-12-15T10:30:00Z',
+    format: 'date-time',
+  })
+  observedAt?: Date;
+
+  @ApiPropertyOptional({
+    description: 'Optional measurement metadata',
+    type: Object,
+  })
+  metadata?: Record<string, unknown>;
+}
+
+/**
  * Response DTO for a single Mobile Plant device
  */
 export class MobilePlantDeviceResponseDto {
@@ -59,6 +111,13 @@ export class MobilePlantDeviceResponseDto {
     example: '2024-12-15T10:30:00Z',
   })
   pushTime: Date;
+
+  @ApiPropertyOptional({
+    description:
+      'Latest measurements for this device. Only one latest record is returned per unique measurementType',
+    type: [MobilePlantDeviceMeasurementSummaryDto],
+  })
+  latestMeasurements?: MobilePlantDeviceMeasurementSummaryDto[];
 
   @ApiPropertyOptional({
     description: 'Optional metadata about the device',

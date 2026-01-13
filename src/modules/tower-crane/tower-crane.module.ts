@@ -13,6 +13,7 @@ import { TowerCraneDevice } from 'src/database/models/tower-crane-device.model';
 import { TowerCraneDeviceAlert } from 'src/database/models/tower-crane-alert.model';
 import { TowerCraneMeasurement } from 'src/database/models/tower-crane-measurement.model';
 import { AiMonitoringDevice } from 'src/database/models/ai-monitoring-device.model';
+import { DeviceLatestMeasurement } from 'src/database/models/device-latest-measurement.model';
 import { AuthModule } from 'src/auth/auth.module';
 import { OrganizationsModule } from '../organizations/organizations.module';
 import { SitesModule } from '../sites/sites.module';
@@ -30,6 +31,7 @@ import { TowerCraneInsertWorker } from './controllers/tower-crane.insert.worker'
       TowerCraneDeviceAlert,
       TowerCraneMeasurement,
       AiMonitoringDevice,
+      DeviceLatestMeasurement,
     ]),
     AuthModule,
     OrganizationsModule,

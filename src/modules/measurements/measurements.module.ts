@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { MeasurementsController } from './controllers/measurements.controller';
+import { MeasurementsLatestWorker } from './controllers/measurements.latest.worker';
 import { MeasurementsService } from './services/measurements.service';
 import { SmartMonitoringDevicesModule } from '../smart-monitoring/smart-monitoring-devices.module';
 import { AiMonitoringModule } from '../ai-monitoring/ai-monitoring.module';
@@ -9,6 +10,9 @@ import { ConfinedSpaceMonitoringModule } from '../confined-space-monitoring/conf
 import { LockKeySystemModule } from '../lock-key-system/lock-key-system.module';
 import { ScaffoldCouplerMonitoringModule } from '../scaffold-coupler-monitoring/scaffold-coupler-monitoring.module';
 import { HttpModule } from '@nestjs/axios';
+import { SequelizeModule } from '@nestjs/sequelize';
+import { DeviceLatestMeasurement } from 'src/database/models/device-latest-measurement.model';
+import { LatestMeasurementsService } from './services/latest-measurements.service';
 
 /**
  * Module for unified measurement push from SP vendor
@@ -16,6 +20,7 @@ import { HttpModule } from '@nestjs/axios';
  */
 @Module({
   imports: [
+    SequelizeModule.forFeature([DeviceLatestMeasurement]),
     SmartMonitoringDevicesModule,
     AiMonitoringModule,
     TowerCraneModule,
@@ -25,8 +30,8 @@ import { HttpModule } from '@nestjs/axios';
     ScaffoldCouplerMonitoringModule,
     HttpModule,
   ],
-  controllers: [MeasurementsController],
-  providers: [MeasurementsService],
-  exports: [MeasurementsService],
+  controllers: [MeasurementsController, MeasurementsLatestWorker],
+  providers: [MeasurementsService, LatestMeasurementsService],
+  exports: [MeasurementsService, LatestMeasurementsService],
 })
 export class MeasurementsModule {}

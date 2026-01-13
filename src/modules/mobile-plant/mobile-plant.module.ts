@@ -12,6 +12,7 @@ import { MobilePlantMeasurementsService } from './services/mobile-plant-measurem
 import { MobilePlantDevice } from 'src/database/models/mobile-plant-device.model';
 import { MobilePlantDeviceAlert } from 'src/database/models/mobile-plant-alert.model';
 import { MobilePlantMeasurement } from 'src/database/models/mobile-plant-measurement.model';
+import { DeviceLatestMeasurement } from 'src/database/models/device-latest-measurement.model';
 import { AuthModule } from 'src/auth/auth.module';
 import { OrganizationsModule } from '../organizations/organizations.module';
 import { SitesModule } from '../sites/sites.module';
@@ -24,7 +25,12 @@ import { MobilePlantInsertWorker } from './controllers/mobile-plant.insert.worke
  */
 @Module({
   imports: [
-    SequelizeModule.forFeature([MobilePlantDevice, MobilePlantDeviceAlert, MobilePlantMeasurement]),
+    SequelizeModule.forFeature([
+      MobilePlantDevice,
+      MobilePlantDeviceAlert,
+      MobilePlantMeasurement,
+      DeviceLatestMeasurement,
+    ]),
     AuthModule,
     OrganizationsModule,
     SitesModule,

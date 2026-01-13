@@ -4,8 +4,17 @@ import { SpVendorService } from './sp-vendor.service';
 import { SitesService } from 'src/modules/sites/sites.service';
 import { IMessageBroker } from 'src/common/interfaces/message-broker.interface';
 import { QUEUE_MESSAGE_PATTERNS } from 'src/common/constants/message-patterns.constant';
-import { CATEGORY_4S_IOT_DEVICE, CATEGORY_4S_SOFTWARE, Category4SIotDeviceType, Category4SType } from 'src/common/constants/category4s.constant';
-import { SpVendorMeasurementsResponseDataDto, SpVendorMeasurementDto, SpVendorMeasurementFieldDto } from './dto/sp-vendor-measurement.dto';
+import {
+  CATEGORY_4S_IOT_DEVICE,
+  CATEGORY_4S_SOFTWARE,
+  Category4SIotDeviceType,
+  Category4SType,
+} from 'src/common/constants/category4s.constant';
+import {
+  SpVendorMeasurementsResponseDataDto,
+  SpVendorMeasurementDto,
+  SpVendorMeasurementFieldDto,
+} from './dto/sp-vendor-measurement.dto';
 import { SpVendorAlertDto } from './dto/sp-vendor-alert.dto';
 import { SpVendorDevicesResponseDataDto } from './dto/sp-vendor-device.dto';
 import { SpVendorSoftwareResponseDataDto } from './dto/sp-vendor-software.dto';
@@ -44,7 +53,7 @@ export class SpVendorPullService {
 
       const startTime = new Date(
         siteVendorConfig.lastSyncedAt ||
-        new Date(new Date().setMinutes(new Date().getMinutes() - 5)).toISOString(),
+          new Date(new Date().setMinutes(new Date().getMinutes() - 5)).toISOString(),
       ).toISOString();
       const endTime = new Date().toISOString();
 
@@ -102,7 +111,7 @@ export class SpVendorPullService {
 
       const startTime = new Date(
         siteVendorConfig.lastSyncedAt ||
-        new Date(new Date().setMinutes(new Date().getMinutes() - 5)).toISOString(),
+          new Date(new Date().setMinutes(new Date().getMinutes() - 5)).toISOString(),
       ).toISOString();
       const endTime = new Date().toISOString();
 
@@ -175,17 +184,19 @@ export class SpVendorPullService {
         return;
       }
 
-      this.addMeasurementTask(measurements, category as Category4SIotDeviceType, queuePattern, siteId);
+      this.addMeasurementTask(
+        measurements,
+        category as Category4SIotDeviceType,
+        queuePattern,
+        siteId,
+      );
     });
   }
 
   /**
    * Group alerts by category4S and publish to appropriate queues
    */
-  private groupAndPublishAlerts(
-    alerts: SpVendorAlertDto[],
-    siteId: string,
-  ): void {
+  private groupAndPublishAlerts(alerts: SpVendorAlertDto[], siteId: string): void {
     const alertsByCategory = new Map<string, SpVendorAlertDto[]>();
 
     alerts.forEach((alert) => {
@@ -234,8 +245,7 @@ export class SpVendorPullService {
       siteId: siteId,
     });
 
-    // TODO: add logic to update the device latest measurements
-    this.publishUpdateDeviceLatestMeasurements(measurements, siteId);
+    this.publishUpdateDeviceLatestMeasurements(measurements, siteId, category4S);
 
     this.logger.log(
       `[SERVICE] Published ${transformedMeasurements.length} measurements to ${queuePattern} for siteId: ${siteId}`,
@@ -271,8 +281,15 @@ export class SpVendorPullService {
     );
   }
 
-  private publishUpdateDeviceLatestMeasurements(measurements: SpVendorMeasurementDto[], siteId: string): void {
-    const transformedMeasurements = this.transformMeasurements(measurements);
+  private publishUpdateDeviceLatestMeasurements(
+    measurements: SpVendorMeasurementDto[],
+    siteId: string,
+    category4S: Category4SIotDeviceType,
+  ): void {
+    const transformedMeasurements = this.transformMeasurements(measurements).map((item) => ({
+      category4S,
+      ...item,
+    }));
     this.messageBroker.publish(QUEUE_MESSAGE_PATTERNS.UPDATE_DEVICE_LATEST_MEASUREMENTS, {
       type: 'update_device_latest_measurements',
       data: transformedMeasurements,
@@ -283,11 +300,11 @@ export class SpVendorPullService {
   /**
    * Transform measurements to the format expected by the insert workers
    */
-  private transformMeasurements(
-    measurements: SpVendorMeasurementDto[],
-  ): any[] {
+  private transformMeasurements(measurements: SpVendorMeasurementDto[]): any[] {
     return measurements.flatMap((measurement) => {
-      const allMeasurements: (SpVendorMeasurementFieldDto & { isAdditionalMeasurement?: boolean })[] = [
+      const allMeasurements: (SpVendorMeasurementFieldDto & {
+        isAdditionalMeasurement?: boolean;
+      })[] = [
         ...measurement.measurements,
         ...(measurement.additionalMeasurements?.map((it) => ({
           ...it,
@@ -311,10 +328,10 @@ export class SpVendorPullService {
         },
         metadata: measurement.additionalProperties
           ? {
-            coordinateSystem: measurement.additionalProperties.coordinateSystem,
-            zoneId: measurement.additionalProperties.zoneId,
-            imageUrl: measurement.additionalProperties.imageUrl,
-          }
+              coordinateSystem: measurement.additionalProperties.coordinateSystem,
+              zoneId: measurement.additionalProperties.zoneId,
+              imageUrl: measurement.additionalProperties.imageUrl,
+            }
           : undefined,
       }));
     });
@@ -323,9 +340,7 @@ export class SpVendorPullService {
   /**
    * Transform alerts to the format expected by the insert workers
    */
-  private transformAlerts(
-    alerts: SpVendorAlertDto[],
-  ): any[] {
+  private transformAlerts(alerts: SpVendorAlertDto[]): any[] {
     return alerts.map((alert) => {
       if (alert.category4S === CATEGORY_4S_SOFTWARE.E_PERMIT) {
         return alert.toEPermitAlert();
@@ -343,17 +358,20 @@ export class SpVendorPullService {
   }
 
   /**
- * Get queue pattern for category4S type
- */
+   * Get queue pattern for category4S type
+   */
   private getQueuePatternForCategory(category4S: Category4SIotDeviceType): string | null {
     const patternMap: Record<Category4SIotDeviceType, string> = {
       [CATEGORY_4S_IOT_DEVICE.AI_MONITORING]: QUEUE_MESSAGE_PATTERNS.AI_MONITORING_MEASUREMENT,
-      [CATEGORY_4S_IOT_DEVICE.SMART_MONITORING_DEVICE]: QUEUE_MESSAGE_PATTERNS.SMART_MONITORING_DEVICE_MEASUREMENT,
+      [CATEGORY_4S_IOT_DEVICE.SMART_MONITORING_DEVICE]:
+        QUEUE_MESSAGE_PATTERNS.SMART_MONITORING_DEVICE_MEASUREMENT,
       [CATEGORY_4S_IOT_DEVICE.TOWER_CRANE]: QUEUE_MESSAGE_PATTERNS.TOWER_CRANE_MEASUREMENT,
       [CATEGORY_4S_IOT_DEVICE.CONFINED_SPACE]: QUEUE_MESSAGE_PATTERNS.CONFINED_SPACE_MEASUREMENT,
       [CATEGORY_4S_IOT_DEVICE.LOCK_KEY]: QUEUE_MESSAGE_PATTERNS.LOCK_KEY_MEASUREMENT,
-      [CATEGORY_4S_IOT_DEVICE.SCAFFOLD_COUPLER]: QUEUE_MESSAGE_PATTERNS.SCAFFOLD_COUPLER_MEASUREMENT,
-      [CATEGORY_4S_IOT_DEVICE.MOBILE_PLANT_OPERATION]: QUEUE_MESSAGE_PATTERNS.MOBILE_PLANT_OPERATION_MEASUREMENT,
+      [CATEGORY_4S_IOT_DEVICE.SCAFFOLD_COUPLER]:
+        QUEUE_MESSAGE_PATTERNS.SCAFFOLD_COUPLER_MEASUREMENT,
+      [CATEGORY_4S_IOT_DEVICE.MOBILE_PLANT_OPERATION]:
+        QUEUE_MESSAGE_PATTERNS.MOBILE_PLANT_OPERATION_MEASUREMENT,
       [CATEGORY_4S_IOT_DEVICE.MEWP]: null,
       [CATEGORY_4S_IOT_DEVICE.OTHERS]: null,
     };
@@ -369,17 +387,20 @@ export class SpVendorPullService {
     const patternMap: Partial<Record<Category4SType, string | null>> = {
       // IoT Device Categories
       [CATEGORY_4S_IOT_DEVICE.AI_MONITORING]: QUEUE_MESSAGE_PATTERNS.AI_MONITORING_ALERT,
-      [CATEGORY_4S_IOT_DEVICE.SMART_MONITORING_DEVICE]: QUEUE_MESSAGE_PATTERNS.SMART_MONITORING_DEVICE_ALERT,
+      [CATEGORY_4S_IOT_DEVICE.SMART_MONITORING_DEVICE]:
+        QUEUE_MESSAGE_PATTERNS.SMART_MONITORING_DEVICE_ALERT,
       [CATEGORY_4S_IOT_DEVICE.TOWER_CRANE]: QUEUE_MESSAGE_PATTERNS.TOWER_CRANE_ALERT,
       [CATEGORY_4S_IOT_DEVICE.CONFINED_SPACE]: QUEUE_MESSAGE_PATTERNS.CONFINED_SPACE_ALERT,
       [CATEGORY_4S_IOT_DEVICE.LOCK_KEY]: QUEUE_MESSAGE_PATTERNS.LOCK_KEY_ALERT,
       [CATEGORY_4S_IOT_DEVICE.SCAFFOLD_COUPLER]: QUEUE_MESSAGE_PATTERNS.SCAFFOLD_COUPLER_ALERT,
-      [CATEGORY_4S_IOT_DEVICE.MOBILE_PLANT_OPERATION]: QUEUE_MESSAGE_PATTERNS.MOBILE_PLANT_OPERATION_ALERT,
+      [CATEGORY_4S_IOT_DEVICE.MOBILE_PLANT_OPERATION]:
+        QUEUE_MESSAGE_PATTERNS.MOBILE_PLANT_OPERATION_ALERT,
       [CATEGORY_4S_IOT_DEVICE.MEWP]: QUEUE_MESSAGE_PATTERNS.MEWP_ALERT,
       [CATEGORY_4S_IOT_DEVICE.OTHERS]: null,
       // Software Categories
       [CATEGORY_4S_SOFTWARE.E_PERMIT]: QUEUE_MESSAGE_PATTERNS.E_PERMIT_ALERT,
-      [CATEGORY_4S_SOFTWARE.DIGITALISED_TRACKING_SYSTEM]: QUEUE_MESSAGE_PATTERNS.DIGITALISED_TRACKING_SYSTEM_ALERT,
+      [CATEGORY_4S_SOFTWARE.DIGITALISED_TRACKING_SYSTEM]:
+        QUEUE_MESSAGE_PATTERNS.DIGITALISED_TRACKING_SYSTEM_ALERT,
       [CATEGORY_4S_SOFTWARE.VR_TRAINING]: null,
     };
 
@@ -399,9 +420,7 @@ export class SpVendorPullService {
     processFn: (data: SpVendorDevicesResponseDataDto, siteId: string) => void,
   ): Promise<void> {
     try {
-      this.logger.log(
-        `[SERVICE] Pulling devices for siteId: ${siteId} category4S: ${category4S}`,
-      );
+      this.logger.log(`[SERVICE] Pulling devices for siteId: ${siteId} category4S: ${category4S}`);
 
       const siteVendorConfig = await this.sitesService.getVendorKeysBySite(siteId);
       if (!siteVendorConfig) {
@@ -410,7 +429,7 @@ export class SpVendorPullService {
 
       const startTime = new Date(
         siteVendorConfig.lastSyncedAt ||
-        new Date(new Date().setMinutes(new Date().getMinutes() - 5)).toISOString(),
+          new Date(new Date().setMinutes(new Date().getMinutes() - 5)).toISOString(),
       ).toISOString();
       const endTime = new Date().toISOString();
 
@@ -450,7 +469,9 @@ export class SpVendorPullService {
         `[SERVICE] Synced ${pageNum - 1} pages of devices for siteId: ${siteId} category4S: ${category4S} from ${startTime} to ${endTime}`,
       );
     } catch (error) {
-      this.logger.error(`Failed to pull devices for siteId: ${siteId} category4S: ${category4S}: ${error.message}`);
+      this.logger.error(
+        `Failed to pull devices for siteId: ${siteId} category4S: ${category4S}: ${error.message}`,
+      );
       throw error;
     }
   }
@@ -479,7 +500,7 @@ export class SpVendorPullService {
 
       const startTime = new Date(
         siteVendorConfig.lastSyncedAt ||
-        new Date(new Date().setMinutes(new Date().getMinutes() - 5)).toISOString(),
+          new Date(new Date().setMinutes(new Date().getMinutes() - 5)).toISOString(),
       ).toISOString();
       const endTime = new Date().toISOString();
 
@@ -519,7 +540,9 @@ export class SpVendorPullService {
         `[SERVICE] Synced ${pageNum - 1} pages of software data for siteId: ${siteId} category4S: ${category4S} from ${startTime} to ${endTime}`,
       );
     } catch (error) {
-      this.logger.error(`Failed to pull software data for siteId: ${siteId} category4S: ${category4S}: ${error.message}`);
+      this.logger.error(
+        `Failed to pull software data for siteId: ${siteId} category4S: ${category4S}: ${error.message}`,
+      );
       throw error;
     }
   }

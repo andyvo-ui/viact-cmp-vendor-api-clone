@@ -3,9 +3,11 @@ import { InjectModel } from '@nestjs/sequelize';
 import { Op, Sequelize } from 'sequelize';
 
 import { MobilePlantDevice } from 'src/database/models/mobile-plant-device.model';
+import { DeviceLatestMeasurement } from 'src/database/models/device-latest-measurement.model';
 import { SitesService } from 'src/modules/sites/sites.service';
 import { PushMobilePlantDeviceDto } from '../dto/push.mobile-plant-device.param.dto';
 import { QueryMobilePlantDeviceDto } from '../dto/query.mobile-plant-device.param.dto';
+import { CATEGORY_4S_IOT_DEVICE } from 'src/common/constants/category4s.constant';
 
 /**
  * Service for managing Mobile Plant device data
@@ -170,11 +172,38 @@ export class MobilePlantDevicesService {
     const finalSortBy = sortBy && allowedSortFields.includes(sortBy) ? sortBy : 'createdAt';
     const finalSortOrder = sortOrder || 'DESC';
 
+    const measurementIncludeWhere: any = {
+      category4S: CATEGORY_4S_IOT_DEVICE.MOBILE_PLANT_OPERATION,
+    };
+
+    if (userSiteId) {
+      measurementIncludeWhere.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      measurementIncludeWhere.cicSiteId = userCicSiteId;
+    }
+
     const { rows: data, count: total } = await this.mobilePlantDeviceModel.findAndCountAll({
       where,
       limit: pageSize,
       offset,
       order: [[finalSortBy, finalSortOrder]],
+      include: [
+        {
+          model: DeviceLatestMeasurement,
+          as: 'latestMeasurements',
+          where: measurementIncludeWhere,
+          required: false,
+          attributes: [
+            'measurementType',
+            'dataType',
+            'value',
+            'unit',
+            'pushTime',
+            'observedAt',
+            'metadata',
+          ],
+        },
+      ],
     });
 
     const totalPages = Math.ceil(total / pageSize);
@@ -219,10 +248,7 @@ export class MobilePlantDevicesService {
    * Get all distinct machine types from mobile plant devices
    * Returns unique machineType values that exist in the database
    */
-  async findAllMachineTypes(
-    userSiteId?: string,
-    userCicSiteId?: number,
-  ): Promise<string[]> {
+  async findAllMachineTypes(userSiteId?: string, userCicSiteId?: number): Promise<string[]> {
     const where: any = {};
 
     if (userSiteId) {
@@ -235,9 +261,7 @@ export class MobilePlantDevicesService {
 
     const results = await this.mobilePlantDeviceModel.findAll({
       where,
-      attributes: [
-        [Sequelize.fn('DISTINCT', Sequelize.col('machineType')), 'machineType'],
-      ],
+      attributes: [[Sequelize.fn('DISTINCT', Sequelize.col('machineType')), 'machineType']],
       raw: true,
     });
 

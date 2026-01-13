@@ -47,12 +47,6 @@ export class AiMonitoringDeviceMeasurementSummaryDto {
     type: AiMonitoringMeasurementMetadataDto,
   })
   metadata?: AiMonitoringMeasurementMetadataDto;
-
-  @ApiPropertyOptional({
-    description: 'Whether this is an additional measurement',
-    example: false,
-  })
-  isAdditionalMeasurement?: boolean;
 }
 
 /**
@@ -113,7 +107,7 @@ export class AiMonitoringDeviceResponseDto {
       'Latest measurements for this device. Only one latest record is returned per unique measurementType',
     type: [AiMonitoringDeviceMeasurementSummaryDto],
   })
-  measurements?: AiMonitoringDeviceMeasurementSummaryDto[];
+  latestMeasurements?: AiMonitoringDeviceMeasurementSummaryDto[];
 
   @ApiPropertyOptional({
     description: 'Optional metadata about the device',

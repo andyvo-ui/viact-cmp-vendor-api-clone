@@ -1,4 +1,14 @@
-import { Table, Column, Model, DataType, CreatedAt, UpdatedAt, Index } from 'sequelize-typescript';
+import {
+  Table,
+  Column,
+  Model,
+  DataType,
+  CreatedAt,
+  UpdatedAt,
+  Index,
+  HasMany,
+} from 'sequelize-typescript';
+import { DeviceLatestMeasurement } from './device-latest-measurement.model';
 
 /**
  * Metadata for AI Monitoring devices
@@ -103,6 +113,14 @@ export class AiMonitoringDevice extends Model {
 
   @UpdatedAt
   updatedAt: Date;
+
+  @HasMany(() => DeviceLatestMeasurement, {
+    foreignKey: 'deviceSn',
+    sourceKey: 'deviceSn',
+    as: 'latestMeasurements',
+    constraints: false,
+  })
+  latestMeasurements?: DeviceLatestMeasurement[];
 
   /**
    * Custom JSON serialization

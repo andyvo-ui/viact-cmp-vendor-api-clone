@@ -709,7 +709,7 @@ export class SpVendorService {
             category4S: 'tower-crane',
             siteId: 'CIC_SP1',
             cicSiteId: 1,
-            deviceSn: 'TC-SN-001',
+            deviceSn: 'TC-8655078239',
             pushAt: now,
             measurements: [
               new SpVendorMeasurementFieldDto({
@@ -775,7 +775,7 @@ export class SpVendorService {
             category4S: 'lock-key',
             siteId: 'CIC_SP1',
             cicSiteId: 1,
-            deviceSn: 'LK-SN-001',
+            deviceSn: 'LK-8655078242',
             pushAt: now,
             measurements: [
               new SpVendorMeasurementFieldDto({
@@ -803,7 +803,7 @@ export class SpVendorService {
             category4S: 'scaffold-coupler',
             siteId: 'CIC_SP1',
             cicSiteId: 1,
-            deviceSn: 'SC-SN-001',
+            deviceSn: 'CS-8655078241',
             pushAt: now,
             measurements: [
               new SpVendorMeasurementFieldDto({
@@ -831,7 +831,7 @@ export class SpVendorService {
             category4S: 'mobile-plant-operation',
             siteId: 'CIC_SP1',
             cicSiteId: 1,
-            deviceSn: 'MPO-SN-001',
+            deviceSn: 'MP-8655078240',
             pushAt: now,
             measurements: [
               new SpVendorMeasurementFieldDto({

@@ -3,9 +3,11 @@ import { InjectModel } from '@nestjs/sequelize';
 import { Op, Sequelize } from 'sequelize';
 import { TowerCraneDevice } from 'src/database/models/tower-crane-device.model';
 import { TowerCraneMeasurement } from 'src/database/models/tower-crane-measurement.model';
+import { DeviceLatestMeasurement } from 'src/database/models/device-latest-measurement.model';
 import { PushTowerCraneDeviceDto } from '../dto/push.tower-crane-device.param.dto';
 import { QueryTowerCraneDeviceDto } from '../dto/query.tower-crane-device.param.dto';
 import { SitesService } from 'src/modules/sites/sites.service';
+import { CATEGORY_4S_IOT_DEVICE } from 'src/common/constants/category4s.constant';
 
 /**
  * Service for managing Tower Crane device data
@@ -164,17 +166,43 @@ export class TowerCraneDevicesService {
     }
 
     const allowedSortFields = ['createdAt', 'pushTime', 'deviceName'];
-    const sortBy = filters.sortBy && allowedSortFields.includes(filters.sortBy) ? filters.sortBy : 'createdAt';
+    const sortBy =
+      filters.sortBy && allowedSortFields.includes(filters.sortBy) ? filters.sortBy : 'createdAt';
     const sortOrder = filters.sortOrder || 'DESC';
+
+    const measurementIncludeWhere: any = {
+      category4S: CATEGORY_4S_IOT_DEVICE.TOWER_CRANE,
+    };
+
+    if (userSiteId) {
+      measurementIncludeWhere.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      measurementIncludeWhere.cicSiteId = userCicSiteId;
+    }
 
     const { rows: data, count: total } = await this.towerCraneDeviceModel.findAndCountAll({
       where,
       limit: pageSize,
       offset,
       order: [[sortBy, sortOrder]],
+      include: [
+        {
+          model: DeviceLatestMeasurement,
+          as: 'latestMeasurements',
+          where: measurementIncludeWhere,
+          required: false,
+          attributes: [
+            'measurementType',
+            'dataType',
+            'value',
+            'unit',
+            'pushTime',
+            'observedAt',
+            'metadata',
+          ],
+        },
+      ],
     });
-
-    await this.attachLatestMeasurementsToDevices(data, userSiteId, userCicSiteId);
 
     const totalPages = Math.ceil(total / pageSize);
 
@@ -185,84 +213,6 @@ export class TowerCraneDevicesService {
       pageSize,
       totalPages,
     };
-  }
-
-  /**
-   * Attach latest measurements to devices
-   */
-  private async attachLatestMeasurementsToDevices(
-    devices: TowerCraneDevice[],
-    userSiteId?: string,
-    userCicSiteId?: number,
-  ): Promise<void> {
-    const deviceSns = devices.map((device) => device.deviceSn);
-    if (deviceSns.length === 0) {
-      return;
-    }
-
-    const measurementWhere: any = {
-      deviceSn: {
-        [Op.in]: deviceSns,
-      },
-    };
-
-    if (userCicSiteId) {
-      measurementWhere.cicSiteId = userCicSiteId;
-    } else if (userSiteId) {
-      const site = await this.sitesService.findOne(userSiteId);
-      if (site?.cicSiteId) {
-        measurementWhere.cicSiteId = site.cicSiteId;
-      }
-    }
-
-    const measurements = await this.towerCraneMeasurementModel.findAll({
-      where: measurementWhere,
-      attributes: [
-        'id',
-        'cicSiteId',
-        'deviceSn',
-        'pushTime',
-        'observedAt',
-        'measurementType',
-        'dataType',
-        'value',
-        'unit',
-        'metadata',
-      ],
-      order: [['pushTime', 'DESC']],
-    });
-
-    const latestMeasurementsByDeviceSn: Record<string, any[]> = {};
-    const seenMeasurementKeys = new Set<string>();
-
-    measurements.forEach((measurement) => {
-      const deviceSn = measurement.deviceSn;
-      const measurementType = measurement.measurementType;
-      const key = `${deviceSn}|${measurementType}`;
-      if (seenMeasurementKeys.has(key)) {
-        return;
-      }
-      seenMeasurementKeys.add(key);
-
-      if (!latestMeasurementsByDeviceSn[deviceSn]) {
-        latestMeasurementsByDeviceSn[deviceSn] = [];
-      }
-
-      latestMeasurementsByDeviceSn[deviceSn].push({
-        measurementType: measurement.measurementType,
-        dataType: measurement.dataType,
-        value: measurement.value,
-        unit: measurement.unit,
-        pushTime: measurement.pushTime,
-        observedAt: measurement.observedAt,
-        metadata: measurement.metadata,
-      });
-    });
-
-    devices.forEach((device) => {
-      const measurementsForDevice = latestMeasurementsByDeviceSn[device.deviceSn] || [];
-      (device as any).setDataValue('measurements', measurementsForDevice);
-    });
   }
 
   /**
@@ -296,10 +246,7 @@ export class TowerCraneDevicesService {
    * Get all distinct machine types from tower crane devices
    * Returns unique machineType values that exist in the database
    */
-  async findAllMachineTypes(
-    userSiteId?: string,
-    userCicSiteId?: number,
-  ): Promise<string[]> {
+  async findAllMachineTypes(userSiteId?: string, userCicSiteId?: number): Promise<string[]> {
     const where: any = {};
 
     if (userSiteId) {
@@ -312,9 +259,7 @@ export class TowerCraneDevicesService {
 
     const results = await this.towerCraneDeviceModel.findAll({
       where,
-      attributes: [
-        [Sequelize.fn('DISTINCT', Sequelize.col('machineType')), 'machineType'],
-      ],
+      attributes: [[Sequelize.fn('DISTINCT', Sequelize.col('machineType')), 'machineType']],
       raw: true,
     });
 

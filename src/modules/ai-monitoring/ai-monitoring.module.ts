@@ -16,6 +16,7 @@ import { AiMonitoringMeasurementsService } from './services/ai-monitoring-measur
 import { AiMonitoringDevice } from 'src/database/models/ai-monitoring-device.model';
 import { AiMonitoringDeviceAlert } from 'src/database/models/ai-monitoring-alert.model';
 import { AiMonitoringMeasurement } from 'src/database/models/ai-monitoring-measurement.model';
+import { DeviceLatestMeasurement } from 'src/database/models/device-latest-measurement.model';
 import { AuthModule } from '../../auth/auth.module';
 import { OrganizationsModule } from '../organizations/organizations.module';
 import { SitesModule } from '../sites/sites.module';
@@ -33,6 +34,7 @@ import { SpVendorModule } from 'src/sp-vendor/sp-vendor.module';
       AiMonitoringDevice,
       AiMonitoringDeviceAlert,
       AiMonitoringMeasurement,
+      DeviceLatestMeasurement,
     ]),
     HttpModule,
     AuthModule,

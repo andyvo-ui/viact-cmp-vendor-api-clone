@@ -10,6 +10,7 @@ import { LockKeyMeasurementsService } from '../../lock-key-system/services/lock-
 import { ScaffoldCouplerMeasurementsService } from '../../scaffold-coupler-monitoring/services/scaffold-coupler-measurements.service';
 import { PushAiMonitoringMeasurementDto } from 'src/modules/ai-monitoring/dto/push.ai-monitoring-measurement.param.dto';
 import { PushMeasurementDto as SmartMonitoringPushMeasurementDto } from 'src/modules/smart-monitoring/dto/push.measurement.param.dto';
+import { LatestMeasurementsService, LatestMeasurementPayload } from './latest-measurements.service';
 
 /**
  * Service for handling unified measurement push from SP vendor
@@ -27,6 +28,7 @@ export class MeasurementsService {
     private readonly confinedSpaceMeasurementsService: ConfinedSpaceMeasurementsService,
     private readonly lockKeyMeasurementsService: LockKeyMeasurementsService,
     private readonly scaffoldCouplerMeasurementsService: ScaffoldCouplerMeasurementsService,
+    private readonly latestMeasurementsService: LatestMeasurementsService,
   ) {}
 
   /**
@@ -81,6 +83,8 @@ export class MeasurementsService {
     }
 
     await Promise.all(promises);
+
+    await this.updateLatestFromUnifiedPayload(measurements);
   }
 
   /**
@@ -281,5 +285,25 @@ export class MeasurementsService {
     );
 
     await this.scaffoldCouplerMeasurementsService.createBatch(transformedMeasurements as any);
+  }
+
+  private async updateLatestFromUnifiedPayload(measurements: PushMeasurementDto[]): Promise<void> {
+    const latestPayloads: LatestMeasurementPayload[] = measurements.flatMap((measurement) =>
+      measurement.measurements.map((item) => ({
+        siteId: measurement.siteId ?? '',
+        cicSiteId: measurement.cicSiteId,
+        deviceSn: measurement.deviceSn,
+        category4S: measurement.category4S,
+        pushTime: new Date(measurement.pushAt),
+        observedAt: item.observedAt ? new Date(item.observedAt) : null,
+        measurementType: item.metricType,
+        dataType: item.dataType,
+        value: String(item.value),
+        unit: item.unit,
+        metadata: undefined,
+      })),
+    );
+
+    await this.latestMeasurementsService.upsertLatestBatch(latestPayloads);
   }
 }

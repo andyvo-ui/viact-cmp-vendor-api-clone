@@ -3,9 +3,11 @@ import { Op } from 'sequelize';
 import { InjectModel } from '@nestjs/sequelize';
 import { AiMonitoringDevice } from 'src/database/models/ai-monitoring-device.model';
 import { AiMonitoringMeasurement } from 'src/database/models/ai-monitoring-measurement.model';
+import { DeviceLatestMeasurement } from 'src/database/models/device-latest-measurement.model';
 import { SitesService } from 'src/modules/sites/sites.service';
 import { PushAiMonitoringDeviceDto } from '../dto/push.ai-monitoring-device.param.dto';
 import { QueryAiDeviceDto } from '../dto/query.ai-device.param.dto';
+import { CATEGORY_4S_IOT_DEVICE } from 'src/common/constants/category4s.constant';
 
 /**
  * Service for managing AI Monitoring device data
@@ -131,14 +133,39 @@ export class AiMonitoringDevicesService {
       where.deviceName = { [Op.like]: `%${filters.searchName}%` };
     }
 
+    const measurementIncludeWhere: any = {
+      category4S: CATEGORY_4S_IOT_DEVICE.AI_MONITORING,
+    };
+
+    if (userSiteId) {
+      measurementIncludeWhere.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      measurementIncludeWhere.cicSiteId = userCicSiteId;
+    }
+
     const { rows: data, count: total } = await this.aiMonitoringDeviceModel.findAndCountAll({
       where,
       limit: pageSize,
       offset,
       order: [['createdAt', 'DESC']],
+      include: [
+        {
+          model: DeviceLatestMeasurement,
+          as: 'latestMeasurements',
+          where: measurementIncludeWhere,
+          required: false,
+          attributes: [
+            'measurementType',
+            'dataType',
+            'value',
+            'unit',
+            'pushTime',
+            'observedAt',
+            'metadata',
+          ],
+        },
+      ],
     });
-
-    await this.attachLatestMeasurementsToDevices(data, userSiteId, userCicSiteId);
 
     const totalPages = Math.ceil(total / pageSize);
 
@@ -149,82 +176,6 @@ export class AiMonitoringDevicesService {
       pageSize,
       totalPages,
     };
-  }
-
-  // TODO: Store the latest measurements, then include it in findAll function
-  private async attachLatestMeasurementsToDevices(
-    devices: AiMonitoringDevice[],
-    userSiteId?: string,
-    userCicSiteId?: number,
-  ): Promise<void> {
-    const deviceSns = devices.map((device) => device.deviceSn);
-    if (deviceSns.length === 0) {
-      return;
-    }
-
-    const measurementWhere: any = {
-      deviceSn: {
-        [Op.in]: deviceSns,
-      },
-    };
-
-    if (userSiteId) {
-      measurementWhere.siteId = userSiteId;
-    } else if (userCicSiteId) {
-      measurementWhere.cicSiteId = userCicSiteId;
-    }
-
-    const measurements = await this.aiMonitoringMeasurementModel.findAll({
-      where: measurementWhere,
-      attributes: [
-        'id',
-        'siteId',
-        'cicSiteId',
-        'deviceSn',
-        'pushTime',
-        'observedAt',
-        'measurementType',
-        'dataType',
-        'value',
-        'unit',
-        'metadata',
-        'isAdditionalMeasurement',
-      ],
-      order: [['pushTime', 'DESC']],
-    });
-
-    const latestMeasurementsByDeviceSn: Record<string, any[]> = {};
-    const seenMeasurementKeys = new Set<string>();
-
-    measurements.forEach((measurement) => {
-      const deviceSn = measurement.deviceSn;
-      const measurementType = measurement.measurementType;
-      const key = `${deviceSn}|${measurementType}`;
-      if (seenMeasurementKeys.has(key)) {
-        return;
-      }
-      seenMeasurementKeys.add(key);
-
-      if (!latestMeasurementsByDeviceSn[deviceSn]) {
-        latestMeasurementsByDeviceSn[deviceSn] = [];
-      }
-
-      latestMeasurementsByDeviceSn[deviceSn].push({
-        measurementType: measurement.measurementType,
-        dataType: measurement.dataType,
-        value: measurement.value,
-        unit: measurement.unit,
-        pushTime: measurement.pushTime,
-        observedAt: measurement.observedAt,
-        metadata: measurement.metadata,
-        isAdditionalMeasurement: measurement.isAdditionalMeasurement,
-      });
-    });
-
-    devices.forEach((device) => {
-      const measurementsForDevice = latestMeasurementsByDeviceSn[device.deviceSn] || [];
-      (device as any).setDataValue('measurements', measurementsForDevice);
-    });
   }
 
   /**
