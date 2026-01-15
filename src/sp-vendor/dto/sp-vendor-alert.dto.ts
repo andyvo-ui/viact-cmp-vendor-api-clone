@@ -467,6 +467,8 @@ export class SpVendorAlertDto {
       };
       metadata = {
         notifyRecipient,
+        triggerPersonnel: this.additionalProperties.triggerPersonnel,
+        imageUrl: this.additionalProperties.imageUrl,
       };
     }
 

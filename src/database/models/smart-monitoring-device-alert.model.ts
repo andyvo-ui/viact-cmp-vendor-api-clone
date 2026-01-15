@@ -1,5 +1,6 @@
-import { Table, Column, DataType, Index } from 'sequelize-typescript';
+import { Table, Column, DataType, Index, BelongsTo } from 'sequelize-typescript';
 import { BaseAlert, AlertMessage, AlertMetadata } from './base-alert.model';
+import { SmartMonitoringDevice } from './smart-monitoring-device.model';
 
 /**
  * Smart Monitoring Device Alert model
@@ -58,6 +59,13 @@ export class SmartMonitoringDeviceAlert extends BaseAlert {
     comment: 'Handle Time (ISO 8601), Required when the status is processed',
   })
   handleTime?: Date;
+
+  @BelongsTo(() => SmartMonitoringDevice, {
+    foreignKey: 'deviceSn',
+    targetKey: 'deviceSn',
+    as: 'device',
+  })
+  device?: SmartMonitoringDevice;
 }
 
 // Re-export interfaces for backward compatibility

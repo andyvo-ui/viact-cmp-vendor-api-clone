@@ -73,7 +73,10 @@ export class SmartMonitoringAlertsController {
                 name: 'Mike',
                 phone: '65460369',
               },
-              triggerPersonnel: 'Jack',
+              triggerPersonnel: {
+                id: 'W1001',
+                name: 'Jack',
+              },
               imageUrl: 'https://xxxx.jpeg',
             },
           },

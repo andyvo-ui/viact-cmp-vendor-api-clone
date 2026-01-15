@@ -115,7 +115,6 @@ export class TowerCraneAlertsService {
   }
 
   async createBatch(alerts: PushTowerCraneAlertDto[]): Promise<TowerCraneDeviceAlert[]> {
-    console.log(alerts);
     if (!Array.isArray(alerts) || alerts.length === 0) {
       throw new BadRequestException('Request body must be a non-empty array of alerts');
     }

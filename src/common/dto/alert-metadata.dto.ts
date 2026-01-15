@@ -1,7 +1,25 @@
-import { IsOptional, ValidateNested } from 'class-validator';
+import { IsOptional, IsString, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
 import { NotifyRecipientDto } from './notify-recipient.dto';
+
+export class TriggerPersonnelDto {
+  @ApiProperty({
+    description: "Trigger Personnel's ID",
+    example: 'W1001',
+  })
+  @IsString()
+  @IsOptional()
+  id?: string;
+
+  @ApiProperty({
+    description: "Trigger Personnel's Name",
+    example: 'Iris',
+  })
+  @IsString()
+  @IsOptional()
+  name?: string;
+}
 
 /**
  * Common DTO for alert metadata
@@ -22,6 +40,28 @@ export class AlertMetadataDto {
   @Type(() => NotifyRecipientDto)
   @IsOptional()
   notifyRecipient?: NotifyRecipientDto;
+
+  @ApiProperty({
+    description: 'Trigger Personnel Information',
+    type: TriggerPersonnelDto,
+    required: false,
+    example: {
+      id: 'W1001',
+      name: 'Iris',
+    },
+  })
+  @ValidateNested()
+  @Type(() => TriggerPersonnelDto)
+  @IsOptional()
+  triggerPersonnel?: TriggerPersonnelDto;
+
+
+  @ApiProperty({
+    description: 'Image URL',
+    example: 'https://xxxx.jpeg',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  imageUrl?: string;
 }
-
-

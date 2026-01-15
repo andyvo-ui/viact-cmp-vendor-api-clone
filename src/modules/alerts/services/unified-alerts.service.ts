@@ -239,7 +239,7 @@ export class UnifiedAlertsService {
                   }
                 : undefined,
               imageUrl: alert.additionalProperties.imageUrl,
-              triggerPersonnel: alert.additionalProperties.triggerPersonnel?.name,
+              triggerPersonnel: alert.additionalProperties.triggerPersonnel,
             }
           : undefined,
       };

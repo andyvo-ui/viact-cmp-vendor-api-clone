@@ -1,11 +1,11 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
+import { Op } from 'sequelize';
 import { SmartMonitoringDeviceMeasurement } from 'src/database/models/smart-monitoring-device-measurement.model';
-import { OrganizationsService } from '../../organizations/organizations.service';
 import { SmartMonitoringDevicesService } from './smart-monitoring-devices.service';
 import { SitesService } from 'src/modules/sites/sites.service';
 import { PushMeasurementDto } from '../dto/push.measurement.param.dto';
-import { PushMeasurementsBatchDto } from '../dto/push.measurements-batch.param.dto';
+import { QuerySmartMonitoringMeasurementDto } from '../dto/query.smart-monitoring-measurement.param.dto';
 
 /**
  * Service for managing Smart Monitoring Device Measurement data
@@ -16,7 +16,6 @@ export class SmartMonitoringMeasurementsService {
   constructor(
     @InjectModel(SmartMonitoringDeviceMeasurement)
     private measurementModel: typeof SmartMonitoringDeviceMeasurement,
-    private organizationsService: OrganizationsService,
     private smartMonitoringDevicesService: SmartMonitoringDevicesService,
     private sitesService: SitesService,
   ) {}
@@ -41,34 +40,8 @@ export class SmartMonitoringMeasurementsService {
   async createBatch(
     measurements: PushMeasurementDto[],
   ): Promise<SmartMonitoringDeviceMeasurement[]> {
-    // Collect all unique siteIds from the batch
-    const uniqueSiteIds = [
-      ...new Set(
-        measurements.map((dto) => dto.siteId).filter((id): id is string => id !== undefined),
-      ),
-    ];
-
-    // Collect all unique cicSiteIds from the batch (filter out undefined/null)
-    const uniqueCicSiteIds = [
-      ...new Set(
-        measurements
-          .map((dto) => dto.cicSiteId)
-          .filter((id): id is number => id !== undefined && id !== null),
-      ),
-    ];
-
     // Collect all unique deviceSns from the batch
     const uniqueDeviceSns = [...new Set(measurements.map((dto) => dto.deviceSn))];
-
-    // Validate all siteIds exist in the database
-    if (uniqueSiteIds.length > 0) {
-      await this.sitesService.validateSiteIds(uniqueSiteIds);
-    }
-
-    // Validate all cicSiteIds exist in the database if provided
-    if (uniqueCicSiteIds.length > 0) {
-      await this.sitesService.validateCicSiteIds(uniqueCicSiteIds);
-    }
 
     // Validate all deviceSns exist in the database
     if (uniqueDeviceSns.length > 0) {
@@ -81,7 +54,6 @@ export class SmartMonitoringMeasurementsService {
 
     // Flatten: each measurement item in the measurement array becomes a separate record
     const payloads: Partial<SmartMonitoringDeviceMeasurement>[] = [];
-
     measurements.forEach((dto, index) => {
       // Each item in the measurement array becomes a separate database record
       dto.measurement.forEach((measurementItem) => {
@@ -99,18 +71,7 @@ export class SmartMonitoringMeasurementsService {
         });
       });
     });
-
-    return this.measurementModel.bulkCreate(payloads, {
-      updateOnDuplicate: [
-        'measurementType',
-        'dataType',
-        'value',
-        'unit',
-        'metadata',
-        'pushTime',
-        'observedAt',
-      ],
-    });
+    return this.measurementModel.bulkCreate(payloads);
   }
 
   /**
@@ -139,5 +100,64 @@ export class SmartMonitoringMeasurementsService {
         `Invalid deviceSn(s): ${invalidDeviceSns.join(', ')}. Please ensure all deviceSns exist in the smart_monitoring_devices table.`,
       );
     }
+  }
+
+  /**
+   * Query measurements with date range, timezone support, and optional filters (deviceSn, measurementType)
+   * Returns all individual measurements (no grouping or aggregation)
+   * Filters by user's siteId or cicSiteId
+   */
+  async findAllCmp(
+    query: QuerySmartMonitoringMeasurementDto,
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<any[]> {
+    const { from, to, deviceSn, measurementType } = query;
+
+    if (!userSiteId && !userCicSiteId) {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+
+    const fromDate = new Date(from);
+    const toDate = new Date(to);
+
+    if (isNaN(fromDate.getTime()) || isNaN(toDate.getTime())) {
+      throw new BadRequestException('Invalid date format. Dates must be in ISO 8601 format');
+    }
+
+    if (fromDate >= toDate) {
+      throw new BadRequestException('from date must be before to date');
+    }
+
+    const where: any = {};
+
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    }
+
+    if (deviceSn) {
+      where.deviceSn = deviceSn;
+    }
+
+    if (measurementType) {
+      where.measurementType = measurementType;
+    }
+
+    where.observedAt = {
+      [Op.gte]: fromDate,
+      [Op.lte]: toDate,
+    };
+
+    where.observedAt[Op.not] = null;
+
+    const measurements = await this.measurementModel.findAll({
+      where,
+      order: [['observedAt', 'ASC']],
+      raw: true,
+    });
+
+    return measurements;
   }
 }

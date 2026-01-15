@@ -406,8 +406,8 @@ export class SpVendorService {
             category4S: 'smart-monitoring-device',
             siteId: 'CIC_SP1',
             cicSiteId: 1,
-            deviceSn: 'SN-SMD-001',
-            pushAt: new Date(baseTime + 1000).toISOString(),
+            deviceSn: 'SM-8655078238',
+            pushAt: new Date().toISOString(),
             alertProperties: {
               alertId: (baseTime + 1).toString(),
               alertStatus: 0,
@@ -418,7 +418,7 @@ export class SpVendorService {
                 'zh-HK': '檢測到異常體溫',
                 'zh-CN': '检测到异常体温',
               },
-              alertTime: new Date(baseTime + 1000).toISOString(),
+              alertTime: new Date().toISOString(),
               alertNum: 39.5,
             },
             additionalProperties: {
@@ -426,6 +426,10 @@ export class SpVendorService {
               notifyRecipient: {
                 name: 'John',
                 phone: '65460370',
+              },
+              triggerPersonnel: {
+                id: 'W1002',
+                name: 'Jack',
               },
             },
           }),
@@ -664,7 +668,7 @@ export class SpVendorService {
             category4S: 'smart-monitoring-device',
             siteId: 'CIC_SP1',
             cicSiteId: 1,
-            deviceSn: 'SMD-SN-001',
+            deviceSn: 'SM-8655078238',
             pushAt: now,
             measurements: [
               new SpVendorMeasurementFieldDto({

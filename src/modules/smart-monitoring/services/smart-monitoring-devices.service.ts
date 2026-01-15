@@ -2,11 +2,12 @@ import { Injectable, NotFoundException, BadRequestException, Logger } from '@nes
 import { InjectModel } from '@nestjs/sequelize';
 import { Op } from 'sequelize';
 import { SmartMonitoringDevice } from 'src/database/models/smart-monitoring-device.model';
-import { OrganizationsService } from '../../organizations/organizations.service';
+import { DeviceLatestMeasurement } from 'src/database/models/device-latest-measurement.model';
 import { SitesService } from 'src/modules/sites/sites.service';
 import { UpsertDeviceDto } from '../dto/upsert.device.param.dto';
 import { QueryDeviceDto } from '../dto/list.device.param.dto';
-import { IMessageBroker } from 'src/common/interfaces/message-broker.interface';
+import { QuerySmartMonitoringDeviceDto } from '../dto/query.smart-monitoring-device.param.dto';
+
 /**
  * Service for managing Smart Monitoring Device data
  * CIC 14.1HW-SW-001 Push devices data
@@ -18,7 +19,8 @@ export class SmartMonitoringDevicesService {
   constructor(
     @InjectModel(SmartMonitoringDevice)
     private smartMonitoringDeviceModel: typeof SmartMonitoringDevice,
-    private organizationsService: OrganizationsService,
+    @InjectModel(DeviceLatestMeasurement)
+    private deviceLatestMeasurementModel: typeof DeviceLatestMeasurement,
     private sitesService: SitesService,
   ) {}
 
@@ -180,6 +182,175 @@ export class SmartMonitoringDevicesService {
 
     if (!device) {
       throw new NotFoundException(`Smart Monitoring Device with deviceSn '${deviceSn}' not found`);
+    }
+
+    return device;
+  }
+
+  /**
+   * Query devices with site-based filtering, pagination, search, onlineStatus filtering, and sorting
+   * Filters by user's siteId or cicSiteId
+   */
+  async findAllCmp(
+    query: QuerySmartMonitoringDeviceDto,
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<{
+    data: SmartMonitoringDevice[];
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  }> {
+    const { page = 1, pageSize = 20, ...filters } = query;
+    const offset = (page - 1) * pageSize;
+
+    const where: any = {};
+
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    } else {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+
+    if (filters.keyword) {
+      const keyword = filters.keyword.trim();
+      if (keyword) {
+        where[Op.or] = [
+          { deviceName: { [Op.like]: `%${keyword}%` } },
+          { deviceSn: { [Op.like]: `%${keyword}%` } },
+        ];
+      }
+    }
+
+    const order: any[] = [];
+    if (filters.sortBy) {
+      const validSortFields = ['createdAt', 'pushTime', 'deviceName'];
+      if (validSortFields.includes(filters.sortBy)) {
+        const sortOrder = filters.sortOrder || 'DESC';
+        order.push([filters.sortBy, sortOrder]);
+      }
+    }
+    if (order.length === 0) {
+      order.push(['createdAt', 'DESC']);
+    }
+
+    const includeOptions: any[] = [
+      {
+        model: DeviceLatestMeasurement,
+        as: 'latestMeasurements',
+        attributes: [
+          'measurementType',
+          'dataType',
+          'value',
+          'unit',
+          'pushTime',
+          'observedAt',
+          'metadata',
+        ],
+      },
+      {
+        model: DeviceLatestMeasurement,
+        as: 'deviceStatus',
+        required: filters.onlineStatus == 'true' ? true : false,
+        where: {
+          measurementType: 'onlineStatus',
+          value: filters.onlineStatus == 'true' ? 'true' : { [Op.not]: ['true'] },
+        },
+        attributes: ['measurementType', 'value'],
+      },
+    ];
+
+    const { rows: data, count: total } = await this.smartMonitoringDeviceModel.findAndCountAll({
+      where: {
+        ...where,
+      },
+      limit: pageSize,
+      offset,
+      order,
+      include: includeOptions,
+      distinct: true,
+    });
+
+    const totalPages = Math.ceil(total / pageSize);
+
+    return {
+      data,
+      total,
+      page,
+      pageSize,
+      totalPages,
+    };
+  }
+
+  /**
+   * Find a single device by ID with site-based filtering
+   */
+  async findOneCmp(
+    id: number,
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<SmartMonitoringDevice> {
+    const where: any = { id };
+
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    } else {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+
+    const device = await this.smartMonitoringDeviceModel.findOne({ where });
+
+    if (!device) {
+      throw new NotFoundException(`Device with id ${id} not found`);
+    }
+
+    return device;
+  }
+
+  /**
+   * Find a single device by deviceSn with site-based filtering and latest measurements
+   */
+  async findByDeviceSnCmp(
+    deviceSn: string,
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<SmartMonitoringDevice> {
+    const where: any = { deviceSn };
+
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    } else {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+
+    const device = await this.smartMonitoringDeviceModel.findOne({
+      where,
+      include: [
+        {
+          model: DeviceLatestMeasurement,
+          as: 'latestMeasurements',
+          attributes: [
+            'measurementType',
+            'dataType',
+            'value',
+            'unit',
+            'pushTime',
+            'observedAt',
+            'metadata',
+          ],
+        },
+      ],
+    });
+
+    if (!device) {
+      throw new NotFoundException(`Device with deviceSn '${deviceSn}' not found`);
     }
 
     return device;
