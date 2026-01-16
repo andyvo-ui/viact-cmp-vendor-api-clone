@@ -1,8 +1,9 @@
-import { Table, Column, DataType } from 'sequelize-typescript';
+import { Table, Column, DataType, BelongsTo } from 'sequelize-typescript';
 import { LockKeyAlertType } from 'src/modules/lock-key-system/enums/alert-type.enum';
 import { AlertLevel } from 'src/common/enums/alert-level.enum';
 import { AlertStatus } from 'src/common/enums/alert-status.enum';
 import { BaseAlert, AlertMessage, AlertMetadata } from './base-alert.model';
+import { LockKeyDevice } from './lock-key-device.model';
 
 /**
  * Lock & Key Alert model - CIC 19.3HW-ELK-003 Push alerts data
@@ -37,6 +38,14 @@ export class LockKeyAlert extends BaseAlert {
     comment: 'Handle Time (ISO 8601) - when alert was processed',
   })
   handleTime: Date;
+
+  @BelongsTo(() => LockKeyDevice, {
+    foreignKey: 'deviceSn',
+    targetKey: 'deviceSn',
+    as: 'device',
+    constraints: false,
+  })
+  device?: LockKeyDevice;
 }
 
 // Re-export interfaces for backward compatibility

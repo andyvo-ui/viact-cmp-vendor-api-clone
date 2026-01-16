@@ -490,8 +490,8 @@ export class SpVendorService {
             category4S: 'lock-key',
             siteId: 'CIC_SP1',
             cicSiteId: 1,
-            deviceSn: 'LK-001',
-            pushAt: new Date(baseTime + 4000).toISOString(),
+            deviceSn: 'LK-8655078242',
+            pushAt: new Date().toISOString(),
             alertProperties: {
               alertId: (baseTime + 4).toString(),
               alertStatus: 0,
@@ -502,7 +502,7 @@ export class SpVendorService {
                 'zh-HK': '未經授權的訪問嘗試',
                 'zh-CN': '未经授权的访问尝试',
               },
-              alertTime: new Date(baseTime + 4000).toISOString(),
+              alertTime: new Date().toISOString(),
             },
           }),
           // Scaffold Coupler Alert
@@ -637,7 +637,7 @@ export class SpVendorService {
   }
 
   mockGetMeasurements(): Promise<SpVendorMeasurementsResponseDto> {
-    const now = new Date().toLocaleString('en-US', { timeZone: 'Asia/Hong_Kong' });
+    const now = new Date().toISOString();
     return Promise.resolve({
       code: 10000,
       msg: 'success',
@@ -783,10 +783,24 @@ export class SpVendorService {
             pushAt: now,
             measurements: [
               new SpVendorMeasurementFieldDto({
-                metricType: 'lockStatus',
+                metricType: 'lockEvent',
                 dataType: 'string',
                 value: 'locked',
                 unit: '',
+                observedAt: now,
+              }),
+              new SpVendorMeasurementFieldDto({
+                metricType: 'battery',
+                dataType: 'number',
+                value: 85,
+                unit: '%',
+                observedAt: now,
+              }),
+              new SpVendorMeasurementFieldDto({
+                metricType: 'signalStrength',
+                dataType: 'number',
+                value: 85,
+                unit: '%',
                 observedAt: now,
               }),
               new SpVendorMeasurementFieldDto({
@@ -794,6 +808,16 @@ export class SpVendorService {
                 dataType: 'boolean',
                 value: true,
                 unit: '',
+                observedAt: now,
+              }),
+              new SpVendorMeasurementFieldDto({
+                metricType: 'location',
+                dataType: 'number',
+                value: {
+                  longitude: '137.4554',
+                  latitude: '28.7887',
+                },
+                unit: '{lat, long}',
                 observedAt: now,
               }),
             ],

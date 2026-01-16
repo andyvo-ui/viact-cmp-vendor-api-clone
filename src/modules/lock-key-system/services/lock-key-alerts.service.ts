@@ -1,11 +1,14 @@
 import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
+import { Op, Sequelize } from 'sequelize';
 import { LockKeyAlert } from 'src/database/models/lock-key-alert.model';
+import { LockKeyDevice } from 'src/database/models/lock-key-device.model';
 import { PushAlertDto } from '../dto/push.alert.param.dto';
 import { UpdateAlertHandlingStatusDto } from 'src/common/dto/update.alert-handling-status.param.dto';
 import { AlertStatus } from 'src/common/enums/alert-status.enum';
 import { SitesService } from '../../sites/sites.service';
 import { LockKeyDevicesService } from './lock-key-devices.service';
+import { QueryLockKeyAlertDto } from '../dto/query.lock-key-alert.param.dto';
 
 /**
  * Service for managing Lock & Key Alert data
@@ -18,6 +21,8 @@ export class LockKeyAlertsService {
   constructor(
     @InjectModel(LockKeyAlert)
     private alertModel: typeof LockKeyAlert,
+    @InjectModel(LockKeyDevice)
+    private deviceModel: typeof LockKeyDevice,
     private sitesService: SitesService,
     private lockKeyDevicesService: LockKeyDevicesService,
   ) {}
@@ -138,6 +143,139 @@ export class LockKeyAlertsService {
     }
 
     return results;
+  }
+
+  /**
+   * Query alerts with site-based filtering, pagination, search, and multiple value filters
+   * Filters by user's siteId or cicSiteId
+   */
+  async findAllCmp(
+    query: QueryLockKeyAlertDto,
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<{
+    data: LockKeyAlert[];
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  }> {
+    const { page = 1, pageSize = 20, ...filters } = query;
+    const offset = (page - 1) * pageSize;
+
+    const where: any = {};
+
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    } else {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+
+    if (filters.deviceSn) {
+      const deviceSnValues = filters.deviceSn.split(',').map((sn) => sn.trim()).filter((sn) => sn);
+      if (deviceSnValues.length === 1) {
+        where.deviceSn = deviceSnValues[0];
+      } else if (deviceSnValues.length > 1) {
+        where.deviceSn = { [Op.in]: deviceSnValues };
+      }
+    }
+
+    if (filters.alertType) {
+      const alertTypeValues = filters.alertType.split(',').map((type) => type.trim()).filter((type) => type);
+      if (alertTypeValues.length === 1) {
+        where.alertType = alertTypeValues[0];
+      } else if (alertTypeValues.length > 1) {
+        where.alertType = { [Op.in]: alertTypeValues };
+      }
+    }
+
+    if (filters.startDate || filters.endDate) {
+      where.alertTime = {};
+      if (filters.startDate) {
+        where.alertTime[Op.gte] = new Date(filters.startDate);
+      }
+      if (filters.endDate) {
+        where.alertTime[Op.lte] = new Date(filters.endDate);
+      }
+    }
+
+    if (filters.keyword) {
+      const keyword = filters.keyword.trim();
+      if (keyword) {
+        const escapedKeyword = keyword.replace(/%/g, '\\%').replace(/_/g, '\\_');
+        const sequelize = this.alertModel.sequelize;
+        const escapedJsonKeyword = sequelize?.escape(`%${escapedKeyword}%`) || `'%${escapedKeyword.replace(/'/g, "''")}%'`;
+        where[Op.or] = [
+          { alertId: { [Op.like]: `%${escapedKeyword}%` } },
+          { deviceSn: { [Op.like]: `%${escapedKeyword}%` } },
+          { alertType: { [Op.like]: `%${escapedKeyword}%` } },
+          Sequelize.literal(
+            `JSON_SEARCH(alertMessage, 'one', ${escapedJsonKeyword}, NULL, '$.*') IS NOT NULL`,
+          ),
+        ];
+      }
+    }
+
+    const { rows: data, count: total } = await this.alertModel.findAndCountAll({
+      where,
+      include: [
+        {
+          model: LockKeyDevice,
+          as: 'device',
+          attributes: ['id', 'deviceName'],
+          required: false,
+        },
+      ],
+      limit: pageSize,
+      offset,
+      order: [['alertTime', 'DESC']],
+    });
+
+    const totalPages = Math.ceil(total / pageSize);
+
+    return {
+      data,
+      total,
+      page,
+      pageSize,
+      totalPages,
+    };
+  }
+
+  /**
+   * Get all distinct alert types from lock key alerts
+   * Returns unique alertType values that exist in the database
+   */
+  async findAllAlertTypes(
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<string[]> {
+    const where: any = {};
+
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    } else {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+
+    const results = await this.alertModel.findAll({
+      where,
+      attributes: [
+        [Sequelize.fn('DISTINCT', Sequelize.col('alertType')), 'alertType'],
+      ],
+      raw: true,
+    });
+
+    const alertTypes = results
+      .map((result: any) => result.alertType)
+      .filter((type: string | null | undefined) => type != null && type !== '')
+      .sort();
+
+    return alertTypes;
   }
 }
 

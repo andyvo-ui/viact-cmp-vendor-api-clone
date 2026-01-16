@@ -1,7 +1,8 @@
-import { Table, Column, Model, DataType, CreatedAt, UpdatedAt, Index } from 'sequelize-typescript';
+import { Table, Column, Model, DataType, CreatedAt, UpdatedAt, Index, HasMany } from 'sequelize-typescript';
 import { LocationType } from 'src/modules/lock-key-system/enums/location-type.enum';
 import { LockType } from 'src/modules/lock-key-system/enums/lock-type.enum';
 import { LockState } from 'src/modules/lock-key-system/enums/lock-state.enum';
+import { DeviceLatestMeasurement } from './device-latest-measurement.model';
 
 /**
  * Metadata for lock & key device
@@ -113,6 +114,14 @@ export class LockKeyDevice extends Model {
 
   @UpdatedAt
   updatedAt: Date;
+
+  @HasMany(() => DeviceLatestMeasurement, {
+    foreignKey: 'deviceSn',
+    sourceKey: 'deviceSn',
+    as: 'latestMeasurements',
+    constraints: false,
+  })
+  latestMeasurements?: DeviceLatestMeasurement[];
 
   /**
    * Custom JSON serialization

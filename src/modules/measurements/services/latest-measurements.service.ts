@@ -26,7 +26,7 @@ export class LatestMeasurementsService {
   ) {}
 
   async upsertLatestBatch(latestDtos: LatestMeasurementPayload[]): Promise<void> {
-=    if (!Array.isArray(latestDtos) || latestDtos.length === 0) {
+    if (!Array.isArray(latestDtos) || latestDtos.length === 0) {
       return;
     }
 
