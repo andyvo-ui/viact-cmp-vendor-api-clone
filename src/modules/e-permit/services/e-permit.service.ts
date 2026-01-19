@@ -1,8 +1,10 @@
 import { Injectable, BadRequestException, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
+import { Op } from 'sequelize';
 import { EPermit } from 'src/database/models/e-permit.model';
 import { SitesService } from '../../sites/sites.service';
 import { UpsertEPermitDto } from '../dto/upsert-e-permit.dto';
+import { QueryEPermitDto } from '../dto/query.e-permit.param.dto';
 
 /**
  * Service for managing E-Permit data
@@ -169,5 +171,81 @@ export class EPermitService {
     this.logger.log(`Successfully deleted ${deletedCount} e-permit(s)`);
 
     return { deletedCount };
+  }
+
+  /**
+   * Query e-permits with site-based filtering and pagination
+   * Filters by user's siteId or cicSiteId
+   */
+  async findAll(
+    query: QueryEPermitDto,
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<{
+    data: EPermit[];
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  }> {
+    const { page = 1, pageSize = 20, ...filters } = query;
+    const offset = (page - 1) * pageSize;
+
+    const where: any = {};
+
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    } else {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+
+    const statusFilter = filters.permitStatus || filters.status;
+    if (statusFilter !== undefined) {
+      const statusValues = statusFilter
+        .split(',')
+        .map((status) => status.trim())
+        .filter((status) => status)
+        .map((status) => parseInt(status, 10))
+        .filter((status) => !isNaN(status) && status >= 1 && status <= 5);
+      if (statusValues.length === 1) {
+        where.status = statusValues[0];
+      } else if (statusValues.length > 1) {
+        where.status = { [Op.in]: statusValues };
+      }
+    }
+
+    if (filters.keyword) {
+      const escapedKeyword = filters.keyword.replace(/%/g, '\\%').replace(/_/g, '\\_');
+      const keywordLike = `%${escapedKeyword}%`;
+      where[Op.or] = [
+        { epermitId: { [Op.like]: keywordLike } },
+        { epermitName: { [Op.like]: keywordLike } },
+      ];
+    }
+
+    const allowedSortFields = ['createdAt', 'expirationTime', 'createTime', 'epermitName'];
+    const finalSortBy = filters.sortBy && allowedSortFields.includes(filters.sortBy) ? filters.sortBy : 'createdAt';
+    const finalSortOrder = filters.sortOrder || 'DESC';
+
+    const queryOptions: any = {
+      where,
+      limit: pageSize,
+      offset,
+      order: [[finalSortBy, finalSortOrder]],
+    };
+
+    const { rows: data, count: total } = await this.ePermitModel.findAndCountAll(queryOptions);
+
+    const totalPages = Math.ceil(total / pageSize);
+
+    return {
+      data,
+      total,
+      page,
+      pageSize,
+      totalPages,
+    };
   }
 }

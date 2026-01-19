@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
 import { EPermitController } from './controllers/e-permit.controller';
+import { EPermitCmpController } from './controllers/e-permit.cmp.controller';
+import { EPermitAlertsCmpController } from './controllers/e-permit-alerts.cmp.controller';
 import { EPermitInsertWorker } from './controllers/e-permit.insert.worker';
 import { EPermitPullWorker } from './controllers/e-permit.pull.worker';
 import { EPermitService } from './services/e-permit.service';
@@ -27,7 +29,13 @@ import { SpVendorModule } from 'src/sp-vendor/sp-vendor.module';
     MessagingModule,
     SpVendorModule,
   ],
-  controllers: [EPermitController, EPermitInsertWorker, EPermitPullWorker],
+  controllers: [
+    EPermitController,
+    EPermitCmpController,
+    EPermitAlertsCmpController,
+    EPermitInsertWorker,
+    EPermitPullWorker,
+  ],
   providers: [EPermitService, EPermitAlertsService],
   exports: [EPermitService, EPermitAlertsService],
 })

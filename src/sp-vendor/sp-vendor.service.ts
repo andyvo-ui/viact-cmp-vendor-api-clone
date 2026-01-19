@@ -558,19 +558,19 @@ export class SpVendorService {
             category4S: 'e-permit',
             siteId: 'CIC_SP1',
             cicSiteId: 1,
-            deviceSn: '8403438443',
-            pushAt: new Date(baseTime + 7000).toISOString(),
+            deviceSn: 'EP-8655078246',
+            pushAt: new Date().toISOString(),
             alertProperties: {
               alertId: (baseTime + 7).toString(),
               alertStatus: 0,
-              alertType: 'permit-expiring-soon',
+              alertType: 'expired',
               alertLevel: 1,
               alertMessage: {
-                'en-HK': 'Permit expiring in 2 hours',
-                'zh-HK': '許可證將於2小時後到期',
-                'zh-CN': '许可证将于2小时后到期',
+                'en-HK': 'Permit expired',
+                'zh-HK': '許可證已過期',
+                'zh-CN': '许可证已过期',
               },
-              alertTime: new Date(baseTime + 7000).toISOString(),
+              alertTime: new Date().toISOString(),
             },
             additionalProperties: {
               notifyRecipient: {
