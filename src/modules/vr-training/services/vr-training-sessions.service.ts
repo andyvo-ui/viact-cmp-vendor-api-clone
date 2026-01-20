@@ -1,8 +1,10 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
+import { Op } from 'sequelize';
 import { VrSafetyTrainingSession } from 'src/database/models/vr-safety-training-session.model';
 import { SitesService } from '../../sites/sites.service';
 import { PushVrTrainingSessionDto } from '../dto/push.vr-training-session.dto';
+import { QueryVrTrainingSessionDto } from '../dto/query.vr-training-session.param.dto';
 
 @Injectable()
 export class VrTrainingSessionsService {
@@ -66,5 +68,62 @@ export class VrTrainingSessionsService {
       where: { trainingId: trainingIds, siteId, cicSiteId },
     });
     return deletedCount;
+  }
+
+  async findAllCmp(
+    query: QueryVrTrainingSessionDto,
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<VrSafetyTrainingSession[]> {
+    const { keyword, trainingType } = query;
+    if (!userSiteId && !userCicSiteId) {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+    const where: any = {};
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    }
+    if (typeof trainingType === 'number') {
+      where.trainingType = trainingType;
+    }
+    if (keyword) {
+      const escapedKeyword = keyword.replace(/%/g, '\\%').replace(/_/g, '\\_');
+      const keywordLike = `%${escapedKeyword}%`;
+      where[Op.or] = [
+        { trainingId: { [Op.like]: keywordLike } },
+        { trainingName: { [Op.like]: keywordLike } },
+        { processorName: { [Op.like]: keywordLike } },
+      ];
+    }
+    const sessions = await this.sessionModel.findAll({
+      where,
+      order: [['createdAt', 'DESC']],
+    });
+    return sessions;
+  }
+
+  async findAllTrainingTypesCmp(
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<number[]> {
+    if (!userSiteId && !userCicSiteId) {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+    const where: any = {};
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    }
+    const records = await this.sessionModel.findAll({
+      where,
+      attributes: ['trainingType'],
+      group: ['trainingType'],
+      order: [['trainingType', 'ASC']],
+      raw: true,
+    });
+    return records.map((record: { trainingType: number }) => record.trainingType);
   }
 }
