@@ -1,7 +1,8 @@
-import { Table, Column, DataType } from 'sequelize-typescript';
+import { Table, Column, DataType, BelongsTo } from 'sequelize-typescript';
 import { AlertLevel } from 'src/common/enums/alert-level.enum';
 import { AlertStatus } from 'src/common/enums/alert-status.enum';
 import { BaseAlert, AlertMessage, AlertMetadata } from './base-alert.model';
+import { ScaffoldCouplerDevice } from './scaffold-coupler-device.model';
 
 /**
  * Scaffold Coupler Alert model
@@ -38,6 +39,14 @@ export class ScaffoldCouplerAlert extends BaseAlert {
     comment: 'Handle Time (ISO 8601) - when alert was processed',
   })
   handleTime: Date;
+
+  @BelongsTo(() => ScaffoldCouplerDevice, {
+    foreignKey: 'deviceSn',
+    targetKey: 'deviceSn',
+    as: 'device',
+    constraints: false,
+  })
+  device?: ScaffoldCouplerDevice;
 }
 
 // Re-export interfaces for backward compatibility

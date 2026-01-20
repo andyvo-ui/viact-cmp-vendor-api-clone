@@ -300,6 +300,10 @@ export class SpVendorService {
               direction: 'south',
             },
             additionalProperties: {
+              locationDesc: 'Building A, Floor 3, Room 301',
+              locationUrl: 'https://xxxx.jpeg',
+              planX: '15.5',
+              planY: '30.2',
               remark: 'this is a scaffold coupler monitoring device',
             },
           }),
@@ -510,8 +514,8 @@ export class SpVendorService {
             category4S: 'scaffold-coupler',
             siteId: 'CIC_SP1',
             cicSiteId: 1,
-            deviceSn: 'SC-001',
-            pushAt: new Date(baseTime + 5000).toISOString(),
+            deviceSn: 'SC-8655078243',
+            pushAt: new Date().toISOString(),
             alertProperties: {
               alertId: (baseTime + 5).toString(),
               alertStatus: 0,
@@ -522,7 +526,13 @@ export class SpVendorService {
                 'zh-HK': '檢測到鬆動的腳手架連接',
                 'zh-CN': '检测到松动的脚手架连接',
               },
-              alertTime: new Date(baseTime + 5000).toISOString(),
+              alertTime: new Date().toISOString(),
+            },
+            additionalProperties: {
+              notifyRecipient: {
+                name: 'Mike',
+                phone: '65460369',
+              },
             },
           }),
           // Mobile Plant Operation Alert
@@ -831,7 +841,7 @@ export class SpVendorService {
             category4S: 'scaffold-coupler',
             siteId: 'CIC_SP1',
             cicSiteId: 1,
-            deviceSn: 'CS-8655078241',
+            deviceSn: 'SC-8655078243',
             pushAt: now,
             measurements: [
               new SpVendorMeasurementFieldDto({
@@ -844,7 +854,7 @@ export class SpVendorService {
               new SpVendorMeasurementFieldDto({
                 metricType: 'onlineStatus',
                 dataType: 'boolean',
-                value: false,
+                value: true,
                 unit: '',
                 observedAt: now,
               }),

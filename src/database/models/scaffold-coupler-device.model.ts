@@ -6,7 +6,9 @@ import {
   CreatedAt,
   UpdatedAt,
   Index,
+  HasMany,
 } from 'sequelize-typescript';
+import { DeviceLatestMeasurement } from './device-latest-measurement.model';
 
 /**
  * Scaffold Coupler Device model
@@ -105,6 +107,14 @@ export class ScaffoldCouplerDevice extends Model {
 
   @UpdatedAt
   updatedAt: Date;
+
+  @HasMany(() => DeviceLatestMeasurement, {
+    foreignKey: 'deviceSn',
+    sourceKey: 'deviceSn',
+    as: 'latestMeasurements',
+    constraints: false,
+  })
+  latestMeasurements?: DeviceLatestMeasurement[];
 }
 
 
