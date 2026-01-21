@@ -995,7 +995,7 @@ export class SpVendorService {
           entryDate: '2023-11-19T12:00:00+08:00',
           departureDate: '2023-11-19T12:00:00+08:00',
           checkStatus: 1,
-          imageUrl: 'http://example.com/image.jpg',
+          imageUrl: 'https://customindz-shinobi.s3.ap-southeast-1.amazonaws.com/fd7b60ee-919d-4be4-ac53-b854190aedfc.png',
           model: 'DGA402',
           safeLoad: '27.82T',
           brand: 'Makita',
@@ -1015,7 +1015,7 @@ export class SpVendorService {
           qrCode: '403483984',
           size: '10m',
           locationDesc: 'The second floor 204',
-          operationManual: 'https://example.com/operation-manual.pdf',
+          operationManual: 'https://customindz-shinobi.s3.ap-southeast-1.amazonaws.com/fd7b60ee-919d-4be4-ac53-b854190aedfc.png',
           remark: 'this is a digital tracking system device',
         },
       });

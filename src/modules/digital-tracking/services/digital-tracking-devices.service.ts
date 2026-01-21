@@ -1,9 +1,11 @@
 import { Injectable, BadRequestException, NotFoundException, Logger, Inject } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
+import { Op } from 'sequelize';
 import { DigitalTrackingDevice } from 'src/database/models/digital-tracking-device.model';
 import { SitesService } from 'src/modules/sites/sites.service';
 import { UpsertDigitalTrackingDeviceDto } from 'src/modules/digital-tracking/dto/upsert.digital-tracking-device.param.dto';
 import { IMessageBroker } from 'src/common/interfaces/message-broker.interface';
+import { QueryDigitalTrackingDeviceDto } from 'src/modules/digital-tracking/dto/query.digital-tracking-device.param.dto';
 
 /**
  * Service for managing Digital Tracking System device data
@@ -19,7 +21,7 @@ export class DigitalTrackingDevicesService {
     private readonly sitesService: SitesService,
     @Inject('MESSAGE_BROKER')
     private readonly messageBroker: IMessageBroker,
-  ) {}
+  ) { }
 
   /**
    * Batch upsert Digital Tracking System devices using bulkInsert for better performance.
@@ -141,5 +143,129 @@ export class DigitalTrackingDevicesService {
     if (result === 0) {
       throw new NotFoundException('Device not found');
     }
+  }
+
+  /**
+   * Query Digital Tracking devices with site-based filtering, pagination, search and status filters
+   * Filters by user's siteId or cicSiteId
+   */
+  async findAllCmp(
+    query: QueryDigitalTrackingDeviceDto,
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<{
+    data: DigitalTrackingDevice[];
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  }> {
+    const { page = 1, pageSize = 20, ...filters } = query;
+    const offset = (page - 1) * pageSize;
+
+    const where: any = {};
+
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    } else {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+
+    if (filters.keyword) {
+      const keyword = filters.keyword.trim();
+      if (keyword) {
+        where[Op.or] = [
+          { deviceSn: { [Op.like]: `%${keyword}%` } },
+          { machineId: { [Op.like]: `%${keyword}%` } },
+          { model: { [Op.like]: `%${keyword}%` } },
+          { brand: { [Op.like]: `%${keyword}%` } },
+        ];
+      }
+    }
+
+    if (filters.status !== undefined) {
+      where.status = filters.status;
+    }
+
+    if (filters.certificateStatus !== undefined) {
+      where.certificateStatus = filters.certificateStatus;
+    }
+
+    const order: any[] = [];
+    if (filters.sortBy) {
+      const validSortFields = [
+        'createdAt',
+        'entryDate',
+        'departureDate',
+        'manufacturerDate',
+        'createTime',
+        'deviceSn',
+        'machineId',
+        'model',
+        'brand',
+        'voltage',
+        'manufacturer',
+        'certificateNumber',
+        'certificateStartDate',
+        'certificateEndDate',
+        'certificateStatus',
+        'inspectorId',
+        'inspectorName',
+        'creator',
+      ];
+      if (validSortFields.includes(filters.sortBy)) {
+        const sortOrder = filters.sortOrder || 'DESC';
+        order.push([filters.sortBy, sortOrder]);
+      }
+    }
+    if (order.length === 0) {
+      order.push(['createdAt', 'DESC']);
+    }
+
+    const { rows: data, count: total } = await this.deviceModel.findAndCountAll({
+      where,
+      limit: pageSize,
+      offset,
+      order,
+    });
+
+    const totalPages = Math.ceil(total / pageSize);
+
+    return {
+      data,
+      total,
+      page,
+      pageSize,
+      totalPages,
+    };
+  }
+
+  /**
+   * Find a single Digital Tracking device by deviceSn with site-based filtering
+   */
+  async findByDeviceSnCmp(
+    deviceSn: string,
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<DigitalTrackingDevice> {
+    const where: any = { deviceSn };
+
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    } else {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+
+    const device = await this.deviceModel.findOne({ where });
+
+    if (!device) {
+      throw new NotFoundException(`Digital Tracking device with deviceSn '${deviceSn}' not found`);
+    }
+
+    return device;
   }
 }

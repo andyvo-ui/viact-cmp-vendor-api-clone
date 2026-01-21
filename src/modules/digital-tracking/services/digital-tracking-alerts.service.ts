@@ -1,11 +1,13 @@
 import { Injectable, BadRequestException, NotFoundException, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
+import { Op, Sequelize } from 'sequelize';
 import { DigitalTrackingAlert } from 'src/database/models/digital-tracking-alert.model';
 import { PushDigitalTrackingAlertDto } from '../dto/push.digital-tracking-alert.dto';
 import { UpdateAlertHandlingStatusDto } from 'src/common/dto/update.alert-handling-status.param.dto';
 import { AlertStatus } from 'src/common/enums/alert-status.enum';
 import { SitesService } from 'src/modules/sites/sites.service';
 import { DigitalTrackingDevicesService } from './digital-tracking-devices.service';
+import { QueryDigitalTrackingAlertDto } from '../dto/query.digital-tracking-alert.param.dto';
 
 /**
  * Service for managing Digital Tracking Alert data
@@ -132,5 +134,104 @@ export class DigitalTrackingAlertsService {
     }
 
     return results;
+  }
+
+  /**
+   * Query Digital Tracking alerts with site-based filtering, pagination, search, and multiple value filters
+   * Filters by user's siteId or cicSiteId
+   */
+  async findAllCmp(
+    query: QueryDigitalTrackingAlertDto,
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<{
+    data: DigitalTrackingAlert[];
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  }> {
+    const { page = 1, pageSize = 20, ...filters } = query;
+    const offset = (page - 1) * pageSize;
+
+    const where: any = {};
+
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    } else {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+
+    if (filters.deviceSn) {
+      const deviceSnValues = filters.deviceSn
+        .split(',')
+        .map((sn) => sn.trim())
+        .filter((sn) => sn);
+      if (deviceSnValues.length === 1) {
+        where.deviceSn = deviceSnValues[0];
+      } else if (deviceSnValues.length > 1) {
+        where.deviceSn = { [Op.in]: deviceSnValues };
+      }
+    }
+
+    if (filters.alertType) {
+      const alertTypeValues = filters.alertType
+        .split(',')
+        .map((type) => type.trim())
+        .filter((type) => type);
+      if (alertTypeValues.length === 1) {
+        where.alertType = alertTypeValues[0];
+      } else if (alertTypeValues.length > 1) {
+        where.alertType = { [Op.in]: alertTypeValues };
+      }
+    }
+
+    if (filters.from || filters.to) {
+      where.alertTime = {};
+      if (filters.from) {
+        where.alertTime[Op.gte] = new Date(filters.from);
+      }
+      if (filters.to) {
+        where.alertTime[Op.lte] = new Date(filters.to);
+      }
+    }
+
+    if (filters.keyword) {
+      const keyword = filters.keyword.trim();
+      if (keyword) {
+        const escapedKeyword = keyword.replace(/%/g, '\\%').replace(/_/g, '\\_');
+        const sequelize = this.alertModel.sequelize;
+        const escapedJsonKeyword =
+          sequelize?.escape(`%${escapedKeyword}%`) ||
+          `'%${escapedKeyword.replace(/'/g, "''")}%'`;
+        where[Op.or] = [
+          { alertId: { [Op.like]: `%${escapedKeyword}%` } },
+          { deviceSn: { [Op.like]: `%${escapedKeyword}%` } },
+          { alertType: { [Op.like]: `%${escapedKeyword}%` } },
+          Sequelize.literal(
+            `JSON_SEARCH(alertMessage, 'one', ${escapedJsonKeyword}, NULL, '$.*') IS NOT NULL`,
+          ),
+        ];
+      }
+    }
+
+    const { rows: data, count: total } = await this.alertModel.findAndCountAll({
+      where,
+      limit: pageSize,
+      offset,
+      order: [['alertTime', 'DESC']],
+    });
+
+    const totalPages = Math.ceil(total / pageSize);
+
+    return {
+      data,
+      total,
+      page,
+      pageSize,
+      totalPages,
+    };
   }
 }
