@@ -1,7 +1,4 @@
 import { Table, Column, DataType } from 'sequelize-typescript';
-import { AlertLevel } from 'src/common/enums/alert-level.enum';
-import { AlertStatus } from 'src/common/enums/alert-status.enum';
-import { MewpAlertType } from 'src/modules/mewp-sgd/enums/mewp-alert-type.enum';
 import { BaseAlert, AlertMessage, AlertMetadata } from './base-alert.model';
 
 @Table({
@@ -9,21 +6,20 @@ import { BaseAlert, AlertMessage, AlertMetadata } from './base-alert.model';
   timestamps: true,
   indexes: [
     {
-      name: 'idx_mewp_alert_id',
-      unique: true,
-      fields: ['alertId'],
+      name:'idx_mewp_alert_time',
+      fields: ['siteId', 'alertTime', 'id'],
     },
     {
-      name: 'idx_mewp_device_sn',
-      fields: ['deviceSn'],
+      name:'idx_mewp_alert_status_type_time',
+      fields: ['siteId', 'alertStatus', 'alertTime', 'id'],
+    },
+    {
+      name:'idx_mewp_alert_status_type_time',
+      fields: ['siteId', 'alertStatus', 'alertType', 'alertTime', 'id'],
     },
     {
       name: 'idx_mewp_cic_site_id',
       fields: ['cicSiteId'],
-    },
-    {
-      name: 'idx_mewp_alert_status',
-      fields: ['alertStatus'],
     },
   ],
 })

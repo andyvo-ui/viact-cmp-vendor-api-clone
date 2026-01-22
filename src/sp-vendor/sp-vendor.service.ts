@@ -307,6 +307,26 @@ export class SpVendorService {
               remark: 'this is a scaffold coupler monitoring device',
             },
           }),
+          // Mewp 
+          new PushDeviceDto({
+            category4S: 'mewp',
+            siteId: 'CIC_SP1',
+            cicSiteId: 1,
+            pushAt: '2025-01-06T14:40:16+08:00',
+            deviceProperties: {
+              deviceSn: 'M-8655078244',
+              deviceName: 'Mewp Device 001',
+              deviceType: 2,
+              direction: 'south',
+            },
+            additionalProperties: {
+              locationDesc: 'Building A, Floor 3, Room 301',
+              locationUrl: 'https://xxxx.jpeg',
+              planX: '15.5',
+              planY: '30.2',
+              remark: 'this is a mewp monitoring device',
+            },
+          }),
         ].filter((device) => device.category4S === category4S),
       },
     });
@@ -620,8 +640,8 @@ export class SpVendorService {
             category4S: 'mewp',
             siteId: 'CIC_SP1',
             cicSiteId: 1,
-            deviceSn: 'MEWP-SN-0001',
-            pushAt: new Date(baseTime + 9000).toISOString(),
+            deviceSn: 'M-8655078244',
+            pushAt: new Date().toISOString(),
             alertProperties: {
               alertId: (baseTime + 9).toString(),
               alertStatus: 0,
@@ -632,7 +652,7 @@ export class SpVendorService {
                 'zh-HK': 'MEWP電池電量低',
                 'zh-CN': 'MEWP电池电量低',
               },
-              alertTime: new Date(baseTime + 9000).toISOString(),
+              alertTime: new Date().toISOString(),
             },
             additionalProperties: {
               notifyRecipient: {

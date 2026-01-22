@@ -13,6 +13,7 @@ import { EPermitPullCronService } from './jobs/e-permit-pull-cron.service';
 import { DigitalTrackingPullCronService } from './jobs/digital-tracking-pull-cron.service';
 import { ConfinedSpacePullCronService } from './jobs/confined-space-pull-cron.service';
 import { AiMonitoringPullCronService } from './jobs/ai-monitoring-pull-cron.service';
+import { MewpPullCronService } from './jobs/mewp-pull-cron.service';
 import { SitesModule } from 'src/modules/sites/sites.module';
 import { MessagingModule } from 'src/common/messaging/messaging.module';
 
@@ -42,6 +43,7 @@ import { MessagingModule } from 'src/common/messaging/messaging.module';
     DigitalTrackingPullCronService,
     ConfinedSpacePullCronService,
     AiMonitoringPullCronService,
+    MewpPullCronService,
   ],
   exports: [SpVendorPullService],
 })

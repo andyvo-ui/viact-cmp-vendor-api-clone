@@ -68,4 +68,5 @@ export const QUEUE_MESSAGE_PATTERNS = {
   SP_VENDOR_PULL_ALERT: 'sp_vendor.pull.alert',
   UPDATE_DEVICE_LATEST_MEASUREMENTS: 'update_device_latest_measurements',
   IOT_DEVICE_4S: 'iot_device_4s.insert.device',
+  MEWP_PULL_DEVICE: 'mewp.pull.device',
 } as const;

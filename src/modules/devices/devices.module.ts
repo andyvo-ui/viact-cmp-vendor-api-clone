@@ -12,6 +12,8 @@ import { TowerCraneModule } from '../tower-crane/tower-crane.module';
 import { MobilePlantModule } from '../mobile-plant/mobile-plant.module';
 import { DigitalTrackingModule } from '../digital-tracking/digital-tracking.module';
 import { VrTrainingModule } from '../vr-training/vr-training.module';
+import { MewpSgdModule } from '../mewp-sgd/mewp-sgd.module';
+
 import { HttpModule } from '@nestjs/axios';
 
 /**
@@ -29,6 +31,7 @@ import { HttpModule } from '@nestjs/axios';
     MobilePlantModule,
     DigitalTrackingModule,
     VrTrainingModule,
+    MewpSgdModule,
     HttpModule,
   ],
   controllers: [DevicesController, DevicesInsertWorker],

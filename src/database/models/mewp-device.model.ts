@@ -1,0 +1,105 @@
+import {
+  Table,
+  Column,
+  Model,
+  DataType,
+  CreatedAt,
+  UpdatedAt,
+  Index,
+} from 'sequelize-typescript';
+
+/**
+ * Metadata for MEWP devices
+ */
+export interface MewpDeviceMetadata {
+  remark?: string;
+}
+
+/**
+ * MEWP Device model
+ */
+@Table({
+  tableName: 'mewp_devices',
+  timestamps: true,
+  indexes: [
+    {
+      name: 'uk_mewp_site_id_sn',
+      unique: true,
+      fields: ['siteId', 'deviceSn'],
+    },
+    {
+      name: 'uk_mewp_cic_site_id_sn',
+      unique: true,
+      fields: ['cicSiteId', 'deviceSn'],
+    },
+  ],
+})
+export class MewpDevice extends Model {
+  @Column({
+    type: DataType.INTEGER,
+    primaryKey: true,
+    autoIncrement: true,
+    comment: 'Auto-incrementing ID',
+  })
+  id: number;
+
+  @Column({
+    type: DataType.STRING(255),
+    allowNull: false,
+    comment: 'Site ID',
+  })
+  @Index
+  siteId: string;
+
+  @Column({
+    type: DataType.BIGINT,
+    allowNull: true,
+    comment: 'CIC Site ID - either siteId or cicSiteId is required',
+  })
+  @Index
+  cicSiteId?: number;
+
+  @Column({
+    type: DataType.STRING(255),
+    allowNull: false,
+    comment: 'Device Serial Number',
+  })
+  @Index
+  deviceSn: string;
+
+  @Column({
+    type: DataType.STRING(255),
+    allowNull: false,
+    comment: 'Device Name',
+  })
+  deviceName: string;
+
+  @Column({
+    type: DataType.DATE,
+    allowNull: false,
+    comment: 'Push Time (ISO 8601)',
+  })
+  @Index
+  pushTime: Date;
+
+  @Column({
+    type: DataType.JSON,
+    allowNull: true,
+    comment: 'Optional metadata about the device',
+  })
+  metadata?: MewpDeviceMetadata;
+
+  @CreatedAt
+  createdAt: Date;
+
+  @UpdatedAt
+  updatedAt: Date;
+
+  /**
+   * Custom JSON serialization
+   */
+  toJSON() {
+    const values = { ...this.get() };
+    return values;
+  }
+}

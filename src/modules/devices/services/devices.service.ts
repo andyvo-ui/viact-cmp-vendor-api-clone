@@ -16,6 +16,8 @@ import { PushScaffoldCouplerDeviceDto } from '../../scaffold-coupler-monitoring/
 import { UpsertDeviceDto as SmartMonitoringUpsertDeviceDto } from '../../smart-monitoring/dto/upsert.device.param.dto';
 import { PushTowerCraneDeviceDto } from '../../tower-crane/dto/push.tower-crane-device.param.dto';
 import { PushMobilePlantDeviceDto } from '../../mobile-plant/dto/push.mobile-plant-device.param.dto';
+import { MewpDevicesService } from '../../mewp-sgd/services/mewp-devices.service';
+import { PushMewpDeviceDto } from '../../mewp-sgd/dto/push.mewp-device.param.dto';
 import { LocationType } from '../../confined-space-monitoring/enums/location-type.enum';
 import { LockType } from '../../lock-key-system/enums/lock-type.enum';
 import { LockState } from '../../lock-key-system/enums/lock-state.enum';
@@ -36,6 +38,7 @@ export class DevicesService {
     private readonly smartMonitoringDevicesService: SmartMonitoringDevicesService,
     private readonly towerCraneDevicesService: TowerCraneDevicesService,
     private readonly mobilePlantDevicesService: MobilePlantDevicesService,
+    private readonly mewpDevicesService: MewpDevicesService,
   ) {}
 
   /**
@@ -75,6 +78,9 @@ export class DevicesService {
           break;
         case CATEGORY_4S.SMART_MONITORING_DEVICE:
           promises.push(this.processSmartMonitoringDevices(categoryDevices));
+          break;
+        case CATEGORY_4S.MEWP:
+          promises.push(this.processMewpDevices(categoryDevices));
           break;
         default:
           this.logger.warn(`Unsupported category4S: ${category}`);
@@ -458,6 +464,41 @@ export class DevicesService {
       this.logger.debug(`Device not found in Mobile Plant: ${error.message}`);
     }
 
+    // Try MEWP
+    try {
+      const device = await this.mewpDevicesService.findByDeviceSn(deviceSn);
+      if (device && (device.siteId === userSiteId || device.cicSiteId === userCicSiteId)) {
+        return device;
+      }
+    } catch (error) {
+      this.logger.debug(`Device not found in MEWP: ${error.message}`);
+    }
+
     return null;
+  }
+
+  /**
+   * Transform and process Mewp devices
+   */
+  private async processMewpDevices(devices: PushDeviceDto[]): Promise<void> {
+    const dtos: PushMewpDeviceDto[] = devices.map((device) => {
+      if (!device.deviceProperties) {
+        throw new BadRequestException('deviceProperties is required for mewp devices');
+      }
+      if (!device.pushAt) {
+        throw new BadRequestException('pushAt is required for mewp devices');
+      }
+
+      return {
+        siteId: device.siteId!,
+        cicSiteId: device.cicSiteId,
+        deviceSn: device.deviceProperties.deviceSn,
+        deviceName: device.deviceProperties.deviceName,
+        pushTime: device.pushAt,
+        metadata: device.additionalProperties,
+      };
+    });
+
+    await this.mewpDevicesService.upsertDevices(dtos);
   }
 }
