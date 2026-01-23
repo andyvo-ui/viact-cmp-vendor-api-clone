@@ -19,7 +19,7 @@ export class UpdateAlertMediaDto {
   })
   @IsDateString()
   @IsNotEmpty()
-  pushTime: string;
+  pushAt: string;
 
   @ApiProperty({
     description: 'Video URL of alert (mp4/avi/wmv/rmvb)',

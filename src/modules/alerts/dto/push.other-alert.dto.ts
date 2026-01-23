@@ -42,7 +42,7 @@ export class PushOtherAlertDto {
   })
   @IsString()
   @IsNotEmpty()
-  pushTime: string;
+  pushAt: string;
 
   @ApiProperty({
     description: 'Unique Alert ID',

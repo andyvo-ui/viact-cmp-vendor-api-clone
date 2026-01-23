@@ -241,7 +241,7 @@ export class UnifiedAlertsController {
       medias.map((media) => ({
         cmpAlertId: media.alertId,
         videoUrl: media.videoUrl,
-        pushTime: media.pushTime,
+        pushTime: media.pushAt,
       })),
       authUser.siteId,
     );

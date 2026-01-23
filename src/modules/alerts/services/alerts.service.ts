@@ -58,7 +58,7 @@ export class AlertsService {
         siteId: resolvedSites[index].siteId,
         cicSiteId: resolvedSites[index].cicSiteId,
         deviceSn: dto.deviceSn,
-        pushTime: new Date(dto.pushTime),
+        pushTime: new Date(dto.pushAt),
         alertId: dto.alertId,
         alertLevel: dto.alertLevel,
         alertTime: new Date(dto.alertTime),
