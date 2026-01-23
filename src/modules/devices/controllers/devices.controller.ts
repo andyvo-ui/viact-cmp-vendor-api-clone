@@ -1,4 +1,4 @@
-import { Controller, Post, Put, Delete, Body, Param, HttpStatus, ParseArrayPipe, UseGuards } from '@nestjs/common';
+import { Controller, Post, Put, Delete, Body, Param, HttpStatus, ParseArrayPipe, UseGuards, Patch } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody, ApiParam } from '@nestjs/swagger';
 import { DevicesService } from '../services/devices.service';
 import { PushDeviceDto } from '../dto/push-device.dto';
@@ -75,7 +75,7 @@ export class DevicesController {
    * Update device data from SP vendor (unified endpoint)
    * As per CIC SSSS API Framework 5.1.2 Device-002
    */
-  @Put(':deviceSn')
+  @Patch(':deviceSn')
   @ApiOperation({
     summary: 'Update device data from SP vendor',
     description:
