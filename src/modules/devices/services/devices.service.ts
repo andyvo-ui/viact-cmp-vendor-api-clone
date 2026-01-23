@@ -160,10 +160,13 @@ export class DevicesService {
         pushTime: device.pushAt,
         metadata: device.additionalProperties
           ? {
+            ...device.additionalProperties,
               locationUrl: device.additionalProperties.locationUrl,
               locationDesc: device.additionalProperties.locationDesc,
               planX: device.additionalProperties.planX,
               planY: device.additionalProperties.planY,
+              longitude: device.additionalProperties.longitude,
+              latitude: device.additionalProperties.latitude,
             }
           : undefined,
       };

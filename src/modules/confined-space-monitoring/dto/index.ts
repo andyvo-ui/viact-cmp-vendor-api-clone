@@ -13,4 +13,11 @@ export * from './push.alert-video.param.dto';
 export * from './push.alert-videos-batch.param.dto';
 export * from './update.alert-handling-status-batch.param.dto';
 export * from './list.device.param.dto';
+export * from './query.confined-space-device.param.dto';
+export * from './query.confined-space-alert.param.dto';
+export * from './confined-space-device.response.dto';
+export * from './confined-space-alert.response.dto';
+export * from './confined-space-alert-types.response.dto';
+export * from './query.confined-space-measurement.param.dto';
+export * from './confined-space-measurement.response.dto';
 

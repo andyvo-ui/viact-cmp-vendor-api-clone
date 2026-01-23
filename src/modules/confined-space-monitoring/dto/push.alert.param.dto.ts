@@ -5,6 +5,7 @@ import {
   IsNotEmpty,
   ValidateNested,
   IsEnum,
+  IsBoolean,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
@@ -125,6 +126,33 @@ export class PushAlertDto {
   @IsNumber()
   @IsOptional()
   thresholdMin?: number;
+
+  @ApiProperty({
+    description: 'Worker ID',
+    example: 'W1001',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  workerId?: string;
+
+  @ApiProperty({
+    description: 'Bio Status',
+    example: true,
+    required: false,
+  })
+  @IsBoolean()
+  @IsOptional()
+  bioStatus?: boolean;
+
+  @ApiProperty({
+    description: 'SOS Flag',
+    example: true,
+    required: false,
+  })
+  @IsBoolean()
+  @IsOptional()
+  sosFlag?: boolean;
 
   @ApiProperty({
     description: 'Optional metadata (notifyRecipient)',

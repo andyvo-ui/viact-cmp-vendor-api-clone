@@ -1,7 +1,4 @@
-import { Table, Column, DataType, Index } from 'sequelize-typescript';
-import { ConfinedSpaceAlertType } from 'src/modules/confined-space-monitoring/enums/alert-type.enum';
-import { AlertLevel } from 'src/common/enums/alert-level.enum';
-import { AlertStatus } from 'src/common/enums/alert-status.enum';
+import { Table, Column, DataType } from 'sequelize-typescript';
 import { BaseAlert, AlertMessage, AlertMetadata } from './base-alert.model';
 
 /**
@@ -47,6 +44,20 @@ export class ConfinedSpaceAlert extends BaseAlert {
     comment: 'Alert Threshold - Lower Limit',
   })
   thresholdMin: number;
+
+  @Column({
+    type: DataType.BOOLEAN,
+    allowNull: true,
+    comment: 'Bio Status',
+  })
+  bioStatus?: boolean;
+
+  @Column({
+    type: DataType.BOOLEAN,
+    allowNull: true,
+    comment: 'SOS Flag',
+  })
+  sosFlag?: boolean;
 
   @Column({
     type: DataType.STRING(255),

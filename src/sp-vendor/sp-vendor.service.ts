@@ -252,17 +252,19 @@ export class SpVendorService {
             cicSiteId: 1,
             pushAt: '2025-01-06T14:40:16+08:00',
             deviceProperties: {
-              deviceSn: 'CS-8655078241',
+              deviceSn: 'CS-8655078243',
               deviceName: 'Confined Space Monitor 001',
               spaceName: 'space 1',
-              locationType: 2, // 1-GPS positioning, 2-Floor plan positioning
+              locationType: 1, // 1-GPS positioning, 2-Floor plan positioning
             },
             additionalProperties: {
               remark: 'this is a confined space monitoring device',
               locationDesc: 'Building A, Floor 3, Room 301',
-              locationUrl: 'https://xxxx.jpeg',
+              locationUrl: 'https://images.sampletemplates.com/wp-content/uploads/2019/11/Webp.net-resizeimage7.jpg',
               planX: '15.5',
               planY: '30.2',
+              longitude: '114.17722',
+              latitude: '22.32232',
             },
           }),
           // Lock Key
@@ -493,7 +495,7 @@ export class SpVendorService {
             category4S: 'confined-space',
             siteId: 'CIC_SP1',
             cicSiteId: 1,
-            deviceSn: 'CS-001',
+            deviceSn: 'CS-8655078243',
             pushAt: new Date().toISOString(),
             alertProperties: {
               alertId: (baseTime + 3).toString(),
@@ -505,9 +507,20 @@ export class SpVendorService {
                 'zh-HK': '檢測到低氧水平',
                 'zh-CN': '检测到低氧水平',
               },
-              alertTime: new Date(baseTime + 3000).toISOString(),
-              alertNum: 18.5,
+              alertTime: new Date().toISOString(),
+              alertNum: this.generateRandomNumber(5, 30, 1),
             },
+            additionalProperties: {
+              notifyRecipient: {
+                name: 'Mike',
+                phone: '65460369',
+              },
+              thresholdMax: 30,
+              thresholdMin: 5,
+              workerId: 'W1001',
+              bioStatus: this.generateRandomBoolean(),
+              sosFlag: this.generateRandomBoolean()
+            }
           }),
           // Lock Key Alert
           new SpVendorAlertDto({
@@ -666,6 +679,21 @@ export class SpVendorService {
     });
   }
 
+  private generateRandomNumber(min: number, max: number, decimals: number = 0): number {
+    const random = Math.random() * (max - min) + min;
+    return decimals > 0 ? Number(random.toFixed(decimals)) : Math.floor(random);
+  }
+
+  private generateRandomBoolean(): boolean {
+    return Math.random() > 0.5;
+  }
+
+  private generateRandomLocation(): { longitude: string; latitude: string } {
+    const longitude = this.generateRandomNumber(114.0, 114.3, 6).toString();
+    const latitude = this.generateRandomNumber(22.2, 22.5, 6).toString();
+    return { longitude, latitude };
+  }
+
   mockGetMeasurements(): Promise<SpVendorMeasurementsResponseDto> {
     const now = new Date().toISOString();
     return Promise.resolve({
@@ -683,7 +711,7 @@ export class SpVendorService {
               new SpVendorMeasurementFieldDto({
                 metricType: 'onlineStatus',
                 dataType: 'boolean',
-                value: true,
+                value: this.generateRandomBoolean(),
                 unit: '',
                 observedAt: now,
               }),
@@ -704,21 +732,21 @@ export class SpVendorService {
               new SpVendorMeasurementFieldDto({
                 metricType: 'heartRate',
                 dataType: 'number',
-                value: 120,
+                value: this.generateRandomNumber(60, 100),
                 unit: '/min',
                 observedAt: now,
               }),
               new SpVendorMeasurementFieldDto({
                 metricType: 'bodyTemperature',
                 dataType: 'number',
-                value: 37.2,
+                value: this.generateRandomNumber(36.0, 38.0, 1),
                 unit: 'Cel',
                 observedAt: now,
               }),
               new SpVendorMeasurementFieldDto({
                 metricType: 'onlineStatus',
                 dataType: 'boolean',
-                value: true,
+                value: this.generateRandomBoolean(),
                 unit: '',
                 observedAt: now,
               }),
@@ -727,7 +755,7 @@ export class SpVendorService {
               new SpVendorMeasurementFieldDto({
                 metricType: 'bloodOxygen',
                 dataType: 'number',
-                value: 98,
+                value: this.generateRandomNumber(95, 100),
                 unit: '%',
                 observedAt: now,
               }),
@@ -749,17 +777,14 @@ export class SpVendorService {
               new SpVendorMeasurementFieldDto({
                 metricType: 'location',
                 dataType: 'object',
-                value: {
-                  longitude: '137.4554',
-                  latitude: '28.7887',
-                },
+                value: this.generateRandomLocation(),
                 unit: '{lat, long}',
                 observedAt: now,
               }),
               new SpVendorMeasurementFieldDto({
                 metricType: 'onlineStatus',
                 dataType: 'boolean',
-                value: false,
+                value: this.generateRandomBoolean(),
                 unit: '',
                 observedAt: now,
               }),
@@ -774,28 +799,35 @@ export class SpVendorService {
             category4S: 'confined-space',
             siteId: 'CIC_SP1',
             cicSiteId: 1,
-            deviceSn: 'CS-SN-001',
+            deviceSn: 'CS-8655078243',
             pushAt: now,
             measurements: [
               new SpVendorMeasurementFieldDto({
                 metricType: 'oxygenLevel',
                 dataType: 'number',
-                value: 20.9,
+                value: this.generateRandomNumber(19.0, 21.0, 1),
                 unit: '%',
                 observedAt: now,
               }),
               new SpVendorMeasurementFieldDto({
                 metricType: 'co2Level',
                 dataType: 'number',
-                value: 400,
+                value: this.generateRandomNumber(300, 500),
                 unit: 'ppm',
                 observedAt: now,
               }),
               new SpVendorMeasurementFieldDto({
                 metricType: 'onlineStatus',
                 dataType: 'boolean',
-                value: true,
+                value: this.generateRandomBoolean(),
                 unit: '',
+                observedAt: now,
+              }),
+              new SpVendorMeasurementFieldDto({
+                metricType: 'location',
+                dataType: 'object',
+                value: this.generateRandomLocation(),
+                unit: '{lat,long}',
                 observedAt: now,
               }),
             ],
@@ -815,38 +847,35 @@ export class SpVendorService {
               new SpVendorMeasurementFieldDto({
                 metricType: 'lockEvent',
                 dataType: 'string',
-                value: 'locked',
+                value: this.generateRandomBoolean() ? 'locked' : 'unlocked',
                 unit: '',
                 observedAt: now,
               }),
               new SpVendorMeasurementFieldDto({
                 metricType: 'battery',
                 dataType: 'number',
-                value: 85,
+                value: this.generateRandomNumber(0, 100),
                 unit: '%',
                 observedAt: now,
               }),
               new SpVendorMeasurementFieldDto({
                 metricType: 'signalStrength',
                 dataType: 'number',
-                value: 85,
+                value: this.generateRandomNumber(0, 100),
                 unit: '%',
                 observedAt: now,
               }),
               new SpVendorMeasurementFieldDto({
                 metricType: 'onlineStatus',
                 dataType: 'boolean',
-                value: true,
+                value: this.generateRandomBoolean(),
                 unit: '',
                 observedAt: now,
               }),
               new SpVendorMeasurementFieldDto({
                 metricType: 'location',
-                dataType: 'number',
-                value: {
-                  longitude: '137.4554',
-                  latitude: '28.7887',
-                },
+                dataType: 'object',
+                value: this.generateRandomLocation(),
                 unit: '{lat, long}',
                 observedAt: now,
               }),
@@ -867,14 +896,14 @@ export class SpVendorService {
               new SpVendorMeasurementFieldDto({
                 metricType: 'torqueValue',
                 dataType: 'number',
-                value: 45.5,
+                value: this.generateRandomNumber(30.0, 60.0, 1),
                 unit: 'Nm',
                 observedAt: now,
               }),
               new SpVendorMeasurementFieldDto({
                 metricType: 'onlineStatus',
                 dataType: 'boolean',
-                value: true,
+                value: this.generateRandomBoolean(),
                 unit: '',
                 observedAt: now,
               }),
@@ -895,21 +924,21 @@ export class SpVendorService {
               new SpVendorMeasurementFieldDto({
                 metricType: 'engineHours',
                 dataType: 'number',
-                value: 1250.5,
+                value: this.generateRandomNumber(100.0, 5000.0, 1),
                 unit: 'hours',
                 observedAt: now,
               }),
               new SpVendorMeasurementFieldDto({
                 metricType: 'fuelLevel',
                 dataType: 'number',
-                value: 75,
+                value: this.generateRandomNumber(0, 100),
                 unit: '%',
                 observedAt: now,
               }),
               new SpVendorMeasurementFieldDto({
                 metricType: 'onlineStatus',
                 dataType: 'boolean',
-                value: true,
+                value: this.generateRandomBoolean(),
                 unit: '',
                 observedAt: now,
               }),

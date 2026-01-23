@@ -7,6 +7,7 @@ import {
   Max,
   ValidateNested,
   IsNotEmpty,
+  IsBoolean,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
@@ -101,10 +102,10 @@ export class SpVendorAlertPropertiesDto {
         params.alertMessage instanceof AlertMessageDto
           ? params.alertMessage
           : ((params.alertMessage as AlertMessageDto) ?? {
-              'en-HK': '',
-              'zh-HK': '',
-              'zh-CN': '',
-            });
+            'en-HK': '',
+            'zh-HK': '',
+            'zh-CN': '',
+          });
       this.alertTime = params.alertTime ?? '';
       this.alertNum = params.alertNum;
     }
@@ -201,6 +202,11 @@ export class SpVendorAlertAdditionalPropertiesDto {
     imageUrl?: string;
     notifyRecipient?: SpVendorAlertNotifyRecipientDto | { name?: string; phone?: string };
     triggerPersonnel?: SpVendorAlertTriggerPersonnelDto | { id?: string; name?: string };
+    thresholdMax?: number;
+    thresholdMin?: number;
+    workerId?: string;
+    bioStatus?: boolean;
+    sosFlag?: boolean;
   }) {
     if (params) {
       this.imageUrl = params.imageUrl;
@@ -216,8 +222,53 @@ export class SpVendorAlertAdditionalPropertiesDto {
           : params.triggerPersonnel
             ? new SpVendorAlertTriggerPersonnelDto(params.triggerPersonnel)
             : undefined;
+      this.thresholdMax = params.thresholdMax;
+      this.thresholdMin = params.thresholdMin;
+      this.workerId = params.workerId;
+      this.bioStatus = params.bioStatus;
+      this.sosFlag = params.sosFlag;
     }
   }
+
+  @ApiPropertyOptional({
+    description: 'Threshold Max',
+    example: 30,
+  })
+  @IsNumber()
+  @IsOptional()
+  thresholdMax?: number;
+
+  @ApiPropertyOptional({
+    description: 'Threshold Min',
+    example: 5,
+  })
+  @IsNumber()
+  @IsOptional()
+  thresholdMin?: number;
+
+  @ApiPropertyOptional({
+    description: 'Worker ID',
+    example: 'W1001',
+  })
+  @IsString()
+  @IsOptional()
+  workerId?: string;
+
+  @ApiPropertyOptional({
+    description: 'Bio Status (Confined space)',
+    example: true,
+  })
+  @IsBoolean()
+  @IsOptional()
+  bioStatus?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'SOS Flag (Confined space)',
+    example: true,
+  })
+  @IsBoolean()
+  @IsOptional()
+  sosFlag?: boolean;
 }
 
 /**
@@ -286,23 +337,23 @@ export class SpVendorAlertDto {
     deviceSn?: string;
     pushAt?: string;
     alertProperties?:
-      | SpVendorAlertPropertiesDto
-      | {
-          alertId?: string;
-          alertStatus?: number;
-          alertType?: string;
-          alertLevel?: number;
-          alertMessage?: AlertMessageDto | { 'en-HK'?: string; 'zh-HK'?: string; 'zh-CN'?: string };
-          alertTime?: string;
-          alertNum?: number;
-        };
+    | SpVendorAlertPropertiesDto
+    | {
+      alertId?: string;
+      alertStatus?: number;
+      alertType?: string;
+      alertLevel?: number;
+      alertMessage?: AlertMessageDto | { 'en-HK'?: string; 'zh-HK'?: string; 'zh-CN'?: string };
+      alertTime?: string;
+      alertNum?: number;
+    };
     additionalProperties?:
-      | SpVendorAlertAdditionalPropertiesDto
-      | {
-          imageUrl?: string;
-          notifyRecipient?: SpVendorAlertNotifyRecipientDto | { name?: string; phone?: string };
-          triggerPersonnel?: SpVendorAlertTriggerPersonnelDto | { id?: string; name?: string };
-        };
+    | SpVendorAlertAdditionalPropertiesDto
+    | {
+      imageUrl?: string;
+      notifyRecipient?: SpVendorAlertNotifyRecipientDto | { name?: string; phone?: string };
+      triggerPersonnel?: SpVendorAlertTriggerPersonnelDto | { id?: string; name?: string };
+    };
   }) {
     if (params) {
       this.category4S = params.category4S ?? '';
@@ -324,34 +375,6 @@ export class SpVendorAlertDto {
   }
 
   /**
-   * Map string alertType to numeric AiAlertType enum
-   * This is a basic mapping - may need to be extended based on vendor API documentation
-   */
-  private mapAlertTypeStringToEnum(alertTypeString: string): AiAlertType {
-    const typeMap: Record<string, AiAlertType> = {
-      'fatigued-driving': AiAlertType.FATIGUED_DRIVING,
-      'no-driver': AiAlertType.NO_DRIVER,
-      'making-or-receiving-phone-calls': AiAlertType.MAKING_OR_RECEIVING_PHONE_CALLS,
-      'smoking-behaviour': AiAlertType.SMOKING_BEHAVIOUR,
-      'distracted-driving': AiAlertType.DISTRACTED_DRIVING,
-      'not-wearing-safety-helmet': AiAlertType.NOT_WEARING_SAFETY_HELMET,
-      'not-wearing-reflective-vest': AiAlertType.NOT_WEARING_REFLECTIVE_VEST,
-      'open-flame': AiAlertType.OPEN_FLAME,
-      'open-smoke': AiAlertType.OPEN_SMOKE,
-      'restricted-area': AiAlertType.RESTRICTED_AREA,
-      'mechanical-approach': AiAlertType.MECHANICAL_APPROACH,
-      'edge-dangerous-area': AiAlertType.EDGE_DANGEROUS_AREA,
-      'lifting-area': AiAlertType.LIFTING_AREA,
-      'machinery-speeding': AiAlertType.MACHINERY_SPEEDING,
-      'not-wearing-safety-belt': AiAlertType.NOT_WEARING_SAFETY_BELT,
-      'lifting-height-exceeding-limit': AiAlertType.LIFTING_HEIGHT_EXCEEDING_LIMIT,
-      others: AiAlertType.OTHERS,
-    };
-
-    return typeMap[alertTypeString.toLowerCase()] || AiAlertType.OTHERS;
-  }
-
-  /**
    * Convert SP Vendor Alert to CMP PushAiAlertDto
    */
   toCMPAlert(): PushAiAlertDto {
@@ -366,10 +389,10 @@ export class SpVendorAlertDto {
       metadata = {
         notifyRecipient: this.additionalProperties.notifyRecipient
           ? {
-              StaffID: this.additionalProperties.notifyRecipient.name, // Use name as StaffID if no ID provided
-              name: this.additionalProperties.notifyRecipient.name,
-              phone: this.additionalProperties.notifyRecipient.phone,
-            }
+            StaffID: this.additionalProperties.notifyRecipient.name, // Use name as StaffID if no ID provided
+            name: this.additionalProperties.notifyRecipient.name,
+            phone: this.additionalProperties.notifyRecipient.phone,
+          }
           : undefined,
         triggerPersonnel: this.additionalProperties.triggerPersonnel?.name,
         imageUrl: this.additionalProperties.imageUrl,
@@ -433,6 +456,7 @@ export class SpVendorAlertDto {
       };
       metadata = {
         notifyRecipient,
+        ...this.additionalProperties,
       };
     }
 
@@ -448,8 +472,11 @@ export class SpVendorAlertDto {
       alertMessage: this.alertProperties.alertMessage,
       alertTime: this.alertProperties.alertTime,
       alertNum: this.alertProperties.alertNum ?? 0,
-      thresholdMax: undefined,
-      thresholdMin: undefined,
+      thresholdMax: this.additionalProperties?.thresholdMax,
+      thresholdMin: this.additionalProperties?.thresholdMin,
+      workerId: this.additionalProperties?.workerId,
+      bioStatus: this.additionalProperties?.bioStatus,
+      sosFlag: this.additionalProperties?.sosFlag,
       metadata,
     };
   }

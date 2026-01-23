@@ -1,5 +1,6 @@
-import { Table, Column, Model, DataType, CreatedAt, UpdatedAt, Index } from 'sequelize-typescript';
+import { Table, Column, Model, DataType, CreatedAt, UpdatedAt, Index, HasMany, HasOne } from 'sequelize-typescript';
 import { LocationType } from 'src/modules/confined-space-monitoring/enums/location-type.enum';
+import { DeviceLatestMeasurement } from './device-latest-measurement.model';
 
 /**
  * Metadata for confined space device
@@ -108,6 +109,22 @@ export class ConfinedSpaceDevice extends Model {
 
   @UpdatedAt
   updatedAt: Date;
+
+  @HasMany(() => DeviceLatestMeasurement, {
+    foreignKey: 'deviceSn',
+    sourceKey: 'deviceSn',
+    as: 'latestMeasurements',
+    constraints: false,
+  })
+  latestMeasurements?: DeviceLatestMeasurement[];
+
+  @HasOne(() => DeviceLatestMeasurement, {
+    foreignKey: 'deviceSn',
+    sourceKey: 'deviceSn',
+    as: 'deviceStatus',
+    constraints: false,
+  })
+  deviceStatus?: DeviceLatestMeasurement;
 
   /**
    * Custom JSON serialization

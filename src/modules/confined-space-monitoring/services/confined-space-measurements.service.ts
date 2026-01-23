@@ -1,9 +1,11 @@
 import { Injectable, BadRequestException, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
+import { Op } from 'sequelize';
 import { ConfinedSpaceMeasurement } from 'src/database/models/confined-space-measurement.model';
 import { SitesService } from '../../sites/sites.service';
 import { ConfinedSpaceDevicesService } from './confined-space-devices.service';
 import { PushMeasurementDto } from '../dto/push.measurement.param.dto';
+import { QueryConfinedSpaceMeasurementDto } from '../dto/query.confined-space-measurement.param.dto';
 
 /**
  * Service for managing Confined Space Device Measurement data
@@ -53,5 +55,64 @@ export class ConfinedSpaceMeasurementsService {
     });
 
     await this.measurementModel.bulkCreate(resolvedMeasurements);
+  }
+
+  /**
+   * Query measurements with date range, timezone support, and optional filters (deviceSn, measurementType)
+   * Returns all individual measurements (no grouping or aggregation)
+   * Filters by user's siteId or cicSiteId
+   */
+  async findAllCmp(
+    query: QueryConfinedSpaceMeasurementDto,
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<any[]> {
+    const { from, to, deviceSn, measurementType } = query;
+
+    if (!userSiteId && !userCicSiteId) {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+
+    const fromDate = new Date(from);
+    const toDate = new Date(to);
+
+    if (isNaN(fromDate.getTime()) || isNaN(toDate.getTime())) {
+      throw new BadRequestException('Invalid date format. Dates must be in ISO 8601 format');
+    }
+
+    if (fromDate >= toDate) {
+      throw new BadRequestException('from date must be before to date');
+    }
+
+    const where: any = {};
+
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    }
+
+    if (deviceSn) {
+      where.deviceSn = deviceSn;
+    }
+
+    if (measurementType) {
+      where.measurementType = measurementType;
+    }
+
+    where.observedAt = {
+      [Op.gte]: fromDate,
+      [Op.lte]: toDate,
+    };
+
+    where.observedAt[Op.not] = null;
+
+    const measurements = await this.measurementModel.findAll({
+      where,
+      order: [['observedAt', 'ASC']],
+      raw: true,
+    });
+
+    return measurements;
   }
 }

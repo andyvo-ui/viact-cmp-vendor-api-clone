@@ -1,12 +1,17 @@
 import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
+import { Op, Sequelize } from 'sequelize';
 import { ConfinedSpaceAlert } from 'src/database/models/confined-space-alert.model';
+import { ConfinedSpaceDevice } from 'src/database/models/confined-space-device.model';
 import { PushAlertDto } from '../dto/push.alert.param.dto';
 import { PushAlertVideoDto } from '../dto/push.alert-video.param.dto';
 import { UpdateAlertHandlingStatusDto } from 'src/common/dto/update.alert-handling-status.param.dto';
 import { AlertStatus } from 'src/common/enums/alert-status.enum';
 import { SitesService } from '../../sites/sites.service';
 import { ConfinedSpaceDevicesService } from './confined-space-devices.service';
+import { QueryConfinedSpaceAlertDto } from '../dto/query.confined-space-alert.param.dto';
+
+export const validSortFields = ['alertId', 'alertTime', 'createdAt', 'alertLevel', 'pushTime', 'alertType', 'alertStatus', 'alertNum', 'deviceSn'];
 
 /**
  * Service for managing Confined Space Device Alert data
@@ -21,7 +26,7 @@ export class ConfinedSpaceAlertsService {
     private alertModel: typeof ConfinedSpaceAlert,
     private sitesService: SitesService,
     private confinedSpaceDevicesService: ConfinedSpaceDevicesService,
-  ) {}
+  ) { }
 
   /**
    * Validate that all alertIds don't already exist in the database
@@ -80,6 +85,8 @@ export class ConfinedSpaceAlertsService {
         alertNum: dto.alertNum,
         thresholdMax: dto.thresholdMax,
         thresholdMin: dto.thresholdMin,
+        bioStatus: dto.bioStatus,
+        sosFlag: dto.sosFlag,
         metadata: dto.metadata || null,
       };
     });
@@ -185,5 +192,173 @@ export class ConfinedSpaceAlertsService {
     }
 
     return results;
+  }
+
+  /**
+   * Query alerts with site-based filtering, pagination, search, and multiple value filters
+   * Filters by user's siteId or cicSiteId
+   */
+  async findAllCmp(
+    query: QueryConfinedSpaceAlertDto,
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<{
+    data: ConfinedSpaceAlert[];
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  }> {
+    const { page = 1, pageSize = 20, ...filters } = query;
+    const offset = (page - 1) * pageSize;
+
+    const where: any = {};
+
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    } else {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+
+    if (filters.alertType) {
+      const alertTypeValues = filters.alertType.split(',').map((type) => type.trim()).filter((type) => type);
+      if (alertTypeValues.length === 1) {
+        where.alertType = alertTypeValues[0];
+      } else if (alertTypeValues.length > 1) {
+        where.alertType = { [Op.in]: alertTypeValues };
+      }
+    }
+
+    if (filters.alertStatus !== undefined) {
+      const alertStatusValues = filters.alertStatus.split(',').map((status) => status.trim()).filter((status) => status);
+      if (alertStatusValues.length === 1) {
+        where.alertStatus = Number(alertStatusValues[0]);
+      } else if (alertStatusValues.length > 1) {
+        where.alertStatus = { [Op.in]: alertStatusValues.map((status) => Number(status)) };
+      }
+    }
+
+    if (filters.from || filters.to) {
+      where.alertTime = {};
+      if (filters.from) {
+        where.alertTime[Op.gte] = new Date(filters.from);
+      }
+      if (filters.to) {
+        where.alertTime[Op.lte] = new Date(filters.to);
+      }
+    }
+
+    if (filters.keyword) {
+      const keyword = filters.keyword.trim();
+      if (keyword) {
+        const escapedKeyword = keyword.replace(/%/g, '\\%').replace(/_/g, '\\_');
+        where[Op.or] = [
+          { alertId: { [Op.like]: `%${escapedKeyword}%` } },
+          { deviceSn: { [Op.like]: `%${escapedKeyword}%` } },
+          { alertType: { [Op.like]: `%${escapedKeyword}%` } },
+        ];
+      }
+    }
+
+    const order: any[] = [];
+    if (filters.sortBy) {
+      if (validSortFields.includes(filters.sortBy)) {
+        const sortOrder = filters.sortOrder || 'DESC';
+        order.push([filters.sortBy, sortOrder]);
+      }
+    }
+    if (order.length === 0) {
+      order.push(['alertTime', 'DESC']);
+    }
+
+    const { rows: data, count: total } = await this.alertModel.findAndCountAll({
+      where,
+      limit: pageSize,
+      offset,
+      order,
+    });
+
+    const totalPages = Math.ceil(total / pageSize);
+
+    return {
+      data,
+      total,
+      page,
+      pageSize,
+      totalPages,
+    };
+  }
+
+  /**
+   * Get all distinct alert types from Confined Space alerts
+   * Returns unique alertType values that exist in the database
+   */
+  async findAllAlertTypes(
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<string[]> {
+    const where: any = {};
+
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    } else {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+
+    const results = await this.alertModel.findAll({
+      where,
+      attributes: [
+        [Sequelize.fn('DISTINCT', Sequelize.col('alertType')), 'alertType'],
+      ],
+      raw: true,
+    });
+
+    const alertTypes = results
+      .map((result: any) => result.alertType)
+      .filter((type: string | null | undefined) => type != null && type !== '')
+      .sort();
+
+    return alertTypes;
+  }
+
+  /**
+   * Find a single alert by ID with site-based filtering
+   */
+  async findOneCmp(
+    id: number,
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<ConfinedSpaceAlert> {
+    const where: any = { id };
+
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    } else {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+
+    const alert = await this.alertModel.findOne({
+      where,
+      include: [
+        {
+          model: ConfinedSpaceDevice,
+          as: 'device',
+          attributes: ['id', 'deviceName'],
+          required: false,
+        },
+      ],
+    });
+
+    if (!alert) {
+      throw new NotFoundException(`Alert with id ${id} not found`);
+    }
+
+    return alert;
   }
 }

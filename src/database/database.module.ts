@@ -71,7 +71,7 @@ import { DeviceLatestMeasurement } from './models/device-latest-measurement.mode
         ],
         autoLoadModels: configService.get<string>('NODE_ENV') === 'development' ? true : false,
         synchronize: configService.get<boolean>('DB_SYNC', false),
-        logging: false,
+        logging: configService.get<string>('NODE_ENV') === 'development' ? true : false,
         pool: {
           max: 10,
           min: 0,

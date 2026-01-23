@@ -231,7 +231,6 @@ export class SpVendorPullService {
     siteId: string,
   ): void {
     const transformedMeasurements = this.transformMeasurements(measurements);
-
     if (transformedMeasurements.length === 0) {
       this.logger.log(
         `[SERVICE] No measurements to publish for category ${category4S} and siteId: ${siteId}`,
