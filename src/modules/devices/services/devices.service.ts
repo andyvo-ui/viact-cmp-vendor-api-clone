@@ -18,6 +18,8 @@ import { PushTowerCraneDeviceDto } from '../../tower-crane/dto/push.tower-crane-
 import { PushMobilePlantDeviceDto } from '../../mobile-plant/dto/push.mobile-plant-device.param.dto';
 import { MewpDevicesService } from '../../mewp-sgd/services/mewp-devices.service';
 import { PushMewpDeviceDto } from '../../mewp-sgd/dto/push.mewp-device.param.dto';
+import { UnifiedDevicesService } from './unified-devices.service';
+import { PushUnifiedDeviceDto } from '../dto/push.unified-device.param.dto';
 import { LocationType } from '../../confined-space-monitoring/enums/location-type.enum';
 import { LockType } from '../../lock-key-system/enums/lock-type.enum';
 import { LockState } from '../../lock-key-system/enums/lock-state.enum';
@@ -39,6 +41,7 @@ export class DevicesService {
     private readonly towerCraneDevicesService: TowerCraneDevicesService,
     private readonly mobilePlantDevicesService: MobilePlantDevicesService,
     private readonly mewpDevicesService: MewpDevicesService,
+    private readonly unifiedDevicesService: UnifiedDevicesService,
   ) {}
 
   /**
@@ -81,6 +84,9 @@ export class DevicesService {
           break;
         case CATEGORY_4S.MEWP:
           promises.push(this.processMewpDevices(categoryDevices));
+          break;
+        case CATEGORY_4S.OTHERS:
+          promises.push(this.processOthersDevices(categoryDevices));
           break;
         default:
           this.logger.warn(`Unsupported category4S: ${category}`);
@@ -477,6 +483,16 @@ export class DevicesService {
       this.logger.debug(`Device not found in MEWP: ${error.message}`);
     }
 
+    // Try Unified Devices (others)
+    try {
+      const device = await this.unifiedDevicesService.findByDeviceSn(deviceSn);
+      if (device && (device.siteId === userSiteId || device.cicSiteId === userCicSiteId)) {
+        return device;
+      }
+    } catch (error) {
+      this.logger.debug(`Device not found in Unified Devices: ${error.message}`);
+    }
+
     return null;
   }
 
@@ -503,5 +519,30 @@ export class DevicesService {
     });
 
     await this.mewpDevicesService.upsertDevices(dtos);
+  }
+
+  /**
+   * Transform and process Others devices
+   */
+  private async processOthersDevices(devices: PushDeviceDto[]): Promise<void> {
+    const dtos: PushUnifiedDeviceDto[] = devices.map((device) => {
+      if (!device.deviceProperties) {
+        throw new BadRequestException('deviceProperties is required for others devices');
+      }
+      if (!device.pushAt) {
+        throw new BadRequestException('pushAt is required for others devices');
+      }
+
+      return {
+        siteId: device.siteId!,
+        cicSiteId: device.cicSiteId,
+        deviceSn: device.deviceProperties.deviceSn,
+        deviceName: device.deviceProperties.deviceName,
+        pushTime: device.pushAt,
+        metadata: device.additionalProperties,
+      };
+    });
+
+    await this.unifiedDevicesService.upsertDevices(dtos);
   }
 }

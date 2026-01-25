@@ -28,6 +28,7 @@ import { VrSafetyTrainingSession } from './models/vr-safety-training-session.mod
 import { Company } from './models/company.model';
 import { SiteSpVendorKey } from './models/site-sp-vendor-key.model';
 import { DeviceLatestMeasurement } from './models/device-latest-measurement.model';
+import { UnifiedDevice } from './models/unified-device.model';
 
 @Module({
   imports: [
@@ -68,6 +69,7 @@ import { DeviceLatestMeasurement } from './models/device-latest-measurement.mode
           Company,
           SiteSpVendorKey,
           DeviceLatestMeasurement,
+          UnifiedDevice,
         ],
         autoLoadModels: configService.get<string>('NODE_ENV') === 'development' ? true : false,
         synchronize: configService.get<boolean>('DB_SYNC', false),
