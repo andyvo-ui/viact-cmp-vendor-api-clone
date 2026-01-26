@@ -13,7 +13,6 @@ import {
   ApiResponse,
   ApiParam,
   ApiSecurity,
-  ApiExcludeController,
 } from '@nestjs/swagger';
 import { LockKeyDevicesService } from '../services/lock-key-devices.service';
 import { QueryLockKeyDeviceDto } from '../dto/query.lock-key-device.param.dto';
@@ -30,7 +29,6 @@ import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
  * Used by CMP users to view devices on dashboard
  * Data access is restricted to user's site (siteId or cicSiteId)
  */
-@ApiExcludeController()
 @ApiTags('Lock & Key System (CMP)')
 @Controller('cmp/lock-key-system/devices')
 @UseGuards(UmsAuthGuard)

@@ -13,7 +13,6 @@ import {
   ApiResponse,
   ApiParam,
   ApiSecurity,
-  ApiExcludeController,
 } from '@nestjs/swagger';
 import { ConfinedSpaceAlertsService } from '../services/confined-space-alerts.service';
 import { QueryConfinedSpaceAlertDto } from '../dto/query.confined-space-alert.param.dto';
@@ -30,7 +29,6 @@ import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
  * Used by CMP users to view alerts on dashboard
  * Data access is restricted to user's site (siteId or cicSiteId)
  */
-@ApiExcludeController()
 @ApiTags('Confined Space (CMP)')
 @Controller('cmp/confined-space/alerts')
 @UseGuards(UmsAuthGuard)

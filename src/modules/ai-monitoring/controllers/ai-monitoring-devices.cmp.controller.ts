@@ -14,7 +14,6 @@ import {
   ApiBearerAuth,
   ApiParam,
   ApiSecurity,
-  ApiExcludeController,
 } from '@nestjs/swagger';
 import { AiMonitoringDevicesService } from '../services/ai-monitoring-devices.service';
 import { QueryAiDeviceDto } from '../dto/query.ai-device.param.dto';
@@ -28,7 +27,6 @@ import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
  * Used by CMP users to view devices on dashboard
  * Data access is restricted to user's site (siteId or cicSiteId)
  */
-@ApiExcludeController()
 @ApiTags('AI Monitoring (CMP)')
 @Controller('cmp/ai-monitoring/devices')
 @UseGuards(UmsAuthGuard)

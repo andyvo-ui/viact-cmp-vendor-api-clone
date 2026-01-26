@@ -10,7 +10,6 @@ import {
   ApiOperation,
   ApiResponse,
   ApiSecurity,
-  ApiExcludeController,
 } from '@nestjs/swagger';
 import { ScaffoldCouplerAlertsService } from '../services/scaffold-coupler-alerts.service';
 import { QueryScaffoldCouplerAlertDto } from '../dto/query.scaffold-coupler-alert.param.dto';
@@ -24,7 +23,6 @@ import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
  * Used by CMP users to view alerts on dashboard
  * Data access is restricted to user's site (siteId or cicSiteId)
  */
-@ApiExcludeController()
 @ApiTags('Scaffold Coupler Monitoring (CMP)')
 @Controller('cmp/scaffold-coupler-monitoring/alerts')
 @UseGuards(UmsAuthGuard)

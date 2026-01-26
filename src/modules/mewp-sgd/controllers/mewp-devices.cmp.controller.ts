@@ -1,5 +1,5 @@
 import { Controller, Get, HttpStatus, Query } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags, ApiExcludeController } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { MewpDevicesService } from '../services/mewp-devices.service';
 import { GetMewpDevicesDto } from '../dto/get-mewp-devices.dto';
 import { PaginationResponseDto } from 'src/common/dto/pagination.response.dto';
@@ -10,7 +10,6 @@ import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
 import { UmsAuthGuard } from 'src/auth/guards/ums.auth.guard';
 import { UseGuards } from '@nestjs/common';
 
-@ApiExcludeController()
 @UseGuards(UmsAuthGuard)
 @ApiTags('MEWP (CMP)')
 @Controller('cmp/mewp/devices')

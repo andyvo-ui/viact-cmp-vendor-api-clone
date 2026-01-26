@@ -10,7 +10,6 @@ import {
   ApiOperation,
   ApiResponse,
   ApiSecurity,
-  ApiExcludeController,
 } from '@nestjs/swagger';
 import { VrTrainingSessionsService } from '../services/vr-training-sessions.service';
 import { QueryVrTrainingSessionDto } from '../dto/query.vr-training-session.param.dto';
@@ -27,7 +26,6 @@ import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
  * Used by CMP users to view VR safety training data
  * Data access is restricted to user's site (siteId or cicSiteId)
  */
-@ApiExcludeController()
 @ApiTags('VR Safety Training (CMP)')
 @Controller('cmp/vr-training/sessions')
 @UseGuards(UmsAuthGuard)

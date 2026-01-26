@@ -13,7 +13,6 @@ import {
   ApiResponse,
   ApiParam,
   ApiSecurity,
-  ApiExcludeController,
 } from '@nestjs/swagger';
 import { TowerCraneAlertsService } from '../services/tower-crane-alerts.service';
 import { QueryTowerCraneAlertDto } from '../dto/query.tower-crane-alert.param.dto';
@@ -28,7 +27,6 @@ import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
  * Used by CMP users to view alerts on dashboard
  * Data access is restricted to user's site (siteId or cicSiteId)
  */
-@ApiExcludeController()
 @ApiTags('Tower Crane (CMP)')
 @Controller('cmp/tower-crane/alerts')
 @UseGuards(UmsAuthGuard)

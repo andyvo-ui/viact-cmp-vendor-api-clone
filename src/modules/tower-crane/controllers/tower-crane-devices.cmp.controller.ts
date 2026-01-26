@@ -13,7 +13,6 @@ import {
   ApiResponse,
   ApiParam,
   ApiSecurity,
-  ApiExcludeController,
 } from '@nestjs/swagger';
 import { TowerCraneDevicesService } from '../services/tower-crane-devices.service';
 import { QueryTowerCraneDeviceDto } from '../dto/query.tower-crane-device.param.dto';
@@ -28,7 +27,6 @@ import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
  * Used by CMP users to view devices on dashboard
  * Data access is restricted to user's site (siteId or cicSiteId)
  */
-@ApiExcludeController()
 @ApiTags('Tower Crane (CMP)')
 @Controller('cmp/tower-crane/devices')
 @UseGuards(UmsAuthGuard)

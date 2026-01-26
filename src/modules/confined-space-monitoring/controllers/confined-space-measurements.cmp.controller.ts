@@ -1,5 +1,5 @@
 import { Controller, Get, Query, HttpStatus, UseGuards } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiSecurity, ApiExcludeController } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiSecurity } from '@nestjs/swagger';
 import { ConfinedSpaceMeasurementsService } from '../services/confined-space-measurements.service';
 import { QueryConfinedSpaceMeasurementDto } from '../dto/query.confined-space-measurement.param.dto';
 import { ConfinedSpaceMeasurementsListResponseDto } from '../dto/confined-space-measurement.response.dto';
@@ -12,7 +12,6 @@ import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
  * Used by CMP users to view measurements on charts
  * Data access is restricted to user's site (siteId or cicSiteId)
  */
-@ApiExcludeController()
 @ApiTags('Confined Space (CMP)')
 @Controller('cmp/confined-space/measurements')
 @UseGuards(UmsAuthGuard)

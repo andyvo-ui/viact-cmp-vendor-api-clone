@@ -10,7 +10,6 @@ import {
   ApiOperation,
   ApiResponse,
   ApiSecurity,
-  ApiExcludeController,
 } from '@nestjs/swagger';
 import { LockKeyMeasurementsService } from '../services/lock-key-measurements.service';
 import { QueryLockKeyMeasurementDto } from '../dto/query.lock-key-measurement.param.dto';
@@ -24,7 +23,6 @@ import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
  * Used by CMP users to view measurements on charts
  * Data access is restricted to user's site (siteId or cicSiteId)
  */
-@ApiExcludeController()
 @ApiTags('Lock & Key System (CMP)')
 @Controller('cmp/lock-key-system/measurements')
 @UseGuards(UmsAuthGuard)

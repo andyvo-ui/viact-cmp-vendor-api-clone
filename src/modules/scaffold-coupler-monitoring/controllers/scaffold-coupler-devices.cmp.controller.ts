@@ -13,7 +13,6 @@ import {
   ApiResponse,
   ApiParam,
   ApiSecurity,
-  ApiExcludeController,
 } from '@nestjs/swagger';
 import { ScaffoldCouplerDevicesService } from '../services/scaffold-coupler-devices.service';
 import { QueryScaffoldCouplerDeviceDto } from '../dto/query.scaffold-coupler-device.param.dto';
@@ -30,7 +29,6 @@ import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
  * Used by CMP users to view devices on dashboard
  * Data access is restricted to user's site (siteId or cicSiteId)
  */
-@ApiExcludeController()
 @ApiTags('Scaffold Coupler Monitoring (CMP)')
 @Controller('cmp/scaffold-coupler-monitoring/devices')
 @UseGuards(UmsAuthGuard)

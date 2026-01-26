@@ -10,7 +10,6 @@ import {
   ApiOperation,
   ApiResponse,
   ApiSecurity,
-  ApiExcludeController,
 } from '@nestjs/swagger';
 import { EPermitService } from '../services/e-permit.service';
 import { QueryEPermitDto } from '../dto/query.e-permit.param.dto';
@@ -23,7 +22,6 @@ import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
  * Used by CMP users to view e-permits on dashboard
  * Data access is restricted to user's site (siteId or cicSiteId)
  */
-@ApiExcludeController()
 @ApiTags('E-Permit (CMP)')
 @Controller('cmp/e-permits')
 @UseGuards(UmsAuthGuard)

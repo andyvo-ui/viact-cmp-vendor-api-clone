@@ -1,5 +1,5 @@
 import { Controller, Get, Query, HttpStatus, UseGuards } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiSecurity, ApiExcludeController } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiSecurity } from '@nestjs/swagger';
 import { SmartMonitoringMeasurementsService } from '../services/smart-monitoring-measurements.service';
 import { QuerySmartMonitoringMeasurementDto } from '../dto/query.smart-monitoring-measurement.param.dto';
 import { SmartMonitoringMeasurementsListResponseDto } from '../dto/smart-monitoring-measurement.response.dto';
@@ -12,7 +12,6 @@ import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
  * Used by CMP users to view measurements on charts
  * Data access is restricted to user's site (siteId or cicSiteId)
  */
-@ApiExcludeController()
 @ApiTags('Smart Monitoring (CMP)')
 @Controller('cmp/smart-monitoring/measurements')
 @UseGuards(UmsAuthGuard)

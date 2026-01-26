@@ -142,20 +142,8 @@ export class CompaniesCmpController {
     description:
       'Setup or update vendor API key (OAuth2 credentials) for a company. ' +
       'This is an upsert operation - creates a new vendor key if it doesn\'t exist, or updates the existing one. ' +
-      'The company is identified by siteId or cicSiteId query parameter. ' +
+      'The company is identified by siteId or cicSiteId in the request body. ' +
       'User must have matching siteId/cicSiteId or super_admin role to access.',
-  })
-  @ApiQuery({
-    name: 'siteId',
-    required: false,
-    type: String,
-    description: 'Company siteId (external service site identifier)',
-  })
-  @ApiQuery({
-    name: 'cicSiteId',
-    required: false,
-    type: Number,
-    description: 'Company cicSiteId (CIC Site ID)',
   })
   @ApiResponse({
     status: HttpStatus.OK,
@@ -164,7 +152,7 @@ export class CompaniesCmpController {
   })
   @ApiResponse({
     status: HttpStatus.BAD_REQUEST,
-    description: 'Either siteId or cicSiteId query parameter is required',
+    description: 'Either siteId or cicSiteId in request body is required',
   })
   @ApiResponse({
     status: HttpStatus.FORBIDDEN,
@@ -180,26 +168,23 @@ export class CompaniesCmpController {
   })
   async setupVendorApiKey(
     @Body() dto: SetupVendorApiKeyDto,
-    @Query('siteId') siteId?: string,
-    @Query('cicSiteId') cicSiteIdStr?: string,
     @AuthUser() user?: AuthUserType,
   ) {
-    if (!siteId && !cicSiteIdStr) {
-      throw new BadRequestException('Either siteId or cicSiteId query parameter is required');
+    if (!dto.siteId && !dto.cicSiteId) {
+      throw new BadRequestException('Either siteId or cicSiteId in request body is required');
     }
 
     if (!user) {
       throw new BadRequestException('User authentication context is required');
     }
 
-    const cicSiteId = cicSiteIdStr ? parseInt(cicSiteIdStr, 10) : undefined;
-    if (cicSiteIdStr && isNaN(cicSiteId!)) {
-      throw new BadRequestException('cicSiteId must be a valid number');
-    }
+    this.checkCompanyAccess(user, dto.siteId, dto.cicSiteId);
 
-    this.checkCompanyAccess(user, siteId, cicSiteId);
-
-    const vendorKey = await this.sitesService.setupVendorApiKey(siteId, cicSiteId, dto);
+    const vendorKey = await this.sitesService.setupVendorApiKey(
+      dto.siteId,
+      dto.cicSiteId,
+      dto,
+    );
 
     return {
       code: 10000,

@@ -12,7 +12,6 @@ import {
   ApiResponse,
   ApiParam,
   ApiSecurity,
-  ApiExcludeController,
 } from '@nestjs/swagger';
 import { DigitalTrackingDevicesService } from '../services/digital-tracking-devices.service';
 import { QueryDigitalTrackingDeviceDto } from '../dto/query.digital-tracking-device.param.dto';
@@ -29,7 +28,6 @@ import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
  * Used by CMP users to view devices on dashboard
  * Data access is restricted to user's site (siteId or cicSiteId)
  */
-@ApiExcludeController()
 @ApiTags('Digital Tracking (CMP)')
 @Controller('cmp/digital-tracking/devices')
 @UseGuards(UmsAuthGuard)

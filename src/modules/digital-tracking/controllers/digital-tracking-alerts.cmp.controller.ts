@@ -4,7 +4,6 @@ import {
   ApiOperation,
   ApiResponse,
   ApiSecurity,
-  ApiExcludeController,
 } from '@nestjs/swagger';
 import { DigitalTrackingAlertsService } from '../services/digital-tracking-alerts.service';
 import { QueryDigitalTrackingAlertDto } from '../dto/query.digital-tracking-alert.param.dto';
@@ -18,7 +17,6 @@ import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
  * Used by CMP users to view alerts on dashboard
  * Data access is restricted to user's site (siteId or cicSiteId)
  */
-@ApiExcludeController()
 @ApiTags('Digital Tracking (CMP)')
 @Controller('cmp/digital-tracking/alerts')
 @UseGuards(UmsAuthGuard)

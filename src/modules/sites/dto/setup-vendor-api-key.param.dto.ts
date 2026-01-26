@@ -1,10 +1,28 @@
-import { IsString, IsNotEmpty, IsUrl } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
+import { IsString, IsNotEmpty, IsUrl, IsOptional, IsNumber } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 
 /**
  * DTO for setting up vendor API key (OAuth2 credentials)
  */
 export class SetupVendorApiKeyDto {
+  @ApiPropertyOptional({
+    description: 'Company siteId (external service site identifier)',
+    example: 'EXT-SITE-001',
+  })
+  @IsString()
+  @IsOptional()
+  siteId?: string;
+
+  @ApiPropertyOptional({
+    description: 'Company cicSiteId (CIC Site ID)',
+    example: 1000000001,
+  })
+  @Type(() => Number)
+  @IsNumber()
+  @IsOptional()
+  cicSiteId?: number;
+
   @ApiProperty({
     description: 'OAuth2 client ID',
     example: 'client-id-12345',

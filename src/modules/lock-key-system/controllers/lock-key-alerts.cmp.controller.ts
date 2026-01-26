@@ -10,7 +10,6 @@ import {
   ApiOperation,
   ApiResponse,
   ApiSecurity,
-  ApiExcludeController,
 } from '@nestjs/swagger';
 import { LockKeyAlertsService } from '../services/lock-key-alerts.service';
 import { QueryLockKeyAlertDto } from '../dto/query.lock-key-alert.param.dto';
@@ -24,7 +23,6 @@ import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
  * Used by CMP users to view alerts on dashboard
  * Data access is restricted to user's site (siteId or cicSiteId)
  */
-@ApiExcludeController()
 @ApiTags('Lock & Key System (CMP)')
 @Controller('cmp/lock-key-system/alerts')
 @UseGuards(UmsAuthGuard)
