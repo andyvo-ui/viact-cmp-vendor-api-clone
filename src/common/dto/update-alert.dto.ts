@@ -114,6 +114,30 @@ export class UpdateAdditionalPropertiesDto {
     id?: string;
     name?: string;
   };
+
+  @ApiPropertyOptional({
+    description: 'Process Time (ISO 8601)',
+    example: '2025-01-06T14:40:16+10:00',
+  })
+  @IsString()
+  @IsOptional()
+  processTime?: string;
+
+  @ApiPropertyOptional({
+    description: 'Process Person',
+    example: 'xxxxx',
+  })
+  @IsString()
+  @IsOptional()
+  processPerson?: string;
+
+  @ApiPropertyOptional({
+    description: 'Process Remarks',
+    example: 'This alert has been handled.',
+  })
+  @IsString()
+  @IsOptional()
+  processRemarks?: string;
 }
 
 /**

@@ -1,11 +1,11 @@
-import { Logger, BadRequestException, UnauthorizedException } from '@nestjs/common';
+import { Logger, BadRequestException, UnauthorizedException, InternalServerErrorException } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
 import { AxiosError } from 'axios';
 import { GetSpVendorDevicesDto } from './dto/get-sp-vendor-devices.param.dto';
 import { SpVendorDevicesResponseDto } from './dto/sp-vendor-device.dto';
 import { GetSpVendorAlertsDto } from './dto/get-sp-vendor-alerts.param.dto';
-import { SpVendorAlertsResponseDto, SpVendorAlertDto } from './dto/sp-vendor-alert.dto';
+import { SpVendorAlertsResponseDto, SpVendorAlertDto, SpVendorUpdateAlertDto } from './dto/sp-vendor-alert.dto';
 import { GetSpVendorMeasurementsDto } from './dto/get-sp-vendor-measurements.param.dto';
 import {
   SpVendorMeasurementsResponseDto,
@@ -173,6 +173,45 @@ export class SpVendorService {
 
       this.logger.error(`Unexpected error in getAlerts: ${error.message}`, error.stack);
       throw new BadRequestException('Failed to fetch alerts from SP Vendor API');
+    }
+  }
+
+  /**
+   * Update alerts via SP Vendor API
+   * @param alerts Array of alert update objects
+   * @returns Response from SP Vendor API
+   */
+  async updateAlerts(alerts: SpVendorUpdateAlertDto[]): Promise<{ code: number; msg: string; data: any }> {
+    try {
+      const { access_token } = await this.authorize();
+      if (!access_token) {
+        throw new UnauthorizedException('Access token not found in OAuth2 response');
+      }
+      const url = `${this.config.baseUrl}/api/v1/alerts`;
+      this.logger.log(`Calling SP Vendor Update Alerts API: ${url} with body: ${JSON.stringify(alerts)}`);
+
+      const { data } = await firstValueFrom(
+        this.httpService.patch<{ code: number; msg: string; data: any }>(url, alerts, {
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${access_token}`,
+          },
+        }),
+      );
+
+      if (data.code !== 10000) {
+        this.logger.warn(`SP Vendor API returned error code: ${data.code}, message: ${data.msg}`);
+        throw new BadRequestException(`SP Vendor API error: ${data.msg}`);
+      }
+
+      return data;
+    } catch (error) {
+      if (error instanceof BadRequestException || error instanceof UnauthorizedException) {
+        throw error;
+      }
+
+      this.logger.error(`Unexpected error in updateAlerts: ${error.message}`, error.stack);
+      throw new InternalServerErrorException('Failed to update alerts via SP Vendor API');
     }
   }
 

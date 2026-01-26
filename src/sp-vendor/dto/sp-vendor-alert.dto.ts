@@ -170,6 +170,131 @@ export class SpVendorAlertTriggerPersonnelDto {
 }
 
 /**
+ * DTO for update alert properties in SP Vendor update request
+ */
+export class SpVendorUpdateAlertPropertiesDto {
+  @ApiProperty({
+    description: 'Unique Alert ID',
+    example: '30284930284',
+  })
+  @IsString()
+  @IsNotEmpty()
+  alertId: string;
+
+  @ApiProperty({
+    description: 'Alert Status (0-Unprocessed, 1-Processing, 2-Processed)',
+    example: 2,
+    enum: [0, 1, 2],
+  })
+  @IsInt()
+  @Min(0)
+  @Max(2)
+  alertStatus: number;
+
+  @ApiProperty({
+    description: 'Alert Type (varies by category4S)',
+    example: 'abnormal-body-temperature',
+  })
+  @IsString()
+  @IsNotEmpty()
+  alertType: string;
+
+  @ApiProperty({
+    description: 'Alert Level (0-Notification, 1-Major, 2-Critical)',
+    example: 0,
+    enum: [0, 1, 2],
+  })
+  @IsInt()
+  @Min(0)
+  @Max(2)
+  alertLevel: number;
+}
+
+/**
+ * DTO for update additional properties in SP Vendor update request
+ */
+export class SpVendorUpdateAdditionalPropertiesDto {
+  @ApiPropertyOptional({
+    description: 'Process Time (ISO 8601)',
+    example: '2025-01-06T14:40:16+10:00',
+  })
+  @IsString()
+  @IsOptional()
+  processTime?: string;
+
+  @ApiPropertyOptional({
+    description: 'Process Person',
+    example: 'xxxxx',
+  })
+  @IsString()
+  @IsOptional()
+  processPerson?: string;
+
+  @ApiPropertyOptional({
+    description: 'Process Remarks',
+    example: 'This alert has been handled.',
+  })
+  @IsString()
+  @IsOptional()
+  processRemarks?: string;
+}
+
+/**
+ * DTO for updating alert via SP Vendor API
+ */
+export class SpVendorUpdateAlertDto {
+  @ApiProperty({
+    description: 'Category 4S Type Code',
+    example: 'smart-monitoring-device',
+  })
+  @IsString()
+  @IsNotEmpty()
+  category4S: string;
+
+  @ApiProperty({
+    description: 'Site ID',
+    example: '1693279120646',
+  })
+  @IsString()
+  @IsNotEmpty()
+  siteId: string;
+
+  @ApiProperty({
+    description: 'Device Serial Number',
+    example: '868655077658237',
+  })
+  @IsString()
+  @IsNotEmpty()
+  deviceSn: string;
+
+  @ApiProperty({
+    description: 'Push timestamp (ISO 8601)',
+    example: '2025-01-06T14:40:16+08:00',
+  })
+  @IsString()
+  @IsNotEmpty()
+  pushAt: string;
+
+  @ApiProperty({
+    description: 'Alert Properties',
+    type: SpVendorUpdateAlertPropertiesDto,
+  })
+  @ValidateNested()
+  @Type(() => SpVendorUpdateAlertPropertiesDto)
+  @IsNotEmpty()
+  alertProperties: SpVendorUpdateAlertPropertiesDto;
+
+  @ApiPropertyOptional({
+    description: 'Additional Properties',
+    type: SpVendorUpdateAdditionalPropertiesDto,
+  })
+  @ValidateNested()
+  @Type(() => SpVendorUpdateAdditionalPropertiesDto)
+  @IsOptional()
+  additionalProperties?: SpVendorUpdateAdditionalPropertiesDto;
+}
+
+/**
  * DTO for additional properties in SP Vendor alert
  */
 export class SpVendorAlertAdditionalPropertiesDto {

@@ -3,6 +3,7 @@ import { InjectModel } from '@nestjs/sequelize';
 import { CATEGORY_4S } from 'src/common/constants/category4s.constant';
 import { PushAlertDto } from 'src/common/dto/push-alert.dto';
 import { UpdateAlertDto } from 'src/common/dto/update-alert.dto';
+import { SpVendorUpdateAlertDto } from 'src/sp-vendor/dto/sp-vendor-alert.dto';
 import { SmartMonitoringAlertsService } from '../../smart-monitoring/services/smart-monitoring-alerts.service';
 import { AiMonitoringAlertsService } from '../../ai-monitoring/services/ai-monitoring-alerts.service';
 import { ConfinedSpaceAlertsService } from '../../confined-space-monitoring/services/confined-space-alerts.service';
@@ -13,6 +14,8 @@ import { MobilePlantAlertsService } from '../../mobile-plant/services/mobile-pla
 import { TowerCraneAlertsService } from '../../tower-crane/services/tower-crane-alerts.service';
 import { MewpAlertsService } from '../../mewp-sgd/services/mewp-alerts.service';
 import { DigitalTrackingAlertsService } from '../../digital-tracking/services/digital-tracking-alerts.service';
+import { SitesService } from '../../sites/sites.service';
+import { SpVendorService } from 'src/sp-vendor/sp-vendor.service';
 import { SmartMonitoringDeviceAlert } from 'src/database/models/smart-monitoring-device-alert.model';
 import { AiMonitoringDeviceAlert } from 'src/database/models/ai-monitoring-alert.model';
 import { ConfinedSpaceAlert } from 'src/database/models/confined-space-alert.model';
@@ -54,6 +57,7 @@ export class UnifiedAlertsService {
     private readonly towerCraneAlertsService: TowerCraneAlertsService,
     private readonly mewpAlertsService: MewpAlertsService,
     private readonly digitalTrackingAlertsService: DigitalTrackingAlertsService,
+    private readonly sitesService: SitesService,
     @InjectModel(SmartMonitoringDeviceAlert)
     private smartMonitoringAlertModel: typeof SmartMonitoringDeviceAlert,
     @InjectModel(AiMonitoringDeviceAlert)
@@ -601,6 +605,135 @@ export class UnifiedAlertsService {
   }
 
   /**
+   * Get category4S from model instance
+   */
+  private getCategory4SFromModel(model: any): string {
+    if (model === this.smartMonitoringAlertModel) {
+      return CATEGORY_4S.SMART_MONITORING_DEVICE;
+    }
+    if (model === this.aiMonitoringAlertModel) {
+      return CATEGORY_4S.AI_MONITORING;
+    }
+    if (model === this.confinedSpaceAlertModel) {
+      return CATEGORY_4S.CONFINED_SPACE;
+    }
+    if (model === this.lockKeyAlertModel) {
+      return CATEGORY_4S.LOCK_KEY;
+    }
+    if (model === this.scaffoldCouplerAlertModel) {
+      return CATEGORY_4S.SCAFFOLD_COUPLER;
+    }
+    if (model === this.ePermitAlertModel) {
+      return CATEGORY_4S.E_PERMIT;
+    }
+    if (model === this.mobilePlantAlertModel) {
+      return CATEGORY_4S.MOBILE_PLANT_OPERATION;
+    }
+    if (model === this.towerCraneAlertModel) {
+      return CATEGORY_4S.TOWER_CRANE;
+    }
+    if (model === this.mewpAlertModel) {
+      return CATEGORY_4S.MEWP;
+    }
+    if (model === this.digitalTrackingAlertModel) {
+      return CATEGORY_4S.DIGITALISED_TRACKING_SYSTEM;
+    }
+    throw new BadRequestException('Unknown alert model');
+  }
+
+  /**
+   * Find alert by alertId across all alert models
+   * Returns the alert and its category4S
+   * Validates user has permission (siteId/cicSiteId match)
+   */
+  async findAlertByAlertId(
+    alertId: string,
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<{ alert: BaseAlert; category4S: string }> {
+    if (!userSiteId && !userCicSiteId) {
+      throw new BadRequestException('User must have siteId or cicSiteId to find alerts');
+    }
+
+    const where: any = { alertId };
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    }
+
+    const models = [
+      { model: this.smartMonitoringAlertModel, category4S: CATEGORY_4S.SMART_MONITORING_DEVICE },
+      { model: this.aiMonitoringAlertModel, category4S: CATEGORY_4S.AI_MONITORING },
+      { model: this.confinedSpaceAlertModel, category4S: CATEGORY_4S.CONFINED_SPACE },
+      { model: this.lockKeyAlertModel, category4S: CATEGORY_4S.LOCK_KEY },
+      { model: this.scaffoldCouplerAlertModel, category4S: CATEGORY_4S.SCAFFOLD_COUPLER },
+      { model: this.ePermitAlertModel, category4S: CATEGORY_4S.E_PERMIT },
+      { model: this.mobilePlantAlertModel, category4S: CATEGORY_4S.MOBILE_PLANT_OPERATION },
+      { model: this.towerCraneAlertModel, category4S: CATEGORY_4S.TOWER_CRANE },
+      { model: this.mewpAlertModel, category4S: CATEGORY_4S.MEWP },
+      { model: this.digitalTrackingAlertModel, category4S: CATEGORY_4S.DIGITALISED_TRACKING_SYSTEM },
+    ];
+
+    for (const { model, category4S } of models) {
+      const alert = await (model as typeof BaseAlert & { findOne: (options: any) => Promise<any> }).findOne({ where });
+      if (alert) {
+        return { alert: alert as BaseAlert, category4S };
+      }
+    }
+
+    throw new NotFoundException(`Alert with alertId ${alertId} not found`);
+  }
+
+  /**
+   * Transform UpdateAlertDto to SP vendor format
+   */
+  transformToSpVendorFormat(
+    alert: BaseAlert,
+    updateDto: UpdateAlertDto,
+    category4S: string,
+  ): SpVendorUpdateAlertDto[] {
+    const alertProperties = {
+      alertId: alert.alertId,
+      alertStatus: updateDto.alertProperties?.alertStatus !== undefined
+        ? updateDto.alertProperties.alertStatus
+        : alert.alertStatus,
+      alertType: updateDto.alertProperties?.alertType || alert.alertType,
+      alertLevel: updateDto.alertProperties?.alertLevel !== undefined
+        ? updateDto.alertProperties.alertLevel
+        : alert.alertLevel,
+    };
+
+    const additionalProperties: {
+      processTime?: string;
+      processPerson?: string;
+      processRemarks?: string;
+    } = {};
+    if (updateDto.additionalProperties) {
+      if (updateDto.additionalProperties.processTime) {
+        additionalProperties.processTime = updateDto.additionalProperties.processTime;
+      }
+      if (updateDto.additionalProperties.processPerson) {
+        additionalProperties.processPerson = updateDto.additionalProperties.processPerson;
+      }
+      if (updateDto.additionalProperties.processRemarks) {
+        additionalProperties.processRemarks = updateDto.additionalProperties.processRemarks;
+      }
+    }
+
+    const spVendorPayload: SpVendorUpdateAlertDto = {
+      category4S,
+      siteId: alert.siteId || String(alert.cicSiteId),
+      deviceSn: updateDto.deviceSn || alert.deviceSn,
+      pushAt: updateDto.pushAt || alert.pushTime.toISOString(),
+      alertProperties,
+      ...(Object.keys(additionalProperties).length > 0 ? { additionalProperties } : {}),
+    };
+
+    return [spVendorPayload];
+  }
+
+  /**
    * Update a single alert by alertId
    * Uses category4S parameter to determine which model to search first
    * Falls back to searching other models if not found in specified category
@@ -782,5 +915,43 @@ export class UnifiedAlertsService {
 
     const category4S = parts.slice(0, -1).join('-');
     return { category4S, id };
+  }
+
+  /**
+   * Update alert via SP vendor API
+   * Updates alert in database first, then calls SP vendor to update
+   */
+  async updateAlertViaSpVendor(
+    alertId: string,
+    updateDto: UpdateAlertDto,
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<void> {
+    if (!userSiteId && !userCicSiteId) {
+      throw new BadRequestException('User must have siteId or cicSiteId to update alerts');
+    }
+
+    const { alert, category4S } = await this.findAlertByAlertId(alertId, userSiteId, userCicSiteId);
+
+    await this.updateAlertFields(alert, updateDto);
+    await alert.reload();
+
+    // Update on SP Vendor
+    const vendorConfig = await this.sitesService.getVendorKeysBySite(userSiteId, userCicSiteId);
+    if (!vendorConfig) {
+      throw new BadRequestException('Vendor configuration not found for this site');
+    }
+
+    const spVendorService = new SpVendorService({
+      baseUrl: vendorConfig.baseUrl,
+      oauth2Url: vendorConfig.oauth2Url,
+      clientId: vendorConfig.clientId,
+      clientSecret: vendorConfig.clientSecret,
+      siteId: alert.siteId || String(alert.cicSiteId),
+    });
+
+    const spVendorPayload = this.transformToSpVendorFormat(alert, updateDto, category4S);
+
+    await spVendorService.updateAlerts(spVendorPayload);
   }
 }

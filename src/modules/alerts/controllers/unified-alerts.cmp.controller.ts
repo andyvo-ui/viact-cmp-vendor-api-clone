@@ -1,6 +1,9 @@
 import {
   Controller,
   Get,
+  Patch,
+  Param,
+  Body,
   Query,
   HttpStatus,
   UseGuards,
@@ -9,11 +12,14 @@ import {
   ApiTags,
   ApiOperation,
   ApiResponse,
+  ApiParam,
   ApiSecurity,
 } from '@nestjs/swagger';
 import { AlertsService } from '../services/alerts.service';
+import { UnifiedAlertsService } from '../services/unified-alerts.service';
 import { QueryUnifiedAlertDto } from '../dto/query.unified-alert.param.dto';
 import { UnifiedAlertsListResponseDto } from '../dto/unified-alerts-list.response.dto';
+import { UpdateAlertDto } from 'src/common/dto/update-alert.dto';
 import { UmsAuthGuard } from 'src/auth/guards/ums.auth.guard';
 import { AuthUser } from 'src/common/decorators/auth-user.decorator';
 import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
@@ -28,7 +34,10 @@ import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
 @UseGuards(UmsAuthGuard)
 @ApiSecurity('ums-auth')
 export class UnifiedAlertsCmpController {
-  constructor(private readonly alertsService: AlertsService) {}
+  constructor(
+    private readonly alertsService: AlertsService,
+    private readonly unifiedAlertsService: UnifiedAlertsService,
+  ) {}
 
   /**
    * Get list of Unified alerts with pagination and filtering
@@ -67,6 +76,69 @@ export class UnifiedAlertsCmpController {
       code: 10000,
       msg: 'success',
       data: result,
+    };
+  }
+
+  /**
+   * Update alert by alertId via SP vendor
+   * Finds the alert across all alert models and calls SP vendor to update
+   */
+  @Patch(':alertId')
+  @ApiOperation({
+    summary: 'Update alert by alertId',
+    description:
+      'Update an alert by its alertId. The alert is found across all alert models (smart-monitoring, ai-monitoring, mobile-plant, etc.). ' +
+      'The update request is forwarded to the SP vendor API. Only alerts belonging to the authenticated user\'s site can be updated.',
+  })
+  @ApiParam({
+    name: 'alertId',
+    description: 'Alert ID to update',
+    type: String,
+    example: '30284930284',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Successfully updated alert',
+    schema: {
+      type: 'object',
+      properties: {
+        code: { type: 'number', example: 10000 },
+        msg: { type: 'string', example: 'success' },
+        data: { type: 'null', example: null },
+      },
+    },
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'Alert not found or does not belong to user\'s site',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Invalid request parameters, vendor config not found, or SP vendor API error',
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'Unauthorized - Invalid or missing token',
+  })
+  async updateAlert(
+    @Param('alertId') alertId: string,
+    @Body() updateDto: UpdateAlertDto,
+    @AuthUser() user: AuthUserType,
+  ) {
+    const userSiteId = user.siteId;
+    const userCicSiteId = user.cicSiteId;
+
+    await this.unifiedAlertsService.updateAlertViaSpVendor(
+      alertId,
+      updateDto,
+      userSiteId,
+      userCicSiteId,
+    );
+
+    return {
+      code: 10000,
+      msg: 'success',
+      data: null,
     };
   }
 }
