@@ -4,29 +4,29 @@ import { AlertStatus } from 'src/common/enums/alert-status.enum';
 import { BaseAlert, AlertMessage, AlertMetadata } from './base-alert.model';
 
 @Table({
-  tableName: 'other_alerts',
+  tableName: 'unified_alerts',
   timestamps: true,
   indexes: [
     {
-      name: 'idx_other_alert_id',
+      name: 'idx_unified_alert_id',
       unique: true,
       fields: ['alertId'],
     },
     {
-      name: 'idx_other_device_sn',
+      name: 'idx_unified_device_sn',
       fields: ['deviceSn'],
     },
     {
-      name: 'idx_other_cic_site_id',
+      name: 'idx_unified_cic_site_id',
       fields: ['cicSiteId'],
     },
     {
-      name: 'idx_other_alert_status',
+      name: 'idx_unified_alert_status',
       fields: ['alertStatus'],
     },
   ],
 })
-export class OtherAlert extends BaseAlert {
+export class UnifiedAlert extends BaseAlert {
   @Column({
     type: DataType.DATE,
     allowNull: true,
@@ -37,5 +37,3 @@ export class OtherAlert extends BaseAlert {
 
 // Re-export interfaces for backward compatibility
 export type { AlertMessage, AlertMetadata };
-
-

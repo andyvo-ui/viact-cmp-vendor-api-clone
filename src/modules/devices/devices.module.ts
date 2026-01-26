@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
 import { DevicesController } from './controllers/devices.controller';
 import { DevicesInsertWorker } from './controllers/devices.insert.worker';
+import { UnifiedDevicesCmpController } from './controllers/unified-devices.cmp.controller';
 import { DevicesService } from './services/devices.service';
 import { UnifiedDevicesService } from './services/unified-devices.service';
 import { UnifiedDevice } from 'src/database/models/unified-device.model';
@@ -40,7 +41,7 @@ import { HttpModule } from '@nestjs/axios';
     SitesModule,
     HttpModule,
   ],
-  controllers: [DevicesController, DevicesInsertWorker],
+  controllers: [DevicesController, DevicesInsertWorker, UnifiedDevicesCmpController],
   providers: [DevicesService, UnifiedDevicesService],
   exports: [DevicesService],
 })

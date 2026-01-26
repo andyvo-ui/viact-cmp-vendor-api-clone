@@ -1,8 +1,11 @@
-import { Injectable, BadRequestException, Logger } from '@nestjs/common';
+import { Injectable, BadRequestException, Logger, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
+import { Op } from 'sequelize';
 import { UnifiedDevice } from 'src/database/models/unified-device.model';
 import { SitesService } from 'src/modules/sites/sites.service';
 import { PushUnifiedDeviceDto } from '../dto/push.unified-device.param.dto';
+import { QueryUnifiedDeviceDto } from '../dto/query.unified-device.param.dto';
+import { UNIFIED_DEVICE_SORT_FIELDS } from '../constants/unified-device-sort-fields.constant';
 
 @Injectable()
 export class UnifiedDevicesService {
@@ -41,5 +44,110 @@ export class UnifiedDevicesService {
 
   async findByDeviceSn(deviceSn: string): Promise<UnifiedDevice | null> {
     return this.unifiedDeviceModel.findOne({ where: { deviceSn } });
+  }
+
+  /**
+   * Query devices with site-based filtering and pagination
+   * Filters by user's siteId or cicSiteId
+   */
+  async findAll(
+    query: QueryUnifiedDeviceDto,
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<{
+    data: UnifiedDevice[];
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  }> {
+    const { page = 1, pageSize = 20, from, to, keyword, sortBy, sortOrder, deviceSn } = query;
+    const offset = (page - 1) * pageSize;
+
+    const where: any = {};
+
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    } else {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+
+    if (deviceSn) {
+      where.deviceSn = deviceSn;
+    }
+
+    if (from || to) {
+      where.pushTime = {};
+      if (from) {
+        where.pushTime[Op.gte] = new Date(from);
+      }
+      if (to) {
+        where.pushTime[Op.lte] = new Date(to);
+      }
+    }
+
+    if (keyword) {
+      const escapedKeyword = keyword.replace(/%/g, '\\%').replace(/_/g, '\\_');
+      const keywordLike = `%${escapedKeyword}%`;
+      const searchConditions: any[] = [
+        { deviceName: { [Op.like]: keywordLike } },
+        { deviceSn: { [Op.like]: keywordLike } },
+      ];
+
+      // If the keyword is a number, also search by ID
+      if (!isNaN(Number(keyword))) {
+        searchConditions.push({ id: Number(keyword) });
+      }
+      where[Op.or] = searchConditions;
+    }
+
+    const finalSortBy = sortBy && (UNIFIED_DEVICE_SORT_FIELDS as readonly string[]).includes(sortBy) ? sortBy : 'createdAt';
+    const finalSortOrder = sortOrder || 'DESC';
+
+    const { rows: data, count: total } = await this.unifiedDeviceModel.findAndCountAll({
+      where,
+      limit: pageSize,
+      offset,
+      order: [[finalSortBy, finalSortOrder]],
+    });
+
+    const totalPages = Math.ceil(total / pageSize);
+
+    return {
+      data,
+      total,
+      page,
+      pageSize,
+      totalPages,
+    };
+  }
+
+  /**
+   * Find a single device by deviceSn with site-based filtering
+   */
+  async findByDeviceSnCmp(
+    deviceSn: string,
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<UnifiedDevice> {
+    const where: any = { deviceSn };
+
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    } else {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+
+    const device = await this.unifiedDeviceModel.findOne({ where });
+
+    if (!device) {
+      throw new NotFoundException(`Device with deviceSn ${deviceSn} not found`);
+    }
+
+    return device;
   }
 }

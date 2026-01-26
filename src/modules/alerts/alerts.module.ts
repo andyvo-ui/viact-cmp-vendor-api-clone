@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
-import { OtherAlert } from 'src/database/models/other-alert.model';
+import { UnifiedAlert } from 'src/database/models/unified-alert.model';
 import { SmartMonitoringDeviceAlert } from 'src/database/models/smart-monitoring-device-alert.model';
 import { AiMonitoringDeviceAlert } from 'src/database/models/ai-monitoring-alert.model';
 import { ConfinedSpaceAlert } from 'src/database/models/confined-space-alert.model';
@@ -11,8 +11,10 @@ import { MobilePlantDeviceAlert } from 'src/database/models/mobile-plant-alert.m
 import { TowerCraneDeviceAlert } from 'src/database/models/tower-crane-alert.model';
 import { MewpAlert } from 'src/database/models/mewp-alert.model';
 import { DigitalTrackingAlert } from 'src/database/models/digital-tracking-alert.model';
+import { UnifiedDevice } from 'src/database/models/unified-device.model';
 import { AlertsController } from './controllers/alerts.controller';
 import { UnifiedAlertsController } from './controllers/unified-alerts.controller';
+import { UnifiedAlertsCmpController } from './controllers/unified-alerts.cmp.controller';
 import { AlertsService } from './services/alerts.service';
 import { UnifiedAlertsService } from './services/unified-alerts.service';
 import { AuthModule } from 'src/auth/auth.module';
@@ -36,7 +38,8 @@ import { DigitalTrackingModule } from '../digital-tracking/digital-tracking.modu
 @Module({
   imports: [
     SequelizeModule.forFeature([
-      OtherAlert,
+      UnifiedAlert,
+      UnifiedDevice,
       SmartMonitoringDeviceAlert,
       AiMonitoringDeviceAlert,
       ConfinedSpaceAlert,
@@ -61,7 +64,7 @@ import { DigitalTrackingModule } from '../digital-tracking/digital-tracking.modu
     MewpSgdModule,
     DigitalTrackingModule,
   ],
-  controllers: [AlertsController, UnifiedAlertsController],
+  controllers: [AlertsController, UnifiedAlertsController, UnifiedAlertsCmpController],
   providers: [AlertsService, UnifiedAlertsService],
   exports: [AlertsService, UnifiedAlertsService],
 })
