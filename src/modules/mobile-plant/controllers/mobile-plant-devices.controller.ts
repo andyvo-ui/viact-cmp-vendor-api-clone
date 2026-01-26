@@ -1,5 +1,5 @@
 import { Controller, Post, Body, HttpStatus, ParseArrayPipe } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody, ApiExcludeController } from '@nestjs/swagger';
 import { MobilePlantDevicesService } from '../services/mobile-plant-devices.service';
 import { PushMobilePlantDeviceDto } from '../dto/push.mobile-plant-device.param.dto';
 import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
@@ -8,6 +8,7 @@ import { PERMISSIONS } from 'src/common/constants/permissions.constant';
 /**
  * Controller for managing Mobile Plant device data
  */
+@ApiExcludeController()
 @ApiTags('Mobile Plant')
 @Controller('measurementTypes/Mobile_Plant/devices')
 // @UseGuards(OAuth2Guard, PermissionsGuard)

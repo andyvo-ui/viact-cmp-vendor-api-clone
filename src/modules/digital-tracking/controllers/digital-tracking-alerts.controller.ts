@@ -1,5 +1,5 @@
 import { Body, Controller, HttpStatus, ParseArrayPipe, Post } from '@nestjs/common';
-import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags, ApiExcludeController } from '@nestjs/swagger';
 import { PushDigitalTrackingAlertDto } from '../dto/push.digital-tracking-alert.dto';
 import { DigitalTrackingAlertsService } from '../services/digital-tracking-alerts.service';
 import { UpdateAlertHandlingStatusDto } from 'src/common/dto/update.alert-handling-status.param.dto';
@@ -9,6 +9,7 @@ import { UpdateAlertHandlingStatusDto } from 'src/common/dto/update.alert-handli
  * 21.3SW-DTS-003 Push alerts data
  * 21.4SW-DTS-004 Push alert handling status
  */
+@ApiExcludeController()
 @ApiTags('Digital Tracking System Alerts')
 @Controller('')
 @ApiBearerAuth()

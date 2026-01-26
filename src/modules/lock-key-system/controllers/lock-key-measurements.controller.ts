@@ -1,5 +1,5 @@
 import { Controller, Post, Body, HttpStatus, ParseArrayPipe } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody, ApiExcludeController } from '@nestjs/swagger';
 import { LockKeyMeasurementsService } from '../services/lock-key-measurements.service';
 import { PushMeasurementDto } from '../dto/push.measurement.param.dto';
 
@@ -7,6 +7,7 @@ import { PushMeasurementDto } from '../dto/push.measurement.param.dto';
  * Controller for managing Lock & Key device measurements
  * 19.2HW-ELK-002 Push measurements data
  */
+@ApiExcludeController()
 @ApiTags('Lock & Key System')
 @Controller('measurementTypes/Lock_and_Key/measurements')
 @ApiBearerAuth()

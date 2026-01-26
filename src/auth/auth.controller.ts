@@ -20,7 +20,7 @@ import { Public } from '../common/decorators/public.decorator';
 import { TokenRequestDto } from './dto/token-request.dto';
 import { TokenResponseDto } from './dto/token-response.dto';
 
-@ApiTags('OAuth')
+@ApiTags('OAuth (v0.12)')
 @Controller('oauth')
 export class AuthController {
   constructor(

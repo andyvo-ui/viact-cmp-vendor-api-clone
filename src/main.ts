@@ -87,8 +87,6 @@ async function bootstrap() {
       'ums-auth',
     )
     .addServer(swaggerApiBaseUrl ?? '/')
-    .addTag('OAuth', 'OAuth2 authentication endpoints')
-    .addTag('Users', 'User management endpoints')
     .build();
 
   const document = SwaggerModule.createDocument(app, config);

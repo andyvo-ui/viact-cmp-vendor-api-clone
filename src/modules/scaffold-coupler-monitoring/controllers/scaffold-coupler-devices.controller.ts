@@ -1,5 +1,5 @@
 import { Controller, Post, Body, HttpStatus, ParseArrayPipe } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody, ApiExcludeController } from '@nestjs/swagger';
 import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 import { PERMISSIONS } from 'src/common/constants/permissions.constant';
 import { ScaffoldCouplerDevicesService } from '../services/scaffold-coupler-devices.service';
@@ -9,6 +9,7 @@ import { PushScaffoldCouplerDeviceDto } from '../dto/push.scaffold-coupler-devic
  * Controller for managing Scaffold Coupler device data
  * 23.1HW-SCF-001 Push devices data
  */
+@ApiExcludeController()
 @ApiTags('Scaffold Coupler Monitoring')
 @Controller('measurementTypes/Scaffold_Coupler/devices')
 @ApiBearerAuth()

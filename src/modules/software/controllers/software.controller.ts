@@ -33,7 +33,7 @@ import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
  * Unified endpoint for all software categories
  * API 5.2 Software APIs
  */
-@ApiTags('Software')
+@ApiTags('Software (v0.12)')
 @Controller('software')
 @UseGuards(OAuth2Guard)
 @ApiBearerAuth()

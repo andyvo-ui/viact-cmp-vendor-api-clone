@@ -16,12 +16,14 @@ import {
   ApiQuery,
   ApiResponse,
   ApiTags,
+  ApiExcludeController,
 } from '@nestjs/swagger';
 import { VrTrainingSessionsService } from '../services/vr-training-sessions.service';
 import { PushVrTrainingSessionDto } from '../dto/push.vr-training-session.dto';
 import { AuthUser } from 'src/common/decorators/auth-user.decorator';
 import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
 
+@ApiExcludeController()
 @ApiTags('VR Safety Training')
 @Controller()
 @ApiBearerAuth()

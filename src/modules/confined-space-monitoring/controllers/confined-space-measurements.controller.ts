@@ -1,5 +1,5 @@
 import { Controller, Post, Body, HttpStatus, ParseArrayPipe } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody, ApiExcludeController } from '@nestjs/swagger';
 import { ConfinedSpaceMeasurementsService } from '../services/confined-space-measurements.service';
 import { PushMeasurementDto } from '../dto/push.measurement.param.dto';
 
@@ -7,6 +7,7 @@ import { PushMeasurementDto } from '../dto/push.measurement.param.dto';
  * Controller for managing Confined Space device measurements
  * 18.2HW-GD-002 Push measurements data
  */
+@ApiExcludeController()
 @ApiTags('Confined Space Monitoring')
 @Controller('measurementTypes/Confined_Space/measurements')
 @ApiBearerAuth()

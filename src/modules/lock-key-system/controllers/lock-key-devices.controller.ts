@@ -1,5 +1,5 @@
 import { Controller, Post, Body, HttpStatus, ParseArrayPipe } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody, ApiExcludeController } from '@nestjs/swagger';
 import { LockKeyDevicesService } from '../services/lock-key-devices.service';
 import { UpsertDeviceDto } from '../dto/upsert.device.param.dto';
 
@@ -7,6 +7,7 @@ import { UpsertDeviceDto } from '../dto/upsert.device.param.dto';
  * Controller for managing Lock & Key device data
  * 19.1HW-ELK-001 Push devices data
  */
+@ApiExcludeController()
 @ApiTags('Lock & Key System')
 @Controller('measurementTypes/Lock_and_Key/devices')
 @ApiBearerAuth()

@@ -6,6 +6,7 @@ import {
   ApiBearerAuth,
   ApiBody,
   ApiParam,
+  ApiExcludeController,
 } from '@nestjs/swagger';
 import { DigitalTrackingDevicesService } from '../services/digital-tracking-devices.service';
 import { UpsertDigitalTrackingDeviceDto } from '../dto/upsert.digital-tracking-device.param.dto';
@@ -16,6 +17,7 @@ import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
  * Controller for managing Digital Tracking System device data
  * 21.1SW-DTS-001 Push devices data
  */
+@ApiExcludeController()
 @ApiTags('Digital Tracking System')
 @Controller('')
 @ApiBearerAuth()

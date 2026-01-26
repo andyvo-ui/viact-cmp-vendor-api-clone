@@ -9,7 +9,7 @@ import { OAuth2Guard } from 'src/auth/guards/oauth2.guard';
  * Unified endpoint for all measurement categories
  * API 6.1.1 Measurement-001 Push 4S IoT device's measurement continuously
  */
-@ApiTags('Measurements')
+@ApiTags('Measurements (v0.12)')
 @Controller('measurements')
 @UseGuards(OAuth2Guard)
 @ApiBearerAuth()

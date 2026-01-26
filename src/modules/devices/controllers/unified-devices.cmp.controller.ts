@@ -12,6 +12,7 @@ import {
   ApiResponse,
   ApiParam,
   ApiSecurity,
+  ApiExcludeController,
 } from '@nestjs/swagger';
 import { UnifiedDevicesService } from '../services/unified-devices.service';
 import { QueryUnifiedDeviceDto } from '../dto/query.unified-device.param.dto';
@@ -26,6 +27,7 @@ import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
  * Used by CMP users to view devices on dashboard
  * Data access is restricted to user's site (siteId or cicSiteId)
  */
+@ApiExcludeController()
 @ApiTags('Unified Devices (CMP)')
 @Controller('cmp/unified/devices')
 @UseGuards(UmsAuthGuard)

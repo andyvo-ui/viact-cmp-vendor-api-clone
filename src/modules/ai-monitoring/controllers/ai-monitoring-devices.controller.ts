@@ -1,5 +1,5 @@
 import { Controller, Post, Body, HttpStatus, ParseArrayPipe, UseGuards, Req } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody, ApiExcludeController } from '@nestjs/swagger';
 import { AiMonitoringDevicesService } from '../services/ai-monitoring-devices.service';
 import { PushAiMonitoringDeviceDto } from '../dto/push.ai-monitoring-device.param.dto';
 import { PERMISSIONS } from 'src/common/constants/permissions.constant';
@@ -14,6 +14,7 @@ import { SitesService } from 'src/modules/sites/sites.service';
  * Controller for managing AI Monitoring device data
  * 17.1HW-AC-001 Push devices data
  */
+@ApiExcludeController()
 @ApiTags('AI Monitoring')
 @Controller('measurementTypes/AI_Monitoring/devices')
 @ApiBearerAuth()

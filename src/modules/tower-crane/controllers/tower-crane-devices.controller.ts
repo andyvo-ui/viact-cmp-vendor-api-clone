@@ -1,5 +1,5 @@
 import { Controller, Post, Body, HttpStatus, ParseArrayPipe } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody, ApiExcludeController } from '@nestjs/swagger';
 import { TowerCraneDevicesService } from '../services/tower-crane-devices.service';
 import { PushTowerCraneDeviceDto } from '../dto/push.tower-crane-device.param.dto';
 import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
@@ -8,6 +8,7 @@ import { PERMISSIONS } from 'src/common/constants/permissions.constant';
 /**
  * Controller for managing Tower Crane device data
  */
+@ApiExcludeController()
 @ApiTags('Tower Crane')
 @Controller('measurementTypes/Tower_Crane/devices')
 // @UseGuards(OAuth2Guard, PermissionsGuard)

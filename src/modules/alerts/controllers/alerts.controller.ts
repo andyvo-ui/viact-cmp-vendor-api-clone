@@ -1,5 +1,5 @@
 import { Body, Controller, HttpStatus, ParseArrayPipe, Post } from '@nestjs/common';
-import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags, ApiExcludeController } from '@nestjs/swagger';
 import { PushOtherAlertDto } from '../dto/push.other-alert.dto';
 import { AlertsService } from '../services/alerts.service';
 import { UpdateAlertHandlingStatusDto } from 'src/common/dto/update.alert-handling-status.param.dto';
@@ -10,6 +10,7 @@ import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
  * Controller for managing generic alerts
  * Used for alerts that are not defined as specific alerts of any existing device
  */
+@ApiExcludeController()
 @ApiTags('Other Alerts')
 @Controller('measurementTypes/other')
 @ApiBearerAuth()

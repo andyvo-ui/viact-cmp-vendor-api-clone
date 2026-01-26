@@ -13,6 +13,7 @@ import {
   ApiResponse,
   ApiParam,
   ApiSecurity,
+  ApiExcludeController,
 } from '@nestjs/swagger';
 import { MobilePlantAlertsService } from '../services/mobile-plant-alerts.service';
 import { QueryMobilePlantAlertDto } from '../dto/query.mobile-plant-alert.param.dto';
@@ -27,6 +28,7 @@ import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
  * Used by CMP users to view alerts on dashboard
  * Data access is restricted to user's site (siteId or cicSiteId)
  */
+@ApiExcludeController()
 @ApiTags('Mobile Plant (CMP)')
 @Controller('cmp/mobile-plant/alerts')
 @UseGuards(UmsAuthGuard)

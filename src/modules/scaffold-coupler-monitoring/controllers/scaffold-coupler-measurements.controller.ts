@@ -1,5 +1,5 @@
 import { Controller, Post, Body, HttpStatus, ParseArrayPipe } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody, ApiExcludeController } from '@nestjs/swagger';
 import { ScaffoldCouplerMeasurementsService } from '../services/scaffold-coupler-measurements.service';
 import { PushScaffoldCouplerMeasurementDto } from '../dto/push.scaffold-coupler-measurement.param.dto';
 
@@ -7,6 +7,7 @@ import { PushScaffoldCouplerMeasurementDto } from '../dto/push.scaffold-coupler-
  * Controller for managing Scaffold Coupler device measurements
  * 23.2HW-SCF-002 Push measurements data
  */
+@ApiExcludeController()
 @ApiTags('Scaffold Coupler Monitoring')
 @Controller('measurementTypes/Scaffold_Coupler/measurements')
 @ApiBearerAuth()

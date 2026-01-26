@@ -1,5 +1,5 @@
 import { Body, Controller, HttpStatus, ParseArrayPipe, Post } from '@nestjs/common';
-import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags, ApiExcludeController } from '@nestjs/swagger';
 import { PushMewpAlertDto } from '../dto/push.mewp-alert.dto';
 import { MewpAlertsService } from '../services/mewp-alerts.service';
 import { UpdateAlertHandlingStatusDto } from 'src/common/dto/update.alert-handling-status.param.dto';
@@ -9,6 +9,7 @@ import { UpdateAlertHandlingStatusDto } from 'src/common/dto/update.alert-handli
  * 24.1HW-SGD-001 Push MEWP SGD Alert
  * 24.2HW-SGD-002 Push alert handling status
  */
+@ApiExcludeController()
 @ApiTags('MEWP SGD Alerts')
 @Controller('measurementTypes/MEWP')
 @ApiBearerAuth()

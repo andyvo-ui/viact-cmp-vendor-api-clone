@@ -8,7 +8,7 @@ import {
   Inject,
   Logger,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody, ApiExcludeController } from '@nestjs/swagger';
 import { AiMonitoringAlertsService } from '../services/ai-monitoring-alerts.service';
 import { PushAiAlertDto } from '../dto/push.ai-alert.param.dto';
 import { PushAlertVideoDto } from '../dto/push.alert-video.param.dto';
@@ -25,6 +25,7 @@ import { AuthUser } from 'src/common/decorators/auth-user.decorator';
  * Controller for managing AI Monitoring device alerts
  * API 17.3HW-AC-003 Push alerts data
  */
+@ApiExcludeController()
 @ApiTags('AI Monitoring')
 @Controller('measurementTypes/AI_Monitoring')
 @ApiBearerAuth()

@@ -10,6 +10,7 @@ import {
   ApiOperation,
   ApiResponse,
   ApiSecurity,
+  ApiExcludeController,
 } from '@nestjs/swagger';
 import { AlertsService } from '../services/alerts.service';
 import { QueryUnifiedAlertDto } from '../dto/query.unified-alert.param.dto';
@@ -23,6 +24,7 @@ import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
  * Used by CMP users to view alerts on dashboard
  * Data access is restricted to user's site (siteId or cicSiteId)
  */
+@ApiExcludeController()
 @ApiTags('Unified Alerts (CMP)')
 @Controller('cmp/unified/alerts')
 @UseGuards(UmsAuthGuard)

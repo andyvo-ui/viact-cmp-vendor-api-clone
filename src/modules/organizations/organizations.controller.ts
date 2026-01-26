@@ -17,6 +17,7 @@ import {
   ApiParam,
   ApiQuery,
   ApiBearerAuth,
+  ApiExcludeController,
 } from '@nestjs/swagger';
 import { OrganizationsService } from './organizations.service';
 import { CreateOrganizationDto } from './dto/create.organization.param.dto';
@@ -30,6 +31,7 @@ import { PERMISSIONS } from 'src/common/constants/permissions.constant';
 /**
  * Controller for managing hierarchical organization/site data
  */
+@ApiExcludeController()
 @ApiTags('Organizations')
 @Controller('organizations')
 // @UseGuards(OAuth2Guard, PermissionGuard)

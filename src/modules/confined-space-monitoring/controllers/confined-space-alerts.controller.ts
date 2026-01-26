@@ -1,5 +1,5 @@
 import { Controller, Post, Body, HttpStatus, ParseArrayPipe } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody, ApiExcludeController } from '@nestjs/swagger';
 import { ConfinedSpaceAlertsService } from '../services/confined-space-alerts.service';
 import { PushAlertDto } from '../dto/push.alert.param.dto';
 import { PushAlertVideoDto } from '../dto/push.alert-video.param.dto';
@@ -9,6 +9,7 @@ import { UpdateAlertHandlingStatusDto } from 'src/common/dto/update.alert-handli
  * Controller for managing Confined Space device alerts
  * 18.3HW-GD-003 Push alerts data
  */
+@ApiExcludeController()
 @ApiTags('Confined Space Monitoring')
 @Controller('measurementTypes/Confined_Space')
 @ApiBearerAuth()

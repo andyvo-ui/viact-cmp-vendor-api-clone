@@ -1,5 +1,5 @@
 import { Body, Controller, HttpStatus, ParseArrayPipe, Post } from '@nestjs/common';
-import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags, ApiExcludeController } from '@nestjs/swagger';
 import { PushScaffoldCouplerAlertDto } from '../dto/push.scaffold-coupler-alert.dto';
 import { ScaffoldCouplerAlertsService } from '../services/scaffold-coupler-alerts.service';
 import { UpdateAlertHandlingStatusDto } from 'src/common/dto/update.alert-handling-status.param.dto';
@@ -9,6 +9,7 @@ import { UpdateAlertHandlingStatusDto } from 'src/common/dto/update.alert-handli
  * 23.3HW-SCF-003 Push alerts data
  * 23.4HW-SCF-004 Push alert handling status
  */
+@ApiExcludeController()
 @ApiTags('Scaffold Coupler Monitoring')
 @Controller('')
 @ApiBearerAuth()

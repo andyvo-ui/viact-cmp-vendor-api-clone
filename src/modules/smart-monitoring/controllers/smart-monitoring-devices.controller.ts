@@ -17,6 +17,7 @@ import {
   ApiParam,
   ApiBearerAuth,
   ApiBody,
+  ApiExcludeController,
 } from '@nestjs/swagger';
 import { SmartMonitoringDevicesService } from '../services/smart-monitoring-devices.service';
 import { UpsertDevicesBatchDto } from '../dto/upsert.devices-batch.param.dto';
@@ -30,6 +31,7 @@ import { UpsertDeviceDto } from '../dto';
  * Controller for managing Smart Monitoring Device data
  * CIC 14.1HW-SW-001 Push devices data
  */
+@ApiExcludeController()
 @ApiTags('Smart Monitoring')
 @Controller('measurementTypes/Smart_Monitoring_Device/devices')
 // @UseGuards(OAuth2Guard, PermissionsGuard)

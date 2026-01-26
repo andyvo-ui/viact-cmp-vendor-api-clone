@@ -1,5 +1,5 @@
 import { Controller, Post, Body, HttpStatus, UseGuards, ParseArrayPipe } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody, ApiExcludeController } from '@nestjs/swagger';
 import { SmartMonitoringMeasurementsService } from '../services/smart-monitoring-measurements.service';
 import { OAuth2Guard } from 'src/auth/guards/oauth2.guard';
 import { PermissionGuard } from 'src/auth/guards/permission.guard';
@@ -11,6 +11,7 @@ import { PushMeasurementDto } from '../dto/push.measurement.param.dto';
  * Controller for managing Smart Monitoring Device Measurement data
  * CIC 14.2HW-SW-002 Push measurements data
  */
+@ApiExcludeController()
 @ApiTags('Smart Monitoring')
 @Controller('measurementTypes/Smart_Monitoring_Device/measurements')
 @UseGuards(OAuth2Guard, PermissionGuard)

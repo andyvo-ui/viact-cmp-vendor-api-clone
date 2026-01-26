@@ -1,5 +1,5 @@
 import { Controller, Post, Delete, Body, HttpStatus, ParseArrayPipe, Param } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody, ApiExcludeController } from '@nestjs/swagger';
 import { EPermitService } from '../services/e-permit.service';
 import { EPermitAlertsService } from '../services/e-permit-alerts.service';
 import { UpsertEPermitDto } from '../dto/upsert-e-permit.dto';
@@ -11,6 +11,7 @@ import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
 /**
  * Controller for managing E-Permit data
  */
+@ApiExcludeController()
 @ApiTags('E-Permit Management')
 @Controller('measurementTypes/E_Permit')
 @ApiBearerAuth()

@@ -7,7 +7,7 @@ import {
   ValidationPipe,
   ParseArrayPipe,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody, ApiExcludeController } from '@nestjs/swagger';
 import { SmartMonitoringAlertsService } from '../services/smart-monitoring-alerts.service';
 import { OAuth2Guard } from 'src/auth/guards/oauth2.guard';
 import { PermissionGuard } from 'src/auth/guards/permission.guard';
@@ -19,6 +19,7 @@ import { PushAlertDto } from '../dto/push.alert.param.dto';
 /**
  * Controller for managing Smart Monitoring Device Alert data
  */
+@ApiExcludeController()
 @ApiTags('Smart Monitoring')
 @Controller('measurementTypes/Smart_Monitoring_Device')
 // @UseGuards(OAuth2Guard, PermissionsGuard)

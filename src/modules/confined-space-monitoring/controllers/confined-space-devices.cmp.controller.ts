@@ -13,6 +13,7 @@ import {
   ApiResponse,
   ApiParam,
   ApiSecurity,
+  ApiExcludeController,
 } from '@nestjs/swagger';
 import { ConfinedSpaceDevicesService } from '../services/confined-space-devices.service';
 import { QueryConfinedSpaceDeviceDto } from '../dto/query.confined-space-device.param.dto';
@@ -29,6 +30,7 @@ import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
  * Used by CMP users to view devices on dashboard
  * Data access is restricted to user's site (siteId or cicSiteId)
  */
+@ApiExcludeController()
 @ApiTags('Confined Space (CMP)')
 @Controller('cmp/confined-space/devices')
 @UseGuards(UmsAuthGuard)

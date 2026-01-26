@@ -1,5 +1,5 @@
 import { Controller, Post, Body, HttpStatus, ParseArrayPipe } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody, ApiExcludeController } from '@nestjs/swagger';
 import { LockKeyAlertsService } from '../services/lock-key-alerts.service';
 import { PushAlertDto } from '../dto/push.alert.param.dto';
 import { UpdateAlertHandlingStatusDto } from 'src/common/dto/update.alert-handling-status.param.dto';
@@ -8,6 +8,7 @@ import { UpdateAlertHandlingStatusDto } from 'src/common/dto/update.alert-handli
  * Controller for managing Lock & Key device alerts
  * 19.3HW-ELK-003 Push alerts data
  */
+@ApiExcludeController()
 @ApiTags('Lock & Key System')
 @Controller('measurementTypes/Lock_and_Key')
 @ApiBearerAuth()

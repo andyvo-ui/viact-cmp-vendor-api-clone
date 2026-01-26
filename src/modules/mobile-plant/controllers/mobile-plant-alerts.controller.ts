@@ -1,5 +1,5 @@
 import { Controller, Post, Body, HttpStatus, ParseArrayPipe } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody, ApiExcludeController } from '@nestjs/swagger';
 import { MobilePlantAlertsService } from '../services/mobile-plant-alerts.service';
 import { PushMobilePlantAlertDto } from '../dto/push-ai-alert.dto';
 import { PushAlertVideoDto } from '../dto/push-alert-video.dto';
@@ -11,6 +11,7 @@ import { PERMISSIONS } from 'src/common/constants/permissions.constant';
  * Controller for managing Mobile Plant device alerts
  * Based on AI Monitoring alerts controller
  */
+@ApiExcludeController()
 @ApiTags('Mobile Plant')
 @Controller('measurementTypes/Mobile_Plant')
 // @UseGuards(OAuth2Guard, PermissionsGuard)

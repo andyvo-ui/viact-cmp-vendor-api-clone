@@ -18,6 +18,7 @@ import {
   ApiParam,
   ApiQuery,
   ApiBearerAuth,
+  ApiExcludeController,
 } from '@nestjs/swagger';
 import { SitesService } from './sites.service';
 import { CreateSiteDto } from './dto/create.site.param.dto';
@@ -31,6 +32,7 @@ import { PERMISSIONS } from 'src/common/constants/permissions.constant';
 /**
  * Controller for managing sites
  */
+@ApiExcludeController()
 @ApiTags('Sites')
 @Controller('sites')
 // @UseGuards(OAuth2Guard, PermissionGuard)
