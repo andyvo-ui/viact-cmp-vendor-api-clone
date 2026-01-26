@@ -7,6 +7,7 @@ import {
   UpdatedAt,
   Index,
 } from 'sequelize-typescript';
+import { getTableName } from '../database.utils';
 
 /**
  * Metadata for MEWP devices
@@ -19,7 +20,7 @@ export interface MewpDeviceMetadata {
  * MEWP Device model
  */
 @Table({
-  tableName: 'mewp_devices',
+  tableName: getTableName('mewp_devices'),
   timestamps: true,
   indexes: [
     {

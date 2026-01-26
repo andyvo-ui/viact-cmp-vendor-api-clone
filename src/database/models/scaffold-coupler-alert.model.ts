@@ -3,6 +3,7 @@ import { AlertLevel } from 'src/common/enums/alert-level.enum';
 import { AlertStatus } from 'src/common/enums/alert-status.enum';
 import { BaseAlert, AlertMessage, AlertMetadata } from './base-alert.model';
 import { ScaffoldCouplerDevice } from './scaffold-coupler-device.model';
+import { getTableName } from '../database.utils';
 
 /**
  * Scaffold Coupler Alert model
@@ -10,7 +11,7 @@ import { ScaffoldCouplerDevice } from './scaffold-coupler-device.model';
  * 23.4HW-SCF-004 Push alert handling status
  */
 @Table({
-  tableName: 'scaffold_coupler_alerts',
+  tableName: getTableName('scaffold_coupler_alerts'),
   timestamps: true,
   indexes: [
     {

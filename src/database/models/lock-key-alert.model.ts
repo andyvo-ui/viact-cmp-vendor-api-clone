@@ -4,12 +4,13 @@ import { AlertLevel } from 'src/common/enums/alert-level.enum';
 import { AlertStatus } from 'src/common/enums/alert-status.enum';
 import { BaseAlert, AlertMessage, AlertMetadata } from './base-alert.model';
 import { LockKeyDevice } from './lock-key-device.model';
+import { getTableName } from '../database.utils';
 
 /**
  * Lock & Key Alert model - CIC 19.3HW-ELK-003 Push alerts data
  */
 @Table({
-  tableName: 'lock_key_alerts',
+  tableName: getTableName('lock_key_alerts'),
   timestamps: true,
   indexes: [
     {

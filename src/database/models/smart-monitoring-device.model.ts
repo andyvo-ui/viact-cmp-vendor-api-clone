@@ -10,6 +10,7 @@ import {
   HasOne,
 } from 'sequelize-typescript';
 import { DeviceLatestMeasurement } from './device-latest-measurement.model';
+import { getTableName } from '../database.utils';
 
 /**
  * Worker context information
@@ -28,7 +29,7 @@ export interface WorkerContext {
  * Smart Monitoring Device model - CIC 14.1HW-SW-001 Push devices data
  */
 @Table({
-  tableName: 'smart_monitoring_devices',
+  tableName: getTableName('smart_monitoring_devices'),
   timestamps: true,
   indexes: [
     {

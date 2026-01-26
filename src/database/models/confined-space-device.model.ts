@@ -1,6 +1,7 @@
 import { Table, Column, Model, DataType, CreatedAt, UpdatedAt, Index, HasMany, HasOne } from 'sequelize-typescript';
 import { LocationType } from 'src/modules/confined-space-monitoring/enums/location-type.enum';
 import { DeviceLatestMeasurement } from './device-latest-measurement.model';
+import { getTableName } from '../database.utils';
 
 /**
  * Metadata for confined space device
@@ -15,7 +16,7 @@ export interface ConfinedSpaceDeviceMetadata {
  * Confined Space Device model - CIC 18.1HW-GD-001 Push devices data
  */
 @Table({
-  tableName: 'confined_space_devices',
+  tableName: getTableName('confined_space_devices'),
   timestamps: true,
   indexes: [
     {

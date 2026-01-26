@@ -1,6 +1,7 @@
 import { BelongsTo, Column, DataType, Table } from 'sequelize-typescript';
 import { TowerCraneDevice } from './tower-crane-device.model';
 import { BaseAlert } from './base-alert.model';
+import { getTableName } from '../database.utils';
 
 /**
  * Tower Crane Device Alert model
@@ -9,7 +10,7 @@ import { BaseAlert } from './base-alert.model';
  * provides a logical separation for Tower Crane specific usage.
  */
 @Table({
-  tableName: 'tower_crane_alerts',
+  tableName: getTableName('tower_crane_alerts'),
   timestamps: true,
 })
 export class TowerCraneDeviceAlert extends BaseAlert {

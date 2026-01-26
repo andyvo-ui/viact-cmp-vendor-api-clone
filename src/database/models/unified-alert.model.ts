@@ -2,9 +2,10 @@ import { Table, Column, DataType } from 'sequelize-typescript';
 import { AlertLevel } from 'src/common/enums/alert-level.enum';
 import { AlertStatus } from 'src/common/enums/alert-status.enum';
 import { BaseAlert, AlertMessage, AlertMetadata } from './base-alert.model';
+import { getTableName } from '../database.utils';
 
 @Table({
-  tableName: 'unified_alerts',
+  tableName: getTableName('unified_alerts'),
   timestamps: true,
   indexes: [
     {

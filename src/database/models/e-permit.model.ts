@@ -1,12 +1,13 @@
 import { Table, Column, Model, DataType, CreatedAt, UpdatedAt, Index } from 'sequelize-typescript';
 import { EPermitStatus } from 'src/modules/e-permit/enums/e-permit-status.enum';
+import { getTableName } from '../database.utils';
 
 /**
  * E-Permit model - 20.1SW-PTW-001 Push E-Permit data
  * Manages electronic permit-to-work data for high-risk activities
  */
 @Table({
-  tableName: 'e_permits',
+  tableName: getTableName('e_permits'),
   timestamps: true,
   indexes: [
     {

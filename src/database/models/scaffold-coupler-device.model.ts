@@ -9,6 +9,7 @@ import {
   HasMany,
 } from 'sequelize-typescript';
 import { DeviceLatestMeasurement } from './device-latest-measurement.model';
+import { getTableName } from '../database.utils';
 
 /**
  * Scaffold Coupler Device model
@@ -16,7 +17,7 @@ import { DeviceLatestMeasurement } from './device-latest-measurement.model';
  * Stores scaffold coupler monitoring devices for 23.1HW-SCF-001 Push devices data.
  */
 @Table({
-  tableName: 'scaffold_coupler_devices',
+  tableName: getTableName('scaffold_coupler_devices'),
   timestamps: true,
   indexes: [
     {

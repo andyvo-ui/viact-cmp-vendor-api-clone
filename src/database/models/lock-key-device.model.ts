@@ -3,6 +3,7 @@ import { LocationType } from 'src/modules/lock-key-system/enums/location-type.en
 import { LockType } from 'src/modules/lock-key-system/enums/lock-type.enum';
 import { LockState } from 'src/modules/lock-key-system/enums/lock-state.enum';
 import { DeviceLatestMeasurement } from './device-latest-measurement.model';
+import { getTableName } from '../database.utils';
 
 /**
  * Metadata for lock & key device
@@ -20,7 +21,7 @@ export interface LockKeyDeviceMetadata {
  * Lock & Key Device model - CIC 19.1HW-ELK-001 Push devices data
  */
 @Table({
-  tableName: 'lock_key_devices',
+  tableName: getTableName('lock_key_devices'),
   timestamps: true,
   indexes: [
     {

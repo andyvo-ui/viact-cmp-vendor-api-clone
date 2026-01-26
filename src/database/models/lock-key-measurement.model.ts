@@ -1,5 +1,6 @@
 import { Table, Column, Model, DataType, CreatedAt, UpdatedAt, Index } from 'sequelize-typescript';
 import { LockKeyMeasurementType } from 'src/modules/lock-key-system/enums/measurement-type.enum';
+import { getTableName } from '../database.utils';
 
 /**
  * Metadata for lock & key measurement
@@ -12,7 +13,7 @@ export interface LockKeyMeasurementMetadata {
  * Lock & Key Measurement model - CIC 19.2HW-ELK-002 Push measurements data
  */
 @Table({
-  tableName: 'lock_key_measurements',
+  tableName: getTableName('lock_key_measurements'),
   timestamps: true,
   indexes: [
     {

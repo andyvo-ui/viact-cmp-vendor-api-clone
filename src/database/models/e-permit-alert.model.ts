@@ -3,12 +3,13 @@ import { EPermitAlertType } from 'src/modules/e-permit/enums/e-permit-alert-type
 import { AlertLevel } from 'src/common/enums/alert-level.enum';
 import { AlertStatus } from 'src/common/enums/alert-status.enum';
 import { BaseAlert, AlertMessage, AlertMetadata } from './base-alert.model';
+import { getTableName } from '../database.utils';
 
 /**
  * E-Permit Alert model - 20.3SW-PTW-003 Push alerts data
  */
 @Table({
-  tableName: 'e_permit_alerts',
+  tableName: getTableName('e_permit_alerts'),
   timestamps: true,
   indexes: [
     {

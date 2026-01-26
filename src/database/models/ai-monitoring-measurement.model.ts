@@ -1,4 +1,5 @@
 import { Table, Column, Model, DataType, CreatedAt, UpdatedAt, Index } from 'sequelize-typescript';
+import { getTableName } from '../database.utils';
 
 /**
  * Measurement metadata structure
@@ -12,7 +13,7 @@ export interface AiMonitoringMeasurementMetadata {
  * AI Monitoring Measurement model - 17.2HW-AC-002 Push measurements data
  */
 @Table({
-  tableName: 'ai_monitoring_measurements',
+  tableName: getTableName('ai_monitoring_measurements'),
   timestamps: true,
   indexes: [
     {

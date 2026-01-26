@@ -1,13 +1,14 @@
 import { Table, Column, DataType, BelongsTo } from 'sequelize-typescript';
 import { BaseAlert, AlertMessage, AlertMetadata } from './base-alert.model';
 import { AiMonitoringDevice } from './ai-monitoring-device.model';
+import { getTableName } from '../database.utils';
 
 /**
  * AI Monitoring Device Alert model
  * API 17.3HW-AC-003 Push alerts data
  */
 @Table({
-  tableName: 'ai_monitoring_device_alerts',
+  tableName: getTableName('ai_monitoring_device_alerts'),
   timestamps: true,
   indexes: [
     {

@@ -1,12 +1,13 @@
 import { Table, Column, DataType, Index, BelongsTo } from 'sequelize-typescript';
 import { BaseAlert, AlertMessage, AlertMetadata } from './base-alert.model';
 import { SmartMonitoringDevice } from './smart-monitoring-device.model';
+import { getTableName } from '../database.utils';
 
 /**
  * Smart Monitoring Device Alert model
  */
 @Table({
-  tableName: 'smart_monitoring_device_alerts',
+  tableName: getTableName('smart_monitoring_device_alerts'),
   timestamps: true,
   indexes: [
     {

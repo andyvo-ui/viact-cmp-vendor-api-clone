@@ -1,8 +1,9 @@
 import { Table, Column, DataType } from 'sequelize-typescript';
 import { BaseAlert, AlertMessage, AlertMetadata } from './base-alert.model';
+import { getTableName } from '../database.utils';
 
 @Table({
-  tableName: 'mewp_alerts',
+  tableName: getTableName('mewp_alerts'),
   timestamps: true,
   indexes: [
     {

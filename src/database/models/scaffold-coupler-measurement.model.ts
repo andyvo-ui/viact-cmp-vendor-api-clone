@@ -1,10 +1,11 @@
 import { Table, Column, Model, DataType, CreatedAt, UpdatedAt, Index } from 'sequelize-typescript';
+import { getTableName } from '../database.utils';
 
 /**
  * Scaffold Coupler Measurement model - CIC 23.2HW-SCF-002 Push measurements data
  */
 @Table({
-  tableName: 'scaffold_coupler_measurements',
+  tableName: getTableName('scaffold_coupler_measurements'),
   timestamps: true,
   indexes: [
     {

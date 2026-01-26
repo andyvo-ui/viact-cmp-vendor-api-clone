@@ -1,5 +1,6 @@
 import { Table } from 'sequelize-typescript';
 import { AiMonitoringDevice } from './ai-monitoring-device.model';
+import { getTableName } from '../database.utils';
 
 /**
  * Mobile Plant Device model
@@ -8,7 +9,7 @@ import { AiMonitoringDevice } from './ai-monitoring-device.model';
  * a logical separation for Mobile Plant specific usage.
  */
 @Table({
-  tableName: 'mobile_plant_devices',
+  tableName: getTableName('mobile_plant_devices'),
   timestamps: true,
 })
 export class MobilePlantDevice extends AiMonitoringDevice {}

@@ -7,6 +7,7 @@ import {
   UpdatedAt,
   Index,
 } from 'sequelize-typescript';
+import { getTableName } from '../database.utils';
 
 /**
  * Measurement data structure
@@ -30,7 +31,7 @@ export interface MeasurementMetadata {
  * Smart Monitoring Device Measurement model - CIC 14.2HW-SW-002 Push measurements data
  */
 @Table({
-  tableName: 'smart_monitoring_device_measurements',
+  tableName: getTableName('smart_monitoring_device_measurements'),
   timestamps: true,
   indexes: [
     {

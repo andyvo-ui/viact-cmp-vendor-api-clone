@@ -1,11 +1,12 @@
 import { Table, Column, Model, DataType, CreatedAt, UpdatedAt, Index } from 'sequelize-typescript';
+import { getTableName } from '../database.utils';
 
 /**
  * VR Safety Training Session model
  * 22.1SW-VR-001 Push training data
  */
 @Table({
-  tableName: 'vr_safety_training_sessions',
+  tableName: getTableName('vr_safety_training_sessions'),
   timestamps: true,
   indexes: [
     {

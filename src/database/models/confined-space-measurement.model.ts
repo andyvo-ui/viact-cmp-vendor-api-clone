@@ -1,11 +1,12 @@
 import { Table, Column, Model, DataType, CreatedAt, UpdatedAt, Index } from 'sequelize-typescript';
 import { ConfinedSpaceMeasurementType } from 'src/modules/confined-space-monitoring/enums/measurement-type.enum';
+import { getTableName } from '../database.utils';
 
 /**
  * Confined Space Measurement model - CIC 18.2HW-GD-002 Push measurements data
  */
 @Table({
-  tableName: 'confined_space_measurements',
+  tableName: getTableName('confined_space_measurements'),
   timestamps: true,
   indexes: [
     {

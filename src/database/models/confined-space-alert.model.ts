@@ -1,11 +1,12 @@
 import { Table, Column, DataType } from 'sequelize-typescript';
 import { BaseAlert, AlertMessage, AlertMetadata } from './base-alert.model';
+import { getTableName } from '../database.utils';
 
 /**
  * Confined Space Alert model - CIC 18.3HW-GD-003 Push alerts data
  */
 @Table({
-  tableName: 'confined_space_alerts',
+  tableName: getTableName('confined_space_alerts'),
   timestamps: true,
   indexes: [
     {

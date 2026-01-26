@@ -3,6 +3,7 @@ import { EquipmentType } from 'src/modules/digital-tracking/enums/equipment-type
 import { InspectionStatus } from 'src/modules/digital-tracking/enums/inspection-status.enum';
 import { VoltageType } from 'src/modules/digital-tracking/enums/voltage.enum';
 import { CertificateStatus } from 'src/modules/digital-tracking/enums/certificate-status.enum';
+import { getTableName } from '../database.utils';
 
 /**
  * Metadata for Digital Tracking System device
@@ -19,7 +20,7 @@ export interface DigitalTrackingDeviceMetadata {
  * Digital Tracking System Device model - CIC 21.1SW-DTS-001 Push devices data
  */
 @Table({
-  tableName: 'digital_tracking_devices',
+  tableName: getTableName('digital_tracking_devices'),
   timestamps: true,
   indexes: [
     {

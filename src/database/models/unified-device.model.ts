@@ -7,6 +7,7 @@ import {
   UpdatedAt,
   Index,
 } from 'sequelize-typescript';
+import { getTableName } from '../database.utils';
 
 /**
  * Metadata for Unified devices (others category)
@@ -20,7 +21,7 @@ export interface UnifiedDeviceMetadata {
  * Stores devices with category4S "others"
  */
 @Table({
-  tableName: 'unified_devices',
+  tableName: getTableName('unified_devices'),
   timestamps: true,
   indexes: [
     {

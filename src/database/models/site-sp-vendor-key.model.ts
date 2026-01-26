@@ -13,6 +13,7 @@ import {
 import { ApiProperty, ApiPropertyOptional, ApiHideProperty } from '@nestjs/swagger';
 import { IsNotEmpty, IsOptional, IsString, IsDateString } from 'class-validator';
 import { Company } from './company.model';
+import { getTableName } from '../database.utils';
 
 export interface ISiteSpVendorKey {
   id: number;
@@ -28,7 +29,7 @@ export interface ISiteSpVendorKey {
 }
 
 @Table({
-  tableName: 'site_sp_vendor_keys',
+  tableName: getTableName('site_sp_vendor_keys'),
   indexes: [
     {
       name: 'idx_vendor_keys_site_id',

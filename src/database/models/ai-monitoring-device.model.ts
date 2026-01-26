@@ -9,6 +9,7 @@ import {
   HasMany,
 } from 'sequelize-typescript';
 import { DeviceLatestMeasurement } from './device-latest-measurement.model';
+import { getTableName } from '../database.utils';
 
 /**
  * Metadata for AI Monitoring devices
@@ -23,7 +24,7 @@ export interface AiMonitoringDeviceMetadata {
  * AI Monitoring Device model - 17.1HW-AC-001 Push devices data
  */
 @Table({
-  tableName: 'ai_monitoring_devices',
+  tableName: getTableName('ai_monitoring_devices'),
   timestamps: true,
   indexes: [
     {

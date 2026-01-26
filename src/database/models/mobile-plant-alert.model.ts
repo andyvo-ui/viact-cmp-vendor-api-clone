@@ -1,6 +1,7 @@
 import { BelongsTo, Column, DataType, Table } from 'sequelize-typescript';
 import { BaseAlert } from './base-alert.model';
 import { MobilePlantDevice } from './mobile-plant-device.model';
+import { getTableName } from '../database.utils';
 
 /**
  * Mobile Plant Device Alert model
@@ -9,7 +10,7 @@ import { MobilePlantDevice } from './mobile-plant-device.model';
  * provides a logical separation for Mobile Plant specific usage.
  */
 @Table({
-  tableName: 'mobile_plant_alerts',
+  tableName: getTableName('mobile_plant_alerts'),
   timestamps: true,
 })
 export class MobilePlantDeviceAlert extends BaseAlert {

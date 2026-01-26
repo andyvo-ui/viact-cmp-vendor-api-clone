@@ -7,9 +7,10 @@ import {
   UpdatedAt,
   Index,
 } from 'sequelize-typescript';
+import { getTableName } from '../database.utils';
 
 @Table({
-  tableName: 'device_latest_measurements',
+  tableName: getTableName('device_latest_measurements'),
   timestamps: true,
   indexes: [
     {
