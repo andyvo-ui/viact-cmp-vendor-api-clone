@@ -11,9 +11,11 @@ import { v4 as uuidv4 } from 'uuid';
 import { Company } from 'src/database/models/company.model';
 import { Organization } from 'src/database/models/organization.model';
 import { SiteSpVendorKey } from 'src/database/models/site-sp-vendor-key.model';
+import { CompanySetting } from 'src/database/models/company-setting.model';
 import { CreateSiteDto } from './dto/create.site.param.dto';
 import { UpdateSiteDto } from './dto/update.site.param.dto';
 import { QuerySiteDto } from './dto/list.site.param.dto';
+import { SetupVendorApiKeyDto } from './dto/setup-vendor-api-key.param.dto';
 
 /**
  * Service for managing sites
@@ -27,6 +29,8 @@ export class SitesService {
     private organizationModel: typeof Organization,
     @InjectModel(SiteSpVendorKey)
     private siteSpVendorKeyModel: typeof SiteSpVendorKey,
+    @InjectModel(CompanySetting)
+    private companySettingModel: typeof CompanySetting,
   ) {}
 
   /**
@@ -447,5 +451,100 @@ export class SitesService {
     });
 
     return vendorKey;
+  }
+
+  /**
+   * Setup vendor API key for a company (upsert operation)
+   * @param siteId Company siteId from req.user
+   * @param cicSiteId Company cicSiteId from req.user
+   * @param dto Vendor API key credentials
+   * @returns Created or updated SiteSpVendorKey record
+   */
+  async setupVendorApiKey(
+    siteId: string | undefined,
+    cicSiteId: number | undefined,
+    dto: SetupVendorApiKeyDto,
+  ): Promise<SiteSpVendorKey> {
+    if (!siteId && !cicSiteId) {
+      throw new BadRequestException('Either siteId or cicSiteId is required');
+    }
+    const [vendorKey, created] = await this.siteSpVendorKeyModel.findOrCreate({
+      where: { siteId },
+      defaults: {
+        siteId,
+        clientId: dto.clientId,
+        clientSecret: dto.clientSecret,
+        oauth2Url: dto.oauth2Url,
+        baseUrl: dto.baseUrl,
+      },
+    });
+
+    if (!created) {
+      vendorKey.clientId = dto.clientId;
+      vendorKey.clientSecret = dto.clientSecret;
+      vendorKey.oauth2Url = dto.oauth2Url;
+      vendorKey.baseUrl = dto.baseUrl;
+      await vendorKey.save();
+    }
+
+    return vendorKey;
+  }
+
+  /**
+   * Get company with settings and vendor API key
+   * @param siteId Company siteId from req.user
+   * @param cicSiteId Company cicSiteId from req.user
+   * @returns Company with settings and vendor key
+   */
+  async findOneWithSettingsAndVendorKey(
+    siteId: string | undefined,
+    cicSiteId: number | undefined,
+  ): Promise<{
+    company: Company;
+    settings: CompanySetting[];
+    vendorKey: SiteSpVendorKey | null;
+  }> {
+    if (!siteId && !cicSiteId) {
+      throw new BadRequestException('Either siteId or cicSiteId is required');
+    }
+
+    let company: Company | null = null;
+
+    if (siteId) {
+      company = await this.companyModel.findOne({
+        where: { siteId },
+      });
+    }
+
+    if (!company && cicSiteId) {
+      company = await this.companyModel.findOne({
+        where: { cicSiteId },
+      });
+    }
+
+    if (!company) {
+      throw new NotFoundException(
+        `Company not found with siteId: ${siteId || 'N/A'} or cicSiteId: ${cicSiteId || 'N/A'}`,
+      );
+    }
+
+    const companyCode = (company as any).company_code || company.siteId;
+
+    const [settings, vendorKey] = await Promise.all([
+      this.companySettingModel.findAll({
+        where: { company_id: company.id },
+      }),
+      companyCode
+        ? this.siteSpVendorKeyModel.findOne({
+            where: { siteId: companyCode },
+          })
+        : Promise.resolve(null),
+    ]);
+
+    return {
+      company,
+      settings,
+      vendorKey,
+    };
   }
 }

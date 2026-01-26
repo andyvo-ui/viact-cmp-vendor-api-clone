@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
 import { SitesController } from './sites.controller';
+import { CompaniesCmpController } from './controllers/companies.cmp.controller';
 import { SitesService } from './sites.service';
 import { Company } from 'src/database/models/company.model';
 import { Organization } from 'src/database/models/organization.model';
@@ -17,7 +18,7 @@ import { SiteSpVendorKey } from 'src/database/models/site-sp-vendor-key.model';
     SequelizeModule.forFeature([Company, CompanySetting, CompaniesUsers, Organization, SiteSpVendorKey]),
     AuthModule,
   ],
-  controllers: [SitesController],
+  controllers: [SitesController, CompaniesCmpController],
   providers: [SitesService],
   exports: [SitesService],
 })

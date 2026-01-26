@@ -77,6 +77,7 @@ export class Company extends Model implements ICompany {
     allowNull: true,
     unique: true,
     comment: 'External service site identifier used for integration mapping',
+    field: 'company_code',
   })
   @IsOptional()
   @IsString()
