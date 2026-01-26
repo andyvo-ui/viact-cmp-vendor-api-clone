@@ -51,6 +51,7 @@ export class AiMonitoringDeviceAlert extends BaseAlert {
   @BelongsTo(() => AiMonitoringDevice, {
     foreignKey: 'deviceSn',
     targetKey: 'deviceSn',
+    constraints: false,
     as: 'device',
   })
   device?: AiMonitoringDevice;

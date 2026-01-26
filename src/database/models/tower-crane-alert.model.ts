@@ -37,6 +37,7 @@ export class TowerCraneDeviceAlert extends BaseAlert {
   @BelongsTo(() => TowerCraneDevice, {
     foreignKey: 'deviceSn',
     targetKey: 'deviceSn',
+    constraints: false,
     as: 'device',
   })
   device?: TowerCraneDevice;

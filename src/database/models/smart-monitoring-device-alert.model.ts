@@ -64,6 +64,7 @@ export class SmartMonitoringDeviceAlert extends BaseAlert {
     foreignKey: 'deviceSn',
     targetKey: 'deviceSn',
     as: 'device',
+    constraints: false,
   })
   device?: SmartMonitoringDevice;
 }

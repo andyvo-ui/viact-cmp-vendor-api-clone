@@ -38,6 +38,7 @@ export class MobilePlantDeviceAlert extends BaseAlert {
     foreignKey: 'deviceSn',
     targetKey: 'deviceSn',
     as: 'device',
+    constraints: false,
   })
   device?: MobilePlantDevice;
 }
