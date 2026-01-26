@@ -5,6 +5,7 @@ import {
   IsNotEmpty,
   ValidateNested,
   IsEnum,
+  IsObject,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
@@ -85,11 +86,15 @@ export class PushAlertDto {
   alertType: string;
 
   @ApiProperty({
-    description: 'Alert Message in multiple languages',
+    description: 'Alert Message in multiple languages. Supports any language code as key (e.g., en-HK, zh-HK, zh-CN, en-US, etc.)',
     type: AlertMessageDto,
+    example: {
+      'en-HK': 'Alert detected',
+      'zh-HK': '偵測到警報',
+      'zh-CN': '检测到警报',
+    },
   })
-  @ValidateNested()
-  @Type(() => AlertMessageDto)
+  @IsObject()
   @IsNotEmpty()
   alertMessage: AlertMessageDto;
 

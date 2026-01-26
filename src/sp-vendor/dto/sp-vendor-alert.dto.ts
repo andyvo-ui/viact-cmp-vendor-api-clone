@@ -8,6 +8,7 @@ import {
   ValidateNested,
   IsNotEmpty,
   IsBoolean,
+  IsObject,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
@@ -60,11 +61,15 @@ export class SpVendorAlertPropertiesDto {
   alertLevel: number;
 
   @ApiProperty({
-    description: 'Alert Message in multiple languages',
+    description: 'Alert Message in multiple languages. Supports any language code as key (e.g., en-HK, zh-HK, zh-CN, en-US, etc.)',
     type: AlertMessageDto,
+    example: {
+      'en-HK': 'Temperature Alert',
+      'zh-HK': '溫度警報',
+      'zh-CN': '温度警报',
+    },
   })
-  @ValidateNested()
-  @Type(() => AlertMessageDto)
+  @IsObject()
   @IsNotEmpty()
   alertMessage: AlertMessageDto;
 
@@ -89,7 +94,7 @@ export class SpVendorAlertPropertiesDto {
     alertStatus?: number;
     alertType?: string;
     alertLevel?: number;
-    alertMessage?: AlertMessageDto | { 'en-HK'?: string; 'zh-HK'?: string; 'zh-CN'?: string };
+    alertMessage?: AlertMessageDto | { [key: string]: string };
     alertTime?: string;
     alertNum?: number;
   }) {
@@ -101,11 +106,7 @@ export class SpVendorAlertPropertiesDto {
       this.alertMessage =
         params.alertMessage instanceof AlertMessageDto
           ? params.alertMessage
-          : ((params.alertMessage as AlertMessageDto) ?? {
-            'en-HK': '',
-            'zh-HK': '',
-            'zh-CN': '',
-          });
+          : ((params.alertMessage as AlertMessageDto) ?? {});
       this.alertTime = params.alertTime ?? '';
       this.alertNum = params.alertNum;
     }
@@ -343,7 +344,7 @@ export class SpVendorAlertDto {
       alertStatus?: number;
       alertType?: string;
       alertLevel?: number;
-      alertMessage?: AlertMessageDto | { 'en-HK'?: string; 'zh-HK'?: string; 'zh-CN'?: string };
+      alertMessage?: AlertMessageDto | { [key: string]: string };
       alertTime?: string;
       alertNum?: number;
     };

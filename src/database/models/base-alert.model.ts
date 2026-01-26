@@ -2,11 +2,10 @@ import { Column, Model, DataType, CreatedAt, UpdatedAt, Index } from 'sequelize-
 
 /**
  * Alert message structure with multilingual support
+ * Supports any number of languages using language codes as keys
  */
 export interface AlertMessage {
-  'en-HK': string;
-  'zh-HK': string;
-  'zh-CN': string;
+  [key: string]: string;
 }
 
 /**
@@ -108,7 +107,7 @@ export abstract class BaseAlert extends Model {
   @Column({
     type: DataType.JSON,
     allowNull: false,
-    comment: 'Alert message object with multilingual support (zh-CN, zh-HK, en-HK)',
+    comment: 'Alert message object with multilingual support (supports any language code as key)',
   })
   alertMessage: AlertMessage;
 

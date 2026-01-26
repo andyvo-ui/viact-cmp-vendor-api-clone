@@ -67,42 +67,47 @@ export class SpVendorService {
   /**
    * Get devices from SP Vendor API
    * @param params Query parameters for the API request
+   * @param options Optional parameters for testing
    * @returns Response containing devices list with pagination info
    */
-  async getDevices(params: GetSpVendorDevicesDto): Promise<SpVendorDevicesResponseDto> {
+  async getDevices(params: GetSpVendorDevicesDto, options?: { test?: boolean }): Promise<SpVendorDevicesResponseDto> {
     try {
-      // const { access_token } = await this.authorize();
-      // if (!access_token) {
-      //   throw new UnauthorizedException('Access token not found in OAuth2 response');
-      // }
-      const url = `${this.config.baseUrl}/api/v1/devices`;
-      this.logger.log(`Calling SP Vendor API: ${url} with params: ${JSON.stringify(params)}`);
+      // if options.test is true, use mock data
+      if (options?.test) {
+        return await this.mockGetDevices(params.category4S);
+      }
 
-      // const { data } = await firstValueFrom(
-      //   this.httpService.get<SpVendorDevicesResponseDto>(url, {
-      //     params: {
-      //       ...params,
-      //       siteId: this.config.siteId,
-      //     },
-      //     headers: {
-      //       'Content-Type': 'application/json',
-      //       Authorization: `Bearer ${access_token}`,
-      //     },
-      //   }),
-      // );
-      const data = await this.mockGetDevices(params.category4S);
+      const { access_token } = await this.authorize();
+      if (!access_token) {
+        throw new UnauthorizedException('Access token not found in OAuth2 response');
+      }
+      const url = `${this.config.baseUrl}/api/v1/devices`;
+      this.logger.log(`Calling SP Vendor Devices API: ${url} with params: ${JSON.stringify(params)}`);
+
+      const { data } = await firstValueFrom(
+        this.httpService.get<SpVendorDevicesResponseDto>(url, {
+          params: {
+            ...params,
+            siteId: this.config.siteId,
+          },
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${access_token}`,
+          },
+        }),
+      );
 
       if (data.code !== 10000) {
-        this.logger.warn(`SP Vendor API returned error code: ${data.code}, message: ${data.msg}`);
-        throw new BadRequestException(`SP Vendor API error: ${data.msg}`);
+        this.logger.warn(`SP Vendor Devices API returned error code: ${data.code}, message: ${data.msg}`);
+        throw new BadRequestException(`SP Vendor Devices API error: ${data.msg}`);
       }
 
       return data;
     } catch (error) {
       if (error instanceof AxiosError) {
-        this.logger.error(`SP Vendor API request failed: ${error.message}`, error.stack);
+        this.logger.error(`SP Vendor Devices API request failed: ${error.message}`, error.stack);
         throw new BadRequestException(
-          `Failed to fetch devices from SP Vendor API: ${error.message}`,
+          `Failed to fetch devices from SP Vendor Devices API: ${error.message}`,
         );
       }
 
@@ -118,30 +123,35 @@ export class SpVendorService {
   /**
    * Get alerts from SP Vendor API
    * @param params Query parameters for the API request
+   * @param options Optional parameters for testing
    * @returns Response containing alerts list
    */
-  async getAlerts(params: GetSpVendorAlertsDto): Promise<SpVendorAlertsResponseDto> {
+  async getAlerts(params: GetSpVendorAlertsDto, options?: { test?: boolean }): Promise<SpVendorAlertsResponseDto> {
     try {
+      // if options.test is true, use mock data
+      if (options?.test) {
+        return await this.mockGetAlerts();
+      }
+
       const { access_token } = await this.authorize();
       if (!access_token) {
         throw new UnauthorizedException('Access token not found in OAuth2 response');
       }
       const url = `${this.config.baseUrl}/api/v1/alerts`;
-      this.logger.log(`Calling SP Vendor API: ${url} with params: ${JSON.stringify(params)}`);
+      this.logger.log(`Calling SP Vendor Alerts API: ${url} with params: ${JSON.stringify(params)}`);
 
-      // const { data } = await firstValueFrom(
-      //   this.httpService.get<SpVendorAlertsResponseDto>(url, {
-      //     params: {
-      //       ...params,
-      //       siteId: this.config.siteId,
-      //     },
-      //     headers: {
-      //       'Content-Type': 'application/json',
-      //       Authorization: `Bearer ${access_token}`,
-      //     },
-      //   }),
-      // );
-      const data = await this.mockGetAlerts();
+      const { data } = await firstValueFrom(
+        this.httpService.get<SpVendorAlertsResponseDto>(url, {
+          params: {
+            ...params,
+            siteId: this.config.siteId,
+          },
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${access_token}`,
+          },
+        }),
+      );
 
       if (data.code !== 10000) {
         this.logger.warn(`SP Vendor API returned error code: ${data.code}, message: ${data.msg}`);
@@ -337,12 +347,19 @@ export class SpVendorService {
   /**
    * Get measurements from SP Vendor API
    * @param params Query parameters for the API request
+   * @param options Optional parameters for testing
    * @returns Response containing measurements list
    */
   async getMeasurements(
     params: GetSpVendorMeasurementsDto,
+    options?: { test?: boolean }
   ): Promise<SpVendorMeasurementsResponseDto> {
     try {
+      // if options.test is true, use mock data
+      if (options?.test) {
+        return await this.mockGetMeasurements();
+      }
+
       const { access_token } = await this.authorize();
       if (!access_token) {
         throw new UnauthorizedException('Access token not found in OAuth2 response');
@@ -350,19 +367,18 @@ export class SpVendorService {
       const url = `${this.config.baseUrl}/api/v1/measurements`;
       this.logger.log(`Calling SP Vendor API: ${url} with params: ${JSON.stringify(params)}`);
 
-      // const { data } = await firstValueFrom(
-      //   this.httpService.get<SpVendorMeasurementsResponseDto>(url, {
-      //     params: {
-      //       ...params,
-      //       siteId: this.config.siteId,
-      //     },
-      //     headers: {
-      //       'Content-Type': 'application/json',
-      //       Authorization: `Bearer ${access_token}`,
-      //     },
-      //   }),
-      // );
-      const data = await this.mockGetMeasurements();
+      const { data } = await firstValueFrom(
+        this.httpService.get<SpVendorMeasurementsResponseDto>(url, {
+          params: {
+            ...params,
+            siteId: this.config.siteId,
+          },
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${access_token}`,
+          },
+        }),
+      );
 
       if (data.code !== 10000) {
         this.logger.warn(`SP Vendor API returned error code: ${data.code}, message: ${data.msg}`);
@@ -961,32 +977,36 @@ export class SpVendorService {
    * @param params Query parameters for the API request (category4S is used as path parameter)
    * @returns Response containing software data list with pagination info
    */
-  async getSoftwareData(params: GetSpVendorSoftwareDto): Promise<SpVendorSoftwareResponseDto> {
+  async getSoftwareData(params: GetSpVendorSoftwareDto, options?: { test?: boolean }): Promise<SpVendorSoftwareResponseDto> {
     try {
-      // const { access_token } = await this.authorize();
-      // if (!access_token) {
-      //   throw new UnauthorizedException('Access token not found in OAuth2 response');
-      // }
+      // if options.test is true, use mock data
+      if (options?.test) {
+        return await this.mockGetSoftwareData(params.category4S);
+      }
+
+      const { access_token } = await this.authorize();
+      if (!access_token) {
+        throw new UnauthorizedException('Access token not found in OAuth2 response');
+      }
       const url = `${this.config.baseUrl}/api/v1/software/${params.category4S}`;
       this.logger.log(`Calling SP Vendor API: ${url} with params: ${JSON.stringify(params)}`);
 
-      // const { data } = await firstValueFrom(
-      //   this.httpService.get<SpVendorSoftwareResponseDto>(url, {
-      //     params: {
-      //       siteId: params.siteId,
-      //       cicSiteId: params.cicSiteId,
-      //       startTime: params.startTime,
-      //       endTime: params.endTime,
-      //       pageNum: params.pageNum,
-      //       pageSize: params.pageSize,
-      //     },
-      //     headers: {
-      //       'Content-Type': 'application/json',
-      //       Authorization: `Bearer ${access_token}`,
-      //     },
-      //   }),
-      // );
-      const data = await this.mockGetSoftwareData(params.category4S);
+      const { data } = await firstValueFrom(
+        this.httpService.get<SpVendorSoftwareResponseDto>(url, {
+          params: {
+            siteId: params.siteId,
+            cicSiteId: params.cicSiteId,
+            startTime: params.startTime,
+            endTime: params.endTime,
+            pageNum: params.pageNum,
+            pageSize: params.pageSize,
+          },
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${access_token}`,
+          },
+        }),
+      );
 
       if (data.code !== 10000) {
         this.logger.warn(`SP Vendor API returned error code: ${data.code}, message: ${data.msg}`);

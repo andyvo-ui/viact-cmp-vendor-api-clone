@@ -8,6 +8,7 @@ import {
   IsInt,
   Min,
   Max,
+  IsObject,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
@@ -85,7 +86,7 @@ export class PushAiAlertDto {
   alertLevel: number;
 
   @ApiProperty({
-    description: 'Alert Message Object with multilingual support',
+    description: 'Alert Message Object with multilingual support. Supports any language code as key (e.g., en-HK, zh-HK, zh-CN, en-US, etc.)',
     type: AiAlertMessageDto,
     example: {
       'en-HK': 'smoking behaviour',
@@ -93,8 +94,7 @@ export class PushAiAlertDto {
       'zh-CN': '抽烟行为',
     },
   })
-  @ValidateNested()
-  @Type(() => AiAlertMessageDto)
+  @IsObject()
   @IsNotEmpty()
   alertMessage: AiAlertMessageDto;
 

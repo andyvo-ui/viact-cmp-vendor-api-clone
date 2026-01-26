@@ -7,10 +7,11 @@ import {
 } from '@nestjs/common';
 import { firstValueFrom } from 'rxjs';
 import { HttpService } from '@nestjs/axios';
+import { Company } from 'src/database/models/company.model';
 
 @Injectable()
 export class UmsAuthGuard implements CanActivate {
-  constructor(private httpService: HttpService) {}
+  constructor(private httpService: HttpService) { }
   async canActivate(context: ExecutionContext): Promise<boolean | any> {
     const request = context.switchToHttp().getRequest();
     const token = request.headers['authorization']?.split('Bearer ')?.[1];
@@ -37,8 +38,13 @@ export class UmsAuthGuard implements CanActivate {
       );
       request.user = data;
       // TODO: remove this when UMS updated to return siteId and cicSiteId
-      request.user.siteId = 'CIC_SP1';
-      request.user.cicSiteId = 1;
+      const company = await Company.findOne({
+        where: {
+          siteId: projectId,
+        },
+      });
+      request.user.siteId = company.siteId;
+      request.user.cicSiteId = company.cicSiteId;
 
       return data;
     } catch (err) {

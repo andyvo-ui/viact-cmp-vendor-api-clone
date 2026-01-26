@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { AlertMetadataDto } from './alert-metadata.dto';
-import { AlertMessageDto } from './alert-message.dto';
+import { AlertMessageDto } from 'src/common/dto/alert-message.dto';
 
 export class ConfinedSpaceAlertDeviceDto {
   @ApiProperty({
