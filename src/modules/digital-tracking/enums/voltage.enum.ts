@@ -6,6 +6,7 @@
  * 4-rechargeable
  */
 export enum VoltageType {
+  UNKNOWN = 0,
   V110 = 1,
   V220 = 2,
   V380 = 3,

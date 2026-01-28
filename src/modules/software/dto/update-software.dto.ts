@@ -13,6 +13,7 @@ import {
 import { Type } from 'class-transformer';
 import { InspectionStatus } from '../../digital-tracking/enums/inspection-status.enum';
 import { CertificateStatus } from '../../digital-tracking/enums/certificate-status.enum';
+import { DigitalizedTrackingAdditionalPropertiesDto, SoftwareAdditionalPropertiesDto } from './add-software.dto';
 
 /**
  * E-Permit properties for updating software data
@@ -347,5 +348,14 @@ export class UpdateSoftwareDto {
   @Type(() => UpdateVrTrainingPropertiesDto)
   @IsOptional()
   trainingRecordProperties?: UpdateVrTrainingPropertiesDto;
+
+  @ApiPropertyOptional({
+    description: 'Software additional properties',
+    type: SoftwareAdditionalPropertiesDto,
+  })
+  @ValidateNested()
+  @Type(() => SoftwareAdditionalPropertiesDto)
+  @IsOptional()
+  additionalProperties?: SoftwareAdditionalPropertiesDto
 }
 

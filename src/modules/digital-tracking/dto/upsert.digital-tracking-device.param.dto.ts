@@ -10,7 +10,6 @@ import {
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { DigitalTrackingDeviceMetadataDto } from './digital-tracking-device-metadata.dto';
-import { EquipmentType } from '../enums/equipment-type.enum';
 import { InspectionStatus } from '../enums/inspection-status.enum';
 import { VoltageType } from '../enums/voltage.enum';
 import { CertificateStatus } from '../enums/certificate-status.enum';
@@ -65,12 +64,12 @@ export class UpsertDigitalTrackingDeviceDto {
   machineType?: string;
 
   @ApiProperty({
-    description: 'Equipment type: 1- Electrical tools, 2- Ladders, 3- LA, 4- LG, 5- Other',
+    description: 'Equipment type',
     example: 1,
   })
-  @IsEnum(EquipmentType)
+  @IsNumber()
   @IsNotEmpty()
-  type: EquipmentType;
+  type: number;
 
   @ApiProperty({
     description: 'Names of the operators of the machinery, separated by commas',

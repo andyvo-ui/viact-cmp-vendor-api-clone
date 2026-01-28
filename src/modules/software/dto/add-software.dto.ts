@@ -16,8 +16,6 @@ import { Type } from 'class-transformer';
 import { UpsertEPermitDto } from '../../e-permit/dto/upsert-e-permit.dto';
 import { UpsertDigitalTrackingDeviceDto } from '../../digital-tracking/dto/upsert.digital-tracking-device.param.dto';
 import { PushVrTrainingSessionDto } from '../../vr-training/dto/push.vr-training-session.dto';
-import { EPermitStatus } from '../../e-permit/enums/e-permit-status.enum';
-import { EquipmentType } from '../../digital-tracking/enums/equipment-type.enum';
 import { InspectionStatus } from '../../digital-tracking/enums/inspection-status.enum';
 import { VoltageType } from '../../digital-tracking/enums/voltage.enum';
 import { CertificateStatus } from '../../digital-tracking/enums/certificate-status.enum';
@@ -124,12 +122,12 @@ export class PlantToolPropertiesDto {
   machineType?: number;
 
   @ApiProperty({
-    description: 'Equipment type: 1- Electrical tools, 2- Ladders, 3- LA, 4- LG, 5- Other',
-    example: 1,
+    description: 'Equipment type',
+    example: 5,
   })
-  @IsEnum(EquipmentType)
+  @IsNumber()
   @IsNotEmpty()
-  type: EquipmentType;
+  type: number;
 
   @ApiProperty({
     description: 'Names of operators, comma-separated (e.g., John, Mike)',
@@ -198,7 +196,7 @@ export class PlantToolPropertiesDto {
   brand: string;
 
   @ApiProperty({
-    description: 'Voltage specification: 1-110V, 2-220V, 3-380V, 4-rechargeable',
+    description: 'Voltage specification: 0-unknown, 1-110V, 2-220V, 3-380V, 4-rechargeable',
     example: 2,
   })
   @IsEnum(VoltageType)
@@ -351,9 +349,7 @@ export class SoftwareAdditionalPropertiesDto {
   @IsString()
   @IsOptional()
   remark?: string;
-}
 
-export class DigitalizedTrackingAdditionalPropertiesDto extends SoftwareAdditionalPropertiesDto {
   @ApiPropertyOptional({
     description: 'QR Code',
     example: '403483984',
@@ -386,6 +382,8 @@ export class DigitalizedTrackingAdditionalPropertiesDto extends SoftwareAddition
   @IsOptional()
   operationManual?: string;
 }
+
+export class DigitalizedTrackingAdditionalPropertiesDto extends SoftwareAdditionalPropertiesDto { }
 
 /**
  * DTO for adding software data
@@ -446,9 +444,7 @@ export class AddSoftwareItemDto {
   @ValidateNested()
   @Type(() => SoftwareAdditionalPropertiesDto)
   @IsOptional()
-  additionalProperties?:
-    | SoftwareAdditionalPropertiesDto
-    | DigitalizedTrackingAdditionalPropertiesDto;
+  additionalProperties?: SoftwareAdditionalPropertiesDto
 
   constructor(params?: Partial<AddSoftwareItemDto>) {
     if (params) {
@@ -465,9 +461,9 @@ export class AddSoftwareItemDto {
           ? params.plantToolProperties
           : params.plantToolProperties
             ? (Object.assign(
-                new PlantToolPropertiesDto(),
-                params.plantToolProperties,
-              ) as PlantToolPropertiesDto)
+              new PlantToolPropertiesDto(),
+              params.plantToolProperties,
+            ) as PlantToolPropertiesDto)
             : undefined;
       this.trainingRecordProperties =
         params.trainingRecordProperties instanceof VrTrainingPropertiesDto

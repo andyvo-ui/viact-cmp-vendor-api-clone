@@ -1,5 +1,4 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { EquipmentType } from '../enums/equipment-type.enum';
 import { InspectionStatus } from '../enums/inspection-status.enum';
 import { VoltageType } from '../enums/voltage.enum';
 import { CertificateStatus } from '../enums/certificate-status.enum';
@@ -47,10 +46,10 @@ export class DigitalTrackingDeviceResponseDto {
   machineType?: string | null;
 
   @ApiProperty({
-    description: 'Equipment type: 1- Electrical tools, 2- Ladders, 3- LA, 4- LG, 5- Other',
-    example: EquipmentType.ELECTRICAL_TOOLS,
+    description: 'Equipment type',
+    example: 1,
   })
-  type: EquipmentType;
+  type: number;
 
   @ApiProperty({
     description: 'Names of the operators of the machinery, separated by commas',

@@ -1,5 +1,4 @@
 import { Table, Column, Model, DataType, CreatedAt, UpdatedAt, Index } from 'sequelize-typescript';
-import { EquipmentType } from 'src/modules/digital-tracking/enums/equipment-type.enum';
 import { InspectionStatus } from 'src/modules/digital-tracking/enums/inspection-status.enum';
 import { VoltageType } from 'src/modules/digital-tracking/enums/voltage.enum';
 import { CertificateStatus } from 'src/modules/digital-tracking/enums/certificate-status.enum';
@@ -89,9 +88,9 @@ export class DigitalTrackingDevice extends Model {
   @Column({
     type: DataType.INTEGER,
     allowNull: false,
-    comment: 'Equipment type (1- Electrical tools, 2- Ladders, 3- LA, 4- LG, 5- Other)',
+    comment: 'Equipment type',
   })
-  type: EquipmentType;
+  type:  number;
 
   @Column({
     type: DataType.STRING(255),

@@ -15,12 +15,6 @@ import {
   EPermitPropertiesDto,
   VrTrainingPropertiesDto,
 } from '../dto/add-software.dto';
-import { EPermitStatus } from '../../e-permit/enums/e-permit-status.enum';
-import { EquipmentType } from '../../digital-tracking/enums/equipment-type.enum';
-import { InspectionStatus } from '../../digital-tracking/enums/inspection-status.enum';
-import { VoltageType } from '../../digital-tracking/enums/voltage.enum';
-import { CertificateStatus } from '../../digital-tracking/enums/certificate-status.enum';
-import { SitesService } from '../../sites/sites.service';
 
 /**
  * Service for handling unified software data push from SP vendor
@@ -34,8 +28,7 @@ export class SoftwareService {
     private readonly ePermitService: EPermitService,
     private readonly digitalTrackingDevicesService: DigitalTrackingDevicesService,
     private readonly vrTrainingSessionsService: VrTrainingSessionsService,
-    private readonly sitesService: SitesService,
-  ) {}
+  ) { }
 
   /**
    * Add software data
@@ -94,6 +87,7 @@ export class SoftwareService {
               ...updateDto.epermitProperties,
               epermitId: id,
             }),
+            additionalProperties: updateDto.additionalProperties
           }),
         ]);
         break;
@@ -106,6 +100,7 @@ export class SoftwareService {
               ...updateDto.plantToolProperties,
               deviceSn: id,
             }),
+            additionalProperties: updateDto.additionalProperties
           }),
         ]);
         break;
@@ -118,6 +113,7 @@ export class SoftwareService {
               ...updateDto.trainingRecordProperties,
               trainingId: id,
             }),
+            additionalProperties: updateDto.additionalProperties
           }),
         ]);
         break;
