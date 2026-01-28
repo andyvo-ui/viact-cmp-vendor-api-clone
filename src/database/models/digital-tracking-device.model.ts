@@ -175,7 +175,7 @@ export class DigitalTrackingDevice extends Model {
     allowNull: false,
     comment: 'Manufacturer Date',
   })
-  manufacturerDate: Date;
+  manufactureDate: Date;
 
   @Column({
     type: DataType.STRING(255),

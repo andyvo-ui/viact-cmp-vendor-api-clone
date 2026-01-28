@@ -123,7 +123,7 @@ export class DigitalTrackingDeviceResponseDto {
     description: 'Manufacturer Date',
     example: '2025-04-08T00:00:00Z',
   })
-  manufacturerDate: Date;
+  manufactureDate: Date;
 
   @ApiProperty({
     description: 'Certificate Number',

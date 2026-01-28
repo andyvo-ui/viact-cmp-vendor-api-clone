@@ -72,7 +72,7 @@ export class DigitalTrackingDevicesController {
             brand: 'Makita',
             voltage: 2,
             manufacturer: 'test manufacturer',
-            manufacturerDate: '2025-04-08',
+            manufactureDate: '2025-04-08',
             certificateNumber: 'c0001',
             certificateStartDate: '2025-10-08',
             certificateEndDate: '2026-10-08',

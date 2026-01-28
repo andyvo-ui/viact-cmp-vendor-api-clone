@@ -66,13 +66,13 @@ export class QueryDigitalTrackingDeviceDto {
 
   @ApiPropertyOptional({
     description:
-      'Field to sort by. Allowed values: createdAt, entryDate, departureDate, manufacturerDate, createTime, deviceSn, machineId, model, brand, voltage, manufacturer, certificateNumber, certificateStartDate, certificateEndDate, certificateStatus, inspectorId, inspectorName, creator',
+      'Field to sort by. Allowed values: createdAt, entryDate, departureDate, manufactureDate, createTime, deviceSn, machineId, model, brand, voltage, manufacturer, certificateNumber, certificateStartDate, certificateEndDate, certificateStatus, inspectorId, inspectorName, creator',
     example: 'createdAt',
     enum: [
       'createdAt',
       'entryDate',
       'departureDate',
-      'manufacturerDate',
+      'manufactureDate',
       'createTime',
       'deviceSn',
       'machineId',
@@ -95,7 +95,7 @@ export class QueryDigitalTrackingDeviceDto {
     'createdAt',
     'entryDate',
     'departureDate',
-    'manufacturerDate',
+    'manufactureDate',
     'createTime',
     'deviceSn',
     'machineId',

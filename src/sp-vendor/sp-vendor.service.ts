@@ -1115,7 +1115,7 @@ export class SpVendorService {
           certificateStatus: 0,
           inspectorId: 4839480343,
           inspectorName: 'kris',
-          manufacturerDate: '2025-04-08T00:00:00+08:00',
+          manufactureDate: '2025-04-08T00:00:00+08:00',
           creator: 'kris',
           createTime: '2025-05-16T09:00:01+08:00',
         },

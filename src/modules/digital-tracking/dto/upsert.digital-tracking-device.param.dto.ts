@@ -167,7 +167,7 @@ export class UpsertDigitalTrackingDeviceDto {
   })
   @IsString()
   @IsNotEmpty()
-  manufacturerDate: string;
+  manufactureDate: string;
 
   @ApiProperty({
     description: 'Certificate Number',
