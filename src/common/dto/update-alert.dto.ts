@@ -21,6 +21,14 @@ import { CATEGORY_4S_VALUES } from '../constants/category4s.constant';
  */
 export class UpdateAlertPropertiesDto {
   @ApiPropertyOptional({
+    description: 'Alert ID',
+    example: '30284930284',
+  })
+  @IsString()
+  @IsOptional()
+  alertId?: string;
+
+  @ApiPropertyOptional({
     description: 'Alert Status (0-Unprocessed, 1-Processing, 2-Processed)',
     example: 0,
     enum: [0, 1, 2],
@@ -144,6 +152,22 @@ export class UpdateAdditionalPropertiesDto {
  * DTO for updating a single alert
  */
 export class UpdateAlertDto {
+  @ApiPropertyOptional({
+    description: 'Site ID',
+    example: 'CIC_SP1',
+  })
+  @IsString()
+  @IsOptional()
+  siteId?: string;
+
+  @ApiPropertyOptional({
+    description: 'CIC Site ID',
+    example: 1,
+  })
+  @IsNumber()
+  @IsOptional()
+  cicSiteId?: number;
+
   @ApiPropertyOptional({
     description: 'Category 4S Type Code',
     example: 'smart-monitoring-device',

@@ -141,9 +141,12 @@ export class UnifiedAlertsController {
         summary: 'Complete alert update example',
         value: {
           category4S: 'ai-monitoring',
+          siteId: 'CIC_SP1',
+          cicSiteId: 1,
           deviceSn: '868655077658237',
           pushAt: '2025-01-06T14:40:16+08:00',
           alertProperties: {
+            alertId: '30284930284',
             alertStatus: 0,
             alertType: 'abnormal-body-temperature',
             alertLevel: 0,
