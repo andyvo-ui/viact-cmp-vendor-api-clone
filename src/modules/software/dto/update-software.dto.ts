@@ -42,7 +42,7 @@ export class UpdateEPermitPropertiesDto {
   })
   @IsInt()
   @Min(1)
-  @Max(5)
+  @Max(13)
   @IsOptional()
   epermitStatus?: number;
 

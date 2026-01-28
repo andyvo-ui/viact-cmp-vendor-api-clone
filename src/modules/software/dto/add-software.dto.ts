@@ -57,7 +57,7 @@ export class EPermitPropertiesDto {
   })
   @IsInt()
   @Min(1)
-  @Max(5)
+  @Max(13)
   epermitStatus: number;
 
   @ApiProperty({
