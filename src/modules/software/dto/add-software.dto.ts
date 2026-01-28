@@ -20,6 +20,7 @@ import { EPermitStatus } from '../../e-permit/enums/e-permit-status.enum';
 import { EquipmentType } from '../../digital-tracking/enums/equipment-type.enum';
 import { InspectionStatus } from '../../digital-tracking/enums/inspection-status.enum';
 import { VoltageType } from '../../digital-tracking/enums/voltage.enum';
+import { CertificateStatus } from '../../digital-tracking/enums/certificate-status.enum';
 import { BadRequestException } from '@nestjs/common';
 
 /**
@@ -114,21 +115,21 @@ export class PlantToolPropertiesDto {
   machineId: string;
 
   @ApiPropertyOptional({
-    description: 'Coded string (e.g., "1" for Loader, "2" for Crane) - Type of machine',
-    example: '145',
-    type: String,
-  })
-  @IsString()
-  @IsOptional()
-  machineType?: string;
-
-  @ApiProperty({
-    description: 'Coded integer (e.g., 1 for Forklift) - Specific type of equipment',
-    example: 1,
+    description: 'Machine Type (refer to Machine Type Table)',
+    example: 145,
+    type: Number,
   })
   @IsInt()
+  @IsOptional()
+  machineType?: number;
+
+  @ApiProperty({
+    description: 'Equipment type: 1- Electrical tools, 2- Ladders, 3- LA, 4- LG, 5- Other',
+    example: 1,
+  })
+  @IsEnum(EquipmentType)
   @IsNotEmpty()
-  type: number;
+  type: EquipmentType;
 
   @ApiProperty({
     description: 'Names of operators, comma-separated (e.g., John, Mike)',
@@ -139,17 +140,16 @@ export class PlantToolPropertiesDto {
   operators: string;
 
   @ApiProperty({
-    description: 'Device entry date and time - ISO 8601 format (e.g., 2023-11-19T12:00:00+08:00)',
-    example: '2023-11-19T12:00:00+08:00',
+    description: 'Device entry date',
+    example: '2025-05-16',
   })
   @IsString()
   @IsNotEmpty()
   entryDate: string;
 
   @ApiProperty({
-    description:
-      'Device departure date and time - ISO 8601 format (e.g., 2023-11-19T12:00:00+08:00)',
-    example: '2023-11-19T12:00:00+08:00',
+    description: 'Departure date of the device',
+    example: '2026-05-16',
   })
   @IsString()
   @IsNotEmpty()
@@ -160,13 +160,13 @@ export class PlantToolPropertiesDto {
       'Device inspection status: 0-Pending inspection, 1-Inspection Passed, 2-Inspection failed',
     example: 1,
   })
-  @IsInt()
+  @IsEnum(InspectionStatus)
   @IsNotEmpty()
-  checkStatus: number;
+  checkStatus: InspectionStatus;
 
   @ApiProperty({
-    description: 'URL for the tool image (e.g., http://example.com/image.jpg)',
-    example: 'http://example.com/image.jpg',
+    description: 'Tool image URL',
+    example: 'https://xxxx.jpeg',
   })
   @IsString()
   @IsNotEmpty()
@@ -201,9 +201,9 @@ export class PlantToolPropertiesDto {
     description: 'Voltage specification: 1-110V, 2-220V, 3-380V, 4-rechargeable',
     example: 2,
   })
-  @IsInt()
+  @IsEnum(VoltageType)
   @IsNotEmpty()
-  voltage: number;
+  voltage: VoltageType;
 
   @ApiProperty({
     description: 'Manufacturer name (e.g., Company Inc)',
@@ -215,32 +215,36 @@ export class PlantToolPropertiesDto {
 
   @ApiProperty({
     description: 'Certificate Number',
-    example: 'C0001',
+    example: 'c0001',
   })
   @IsString()
-  @IsOptional()
+  @IsNotEmpty()
   certificateNumber: string;
 
   @ApiProperty({
-    description: 'Certificate Start Date (ISO 8601)',
-    example: '2025-04-08T00:00:00+08:00',
+    description: 'Certificate Start Date',
+    example: '2025-10-08',
   })
   @IsString()
+  @IsNotEmpty()
   certificateStartDate: string;
 
   @ApiProperty({
-    description: 'Certificate End Date (ISO 8601)',
-    example: '2026-04-08T00:00:00+08:00',
+    description: 'Certificate End Date',
+    example: '2026-10-08',
   })
   @IsString()
+  @IsNotEmpty()
   certificateEndDate: string;
 
   @ApiProperty({
-    description: 'Certificate Status',
+    description:
+      'Certificate status: 0-normal, 1-Expired, 2-Expires in 7 days, 3-Expires in 30 days, 4-Expires in half a year, 5-Expires in 1 year',
     example: 0,
   })
-  @IsInt()
-  certificateStatus: number;
+  @IsEnum(CertificateStatus)
+  @IsNotEmpty()
+  certificateStatus: CertificateStatus;
 
   @ApiProperty({
     description: 'Inspector ID',
@@ -257,10 +261,11 @@ export class PlantToolPropertiesDto {
   inspectorName: string;
 
   @ApiProperty({
-    description: 'Manufacturer Date (ISO 8601)',
-    example: '2025-04-08T00:00:00+08:00',
+    description: 'Manufacturer Date',
+    example: '2025-04-08',
   })
   @IsString()
+  @IsNotEmpty()
   manufactureDate: string;
 
   @ApiProperty({
@@ -268,7 +273,7 @@ export class PlantToolPropertiesDto {
     example: 'kris',
   })
   @IsString()
-  @IsOptional()
+  @IsNotEmpty()
   creator: string;
 
   @ApiProperty({
@@ -276,7 +281,7 @@ export class PlantToolPropertiesDto {
     example: '2025-05-16T09:00:01+08:00',
   })
   @IsString()
-  @IsOptional()
+  @IsNotEmpty()
   createTime: string;
 
   constructor(partial?: Partial<PlantToolPropertiesDto>) {
@@ -500,6 +505,7 @@ export class AddSoftwareItemDto {
     }
     return {
       ...this.plantToolProperties,
+      machineType: this.plantToolProperties.machineType?.toString(),
       siteId: this.siteId,
       cicSiteId: this.cicSiteId,
       status: this.plantToolProperties.deviceStatus,

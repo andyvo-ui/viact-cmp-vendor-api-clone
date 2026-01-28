@@ -8,8 +8,11 @@ import {
   IsUrl,
   Min,
   Max,
+  IsEnum,
 } from 'class-validator';
 import { Type } from 'class-transformer';
+import { InspectionStatus } from '../../digital-tracking/enums/inspection-status.enum';
+import { CertificateStatus } from '../../digital-tracking/enums/certificate-status.enum';
 
 /**
  * E-Permit properties for updating software data
@@ -64,6 +67,14 @@ export class UpdateEPermitPropertiesDto {
  */
 export class UpdatePlantToolPropertiesDto {
   @ApiPropertyOptional({
+    description: 'Serial number of the device by solution vendor (e.g., SN123456)',
+    example: '9125-0007',
+  })
+  @IsString()
+  @IsOptional()
+  deviceSn?: string;
+
+  @ApiPropertyOptional({
     description: 'Status of the device',
     example: 1,
   })
@@ -80,13 +91,13 @@ export class UpdatePlantToolPropertiesDto {
   machineId?: string;
 
   @ApiPropertyOptional({
-    description: 'Coded string (e.g., "1" for Loader, "2" for Crane) - Type of machine',
-    example: '145',
-    type: String,
+    description: 'Machine Type (refer to Machine Type Table)',
+    example: 145,
+    type: Number,
   })
-  @IsString()
+  @IsInt()
   @IsOptional()
-  machineType?: string;
+  machineType?: number;
 
   @ApiPropertyOptional({
     description: 'Coded integer (e.g., 1 for Forklift) - Specific type of equipment',
@@ -105,16 +116,16 @@ export class UpdatePlantToolPropertiesDto {
   operators?: string;
 
   @ApiPropertyOptional({
-    description: 'Device entry date and time - ISO 8601 format',
-    example: '2023-11-19T12:00:00+08:00',
+    description: 'Device entry date',
+    example: '2025-05-16',
   })
   @IsString()
   @IsOptional()
   entryDate?: string;
 
   @ApiPropertyOptional({
-    description: 'Device departure date and time - ISO 8601 format',
-    example: '2023-11-19T12:00:00+08:00',
+    description: 'Departure date of the device',
+    example: '2026-05-16',
   })
   @IsString()
   @IsOptional()
@@ -126,11 +137,11 @@ export class UpdatePlantToolPropertiesDto {
   })
   @IsInt()
   @IsOptional()
-  checkStatus?: number;
+  checkStatus?: InspectionStatus;
 
   @ApiPropertyOptional({
     description: 'URL for the tool image',
-    example: 'http://example.com/image.jpg',
+    example: 'https://xxxx.jpeg',
   })
   @IsString()
   @IsUrl()
@@ -176,6 +187,79 @@ export class UpdatePlantToolPropertiesDto {
   @IsString()
   @IsOptional()
   manufacturer?: string;
+
+  @ApiPropertyOptional({
+    description: 'Manufacturer Date',
+    example: '2025-04-08',
+  })
+  @IsString()
+  @IsOptional()
+  manufactureDate?: string;
+
+  @ApiPropertyOptional({
+    description: 'Certificate Number',
+    example: 'c0001',
+  })
+  @IsString()
+  @IsOptional()
+  certificateNumber?: string;
+
+  @ApiPropertyOptional({
+    description: 'Certificate Start Date',
+    example: '2025-10-08',
+  })
+  @IsString()
+  @IsOptional()
+  certificateStartDate?: string;
+
+  @ApiPropertyOptional({
+    description: 'Certificate End Date',
+    example: '2026-10-08',
+  })
+  @IsString()
+  @IsOptional()
+  certificateEndDate?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Certificate status: 0-normal, 1-Expired, 2-Expires in 7 days, 3-Expires in 30 days, 4-Expires in half a year, 5-Expires in 1 year',
+    example: 0,
+  })
+  @IsEnum(CertificateStatus)
+  @IsOptional()
+  certificateStatus?: CertificateStatus;
+
+  @ApiPropertyOptional({
+    description: 'Inspector ID',
+    example: 4839480343,
+  })
+  @IsNumber()
+  @IsOptional()
+  inspectorId?: number;
+
+  @ApiPropertyOptional({
+    description: 'Inspector Name',
+    example: 'kris',
+  })
+  @IsString()
+  @IsOptional()
+  inspectorName?: string;
+
+  @ApiPropertyOptional({
+    description: 'Create Time (ISO 8601)',
+    example: '2025-05-16T09:00:01+08:00',
+  })
+  @IsString()
+  @IsOptional()
+  createTime?: string;
+
+  @ApiPropertyOptional({
+    description: 'Creator Name',
+    example: 'kris',
+  })
+  @IsString()
+  @IsOptional()
+  creator?: string;
 }
 
 /**
