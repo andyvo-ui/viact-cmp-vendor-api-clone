@@ -78,10 +78,10 @@ export class ConfinedSpaceDevice extends Model {
 
   @Column({
     type: DataType.STRING(255),
-    allowNull: false,
+    allowNull: true,
     comment: 'Space Name',
   })
-  spaceName: string;
+  spaceName?: string;
 
   @Column({
     type: DataType.DATE,

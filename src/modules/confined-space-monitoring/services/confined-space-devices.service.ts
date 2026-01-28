@@ -49,7 +49,7 @@ export class ConfinedSpaceDevicesService {
         metadata: dto.metadata,
       };
     });
-
+    
     await this.deviceModel.bulkCreate(resolvedDtos, {
       updateOnDuplicate: [
         'siteId',

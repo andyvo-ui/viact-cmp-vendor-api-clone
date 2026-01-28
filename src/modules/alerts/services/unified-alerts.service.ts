@@ -78,7 +78,7 @@ export class UnifiedAlertsService {
     private mewpAlertModel: typeof MewpAlert,
     @InjectModel(DigitalTrackingAlert)
     private digitalTrackingAlertModel: typeof DigitalTrackingAlert,
-  ) {}
+  ) { }
 
   /**
    * Push alerts from SP vendor payload
@@ -236,15 +236,15 @@ export class UnifiedAlertsService {
         alertNum: alert.alertProperties.alertNum,
         metadata: alert.additionalProperties
           ? {
-              notifyRecipient: alert.additionalProperties.notifyRecipient
-                ? {
-                    name: alert.additionalProperties.notifyRecipient.name,
-                    phone: alert.additionalProperties.notifyRecipient.phone,
-                  }
-                : undefined,
-              imageUrl: alert.additionalProperties.imageUrl,
-              triggerPersonnel: alert.additionalProperties.triggerPersonnel,
-            }
+            notifyRecipient: alert.additionalProperties.notifyRecipient
+              ? {
+                name: alert.additionalProperties.notifyRecipient.name,
+                phone: alert.additionalProperties.notifyRecipient.phone,
+              }
+              : undefined,
+            imageUrl: alert.additionalProperties.imageUrl,
+            triggerPersonnel: alert.additionalProperties.triggerPersonnel,
+          }
           : undefined,
       };
     });
@@ -273,16 +273,17 @@ export class UnifiedAlertsService {
         alertTime: alert.alertProperties.alertTime,
         metadata: alert.additionalProperties
           ? {
-              notifyRecipient: alert.additionalProperties.notifyRecipient
-                ? {
-                    StaffID: alert.additionalProperties.notifyRecipient.StaffID,
-                    name: alert.additionalProperties.notifyRecipient.name,
-                    phone: alert.additionalProperties.notifyRecipient.phone,
-                  }
-                : undefined,
-              triggerPersonnel: alert.additionalProperties.triggerPersonnel?.name,
-              imageUrl: alert.additionalProperties.imageUrl,
-            }
+            ...alert.additionalProperties,
+            notifyRecipient: alert.additionalProperties.notifyRecipient
+              ? {
+                StaffID: alert.additionalProperties.notifyRecipient.StaffID,
+                name: alert.additionalProperties.notifyRecipient.name,
+                phone: alert.additionalProperties.notifyRecipient.phone,
+              }
+              : undefined,
+            triggerPersonnel: alert.additionalProperties.triggerPersonnel?.name,
+            imageUrl: alert.additionalProperties.imageUrl,
+          }
           : undefined,
       };
     });
@@ -313,14 +314,15 @@ export class UnifiedAlertsService {
         thresholdMin: undefined,
         metadata: alert.additionalProperties
           ? {
-              notifyRecipient: alert.additionalProperties.notifyRecipient
-                ? {
-                    StaffID: alert.additionalProperties.notifyRecipient.StaffID,
-                    name: alert.additionalProperties.notifyRecipient.name,
-                    phone: alert.additionalProperties.notifyRecipient.phone,
-                  }
-                : undefined,
-            }
+            ...alert.additionalProperties,
+            notifyRecipient: alert.additionalProperties.notifyRecipient
+              ? {
+                StaffID: alert.additionalProperties.notifyRecipient.StaffID,
+                name: alert.additionalProperties.notifyRecipient.name,
+                phone: alert.additionalProperties.notifyRecipient.phone,
+              }
+              : undefined,
+          }
           : undefined,
       };
     });
@@ -347,14 +349,15 @@ export class UnifiedAlertsService {
         alertTime: alert.alertProperties.alertTime,
         metadata: alert.additionalProperties
           ? {
-              notifyRecipient: alert.additionalProperties.notifyRecipient
-                ? {
-                    StaffID: alert.additionalProperties.notifyRecipient.StaffID,
-                    name: alert.additionalProperties.notifyRecipient.name,
-                    phone: alert.additionalProperties.notifyRecipient.phone,
-                  }
-                : undefined,
-            }
+            ...alert.additionalProperties,
+            notifyRecipient: alert.additionalProperties.notifyRecipient
+              ? {
+                StaffID: alert.additionalProperties.notifyRecipient.StaffID,
+                name: alert.additionalProperties.notifyRecipient.name,
+                phone: alert.additionalProperties.notifyRecipient.phone,
+              }
+              : undefined,
+          }
           : undefined,
       };
     });
@@ -382,14 +385,15 @@ export class UnifiedAlertsService {
         alertTime: alert.alertProperties.alertTime,
         metadata: alert.additionalProperties
           ? {
-              notifyRecipient: alert.additionalProperties.notifyRecipient
-                ? {
-                    StaffID: alert.additionalProperties.notifyRecipient.StaffID,
-                    name: alert.additionalProperties.notifyRecipient.name,
-                    phone: alert.additionalProperties.notifyRecipient.phone,
-                  }
-                : undefined,
-            }
+            ...alert.additionalProperties,
+            notifyRecipient: alert.additionalProperties.notifyRecipient
+              ? {
+                StaffID: alert.additionalProperties.notifyRecipient.StaffID,
+                name: alert.additionalProperties.notifyRecipient.name,
+                phone: alert.additionalProperties.notifyRecipient.phone,
+              }
+              : undefined,
+          }
           : undefined,
       };
     });
@@ -415,14 +419,15 @@ export class UnifiedAlertsService {
         alertTime: alert.alertProperties.alertTime,
         metadata: alert.additionalProperties
           ? {
-              notifyRecipient: alert.additionalProperties.notifyRecipient
-                ? {
-                    StaffID: alert.additionalProperties.notifyRecipient.StaffID,
-                    name: alert.additionalProperties.notifyRecipient.name,
-                    phone: alert.additionalProperties.notifyRecipient.phone,
-                  }
-                : undefined,
-            }
+            ...alert.additionalProperties,
+            notifyRecipient: alert.additionalProperties.notifyRecipient
+              ? {
+                StaffID: alert.additionalProperties.notifyRecipient.StaffID,
+                name: alert.additionalProperties.notifyRecipient.name,
+                phone: alert.additionalProperties.notifyRecipient.phone,
+              }
+              : undefined,
+          }
           : undefined,
       };
     });
@@ -450,16 +455,17 @@ export class UnifiedAlertsService {
         alertTime: alert.alertProperties.alertTime,
         metadata: alert.additionalProperties
           ? {
-              notifyRecipient: alert.additionalProperties.notifyRecipient
-                ? {
-                    StaffID: alert.additionalProperties.notifyRecipient.StaffID,
-                    name: alert.additionalProperties.notifyRecipient.name,
-                    phone: alert.additionalProperties.notifyRecipient.phone,
-                  }
-                : undefined,
-              triggerPersonnel: alert.additionalProperties.triggerPersonnel?.name,
-              imageUrl: alert.additionalProperties.imageUrl,
-            }
+            ...alert.additionalProperties,
+            notifyRecipient: alert.additionalProperties.notifyRecipient
+              ? {
+                StaffID: alert.additionalProperties.notifyRecipient.StaffID,
+                name: alert.additionalProperties.notifyRecipient.name,
+                phone: alert.additionalProperties.notifyRecipient.phone,
+              }
+              : undefined,
+            triggerPersonnel: alert.additionalProperties.triggerPersonnel?.name,
+            imageUrl: alert.additionalProperties.imageUrl,
+          }
           : undefined,
       };
     });
@@ -485,16 +491,17 @@ export class UnifiedAlertsService {
         alertTime: alert.alertProperties.alertTime,
         metadata: alert.additionalProperties
           ? {
-              notifyRecipient: alert.additionalProperties.notifyRecipient
-                ? {
-                    StaffID: alert.additionalProperties.notifyRecipient.StaffID,
-                    name: alert.additionalProperties.notifyRecipient.name,
-                    phone: alert.additionalProperties.notifyRecipient.phone,
-                  }
-                : undefined,
-              triggerPersonnel: alert.additionalProperties.triggerPersonnel?.name,
-              imageUrl: alert.additionalProperties.imageUrl,
-            }
+            ...alert.additionalProperties,
+            notifyRecipient: alert.additionalProperties.notifyRecipient
+              ? {
+                StaffID: alert.additionalProperties.notifyRecipient.StaffID,
+                name: alert.additionalProperties.notifyRecipient.name,
+                phone: alert.additionalProperties.notifyRecipient.phone,
+              }
+              : undefined,
+            triggerPersonnel: alert.additionalProperties.triggerPersonnel?.name,
+            imageUrl: alert.additionalProperties.imageUrl,
+          }
           : undefined,
       };
     });
@@ -520,14 +527,15 @@ export class UnifiedAlertsService {
         alertTime: alert.alertProperties.alertTime,
         metadata: alert.additionalProperties
           ? {
-              notifyRecipient: alert.additionalProperties.notifyRecipient
-                ? {
-                    StaffID: alert.additionalProperties.notifyRecipient.StaffID,
-                    name: alert.additionalProperties.notifyRecipient.name,
-                    phone: alert.additionalProperties.notifyRecipient.phone,
-                  }
-                : undefined,
-            }
+            ...alert.additionalProperties,
+            notifyRecipient: alert.additionalProperties.notifyRecipient
+              ? {
+                StaffID: alert.additionalProperties.notifyRecipient.StaffID,
+                name: alert.additionalProperties.notifyRecipient.name,
+                phone: alert.additionalProperties.notifyRecipient.phone,
+              }
+              : undefined,
+          }
           : undefined,
       };
     });
@@ -555,14 +563,15 @@ export class UnifiedAlertsService {
         alertTime: alert.alertProperties.alertTime,
         metadata: alert.additionalProperties
           ? {
-              notifyRecipient: alert.additionalProperties.notifyRecipient
-                ? {
-                    StaffID: alert.additionalProperties.notifyRecipient.StaffID,
-                    name: alert.additionalProperties.notifyRecipient.name,
-                    phone: alert.additionalProperties.notifyRecipient.phone,
-                  }
-                : undefined,
-            }
+            ...alert.additionalProperties,
+            notifyRecipient: alert.additionalProperties.notifyRecipient
+              ? {
+                StaffID: alert.additionalProperties.notifyRecipient.StaffID,
+                name: alert.additionalProperties.notifyRecipient.name,
+                phone: alert.additionalProperties.notifyRecipient.phone,
+              }
+              : undefined,
+          }
           : undefined,
       };
     });

@@ -54,10 +54,11 @@ export class UpsertConfinedSpaceDeviceDto {
   @ApiProperty({
     description: 'Space Name',
     example: 'space 1',
+    required: false,
   })
   @IsString()
-  @IsNotEmpty()
-  spaceName: string;
+  @IsOptional()
+  spaceName?: string;
 
   @ApiProperty({
     description: 'Push Time (ISO 8601)',

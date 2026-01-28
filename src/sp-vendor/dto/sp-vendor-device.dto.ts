@@ -274,16 +274,17 @@ export class SpVendorDevicesResponseDto {
 }
 
 export class SpVendorConfinedSpaceDevicePropertiesDto extends SpVendorDevicePropertiesDto {
-  @ApiProperty({
+  @ApiPropertyOptional({
     description: 'Space Name',
     example: 'space 1',
   })
   @IsString()
-  spaceName: string;
+  @IsOptional()
+  spaceName?: string;
 
-  constructor(params?: { deviceSn: string; deviceName: string; spaceName: string }) {
+  constructor(params?: { deviceSn: string; deviceName: string; spaceName?: string }) {
     super(params);
-    this.spaceName = params.spaceName;
+    this.spaceName = params?.spaceName;
   }
 }
 

@@ -80,11 +80,11 @@ export class ConfinedSpaceDeviceResponseDto {
   })
   deviceName: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     description: 'Space Name',
     example: 'Manhole A-1',
   })
-  spaceName: string;
+  spaceName?: string;
 
   @ApiProperty({
     description: 'Push Time (ISO 8601)',

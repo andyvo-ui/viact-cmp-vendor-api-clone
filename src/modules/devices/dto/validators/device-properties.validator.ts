@@ -28,7 +28,7 @@ export class IsValidDevicePropertiesConstraint implements ValidatorConstraintInt
     switch (category4S) {
       case CATEGORY_4S.CONFINED_SPACE:
         return (
-          typeof deviceProperties.spaceName === 'string' &&
+          (deviceProperties.spaceName === undefined || typeof deviceProperties.spaceName === 'string') &&
           typeof deviceProperties.locationType === 'number'
         );
       case CATEGORY_4S.LOCK_KEY:
@@ -62,7 +62,7 @@ export class IsValidDevicePropertiesConstraint implements ValidatorConstraintInt
 
     switch (category4S) {
       case CATEGORY_4S.CONFINED_SPACE:
-        return 'deviceProperties must include spaceName and locationType for confined-space devices';
+        return 'deviceProperties must include locationType for confined-space devices (spaceName is optional)';
       case CATEGORY_4S.LOCK_KEY:
         return 'deviceProperties must include lockType, blnState, and locationType for lock-key devices';
       case CATEGORY_4S.SCAFFOLD_COUPLER:

@@ -32,7 +32,6 @@ export class OAuth2Guard extends AuthGuard('bearer') {
       if (!access_token) {
         throw new UnauthorizedException('No token provided');
       }
-
       const { data } = await firstValueFrom(
         this.httpService.post(`${process.env.OAUTH2_URL}/api/v1/clients/validate`, {
           access_token,

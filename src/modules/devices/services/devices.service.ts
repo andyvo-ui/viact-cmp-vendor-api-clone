@@ -147,9 +147,9 @@ export class DevicesService {
   private async processConfinedSpaceDevices(devices: PushDeviceDto[]): Promise<void> {
     const dtos: UpsertConfinedSpaceDeviceDto[] = devices.map((device) => {
       const deviceProps = device.deviceProperties as ConfinedSpaceDevicePropertiesDto;
-      if (!deviceProps || !deviceProps.spaceName || !deviceProps.locationType) {
+      if (!deviceProps || !deviceProps.locationType) {
         throw new BadRequestException(
-          'deviceProperties with spaceName and locationType is required for confined-space devices',
+          'deviceProperties with locationType is required for confined-space devices',
         );
       }
       if (!device.pushAt) {
