@@ -189,7 +189,7 @@ export class SpVendorUpdateAlertPropertiesDto {
   @IsInt()
   @Min(0)
   @Max(2)
-  alertStatus: number;
+  alertStatus?: number;
 
   @ApiProperty({
     description: 'Alert Type (varies by category4S)',
@@ -197,7 +197,7 @@ export class SpVendorUpdateAlertPropertiesDto {
   })
   @IsString()
   @IsNotEmpty()
-  alertType: string;
+  alertType?: string;
 
   @ApiProperty({
     description: 'Alert Level (0-Notification, 1-Major, 2-Critical)',
@@ -207,7 +207,7 @@ export class SpVendorUpdateAlertPropertiesDto {
   @IsInt()
   @Min(0)
   @Max(2)
-  alertLevel: number;
+  alertLevel?: number;
 }
 
 /**

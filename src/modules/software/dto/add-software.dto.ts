@@ -168,7 +168,6 @@ export class PlantToolPropertiesDto {
   })
   @IsString()
   @IsNotEmpty()
-  @IsUrl()
   imageUrl: string;
 
   @ApiProperty({

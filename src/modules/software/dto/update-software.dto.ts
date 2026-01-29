@@ -145,7 +145,6 @@ export class UpdatePlantToolPropertiesDto {
     example: 'https://xxxx.jpeg',
   })
   @IsString()
-  @IsUrl()
   @IsOptional()
   imageUrl?: string;
 
