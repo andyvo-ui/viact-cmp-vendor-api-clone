@@ -133,11 +133,10 @@ export class DigitalTrackingDevicesService {
    * Delete a Digital Tracking System device by its deviceSn.
    * 21.2SW-DTS-002 Delete device data
    */
-  async deleteDeviceBySn(deviceSn: string, siteId: string, cicSiteId: number): Promise<void> {
+  async deleteDeviceBySn(deviceSn: string, siteId: string): Promise<void> {
     if (!deviceSn) {
       throw new BadRequestException('deviceSn is required');
     }
-    // TODO: should check with cicSiteId as CIC standard
     const result = await this.deviceModel.destroy({
       where: { deviceSn, siteId },
     });

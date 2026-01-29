@@ -196,7 +196,7 @@ export class DevicesController {
     @Param('deviceSn') deviceSn: string,
     @AuthUser() user: AuthUserType,
   ) {
-    await this.devicesService.deleteDevice(deviceSn, user.siteId, user.cicSiteId);
+    await this.devicesService.deleteDevice(deviceSn, user.siteId);
     return {
       code: 10000,
       msg: 'success',

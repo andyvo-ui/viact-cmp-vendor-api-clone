@@ -17,7 +17,7 @@ export class EPermitService {
     @InjectModel(EPermit)
     private readonly ePermitModel: typeof EPermit,
     private readonly sitesService: SitesService,
-  ) {}
+  ) { }
 
   /**
    * Batch upsert E-Permits using bulkCreate for better performance
@@ -149,7 +149,6 @@ export class EPermitService {
   async deleteEPermits(
     epermitIds: string[],
     userSiteId: string,
-    userCicSiteId: number,
   ): Promise<{ deletedCount: number }> {
     if (!Array.isArray(epermitIds) || epermitIds.length === 0) {
       throw new BadRequestException('At least one epermitId must be provided');

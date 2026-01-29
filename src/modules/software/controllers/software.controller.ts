@@ -38,7 +38,7 @@ import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
 @UseGuards(OAuth2Guard)
 @ApiBearerAuth()
 export class SoftwareController {
-  constructor(private readonly softwareService: SoftwareService) {}
+  constructor(private readonly softwareService: SoftwareService) { }
 
   /**
    * API 5.2.1 Software-001 Add software related data
@@ -342,7 +342,6 @@ export class SoftwareController {
       category4S as Category4SSoftwareType,
       id,
       user.siteId,
-      user.cicSiteId,
     );
 
     return {

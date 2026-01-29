@@ -12,7 +12,7 @@ export class VrTrainingSessionsService {
     @InjectModel(VrSafetyTrainingSession)
     private readonly sessionModel: typeof VrSafetyTrainingSession,
     private readonly sitesService: SitesService,
-  ) {}
+  ) { }
 
   async upsertBatch(sessions: PushVrTrainingSessionDto[]): Promise<void> {
     if (!Array.isArray(sessions) || sessions.length === 0) {
@@ -59,13 +59,12 @@ export class VrTrainingSessionsService {
   async deleteByTrainingIds(
     trainingIds: string[],
     siteId: string,
-    cicSiteId: number,
   ): Promise<number> {
     if (!Array.isArray(trainingIds) || trainingIds.length === 0) {
       throw new BadRequestException('trainingIds must be a non-empty array');
     }
     const deletedCount = await this.sessionModel.destroy({
-      where: { trainingId: trainingIds, siteId, cicSiteId },
+      where: { trainingId: trainingIds, siteId },
     });
     return deletedCount;
   }

@@ -42,7 +42,7 @@ export class DevicesService {
     private readonly mobilePlantDevicesService: MobilePlantDevicesService,
     private readonly mewpDevicesService: MewpDevicesService,
     private readonly unifiedDevicesService: UnifiedDevicesService,
-  ) {}
+  ) { }
 
   /**
    * Push devices from SP vendor payload
@@ -167,13 +167,13 @@ export class DevicesService {
         metadata: device.additionalProperties
           ? {
             ...device.additionalProperties,
-              locationUrl: device.additionalProperties.locationUrl,
-              locationDesc: device.additionalProperties.locationDesc,
-              planX: device.additionalProperties.planX,
-              planY: device.additionalProperties.planY,
-              longitude: device.additionalProperties.longitude,
-              latitude: device.additionalProperties.latitude,
-            }
+            locationUrl: device.additionalProperties.locationUrl,
+            locationDesc: device.additionalProperties.locationDesc,
+            planX: device.additionalProperties.planX,
+            planY: device.additionalProperties.planY,
+            longitude: device.additionalProperties.longitude,
+            latitude: device.additionalProperties.latitude,
+          }
           : undefined,
       };
     });
@@ -376,13 +376,13 @@ export class DevicesService {
    * Validates that device belongs to user's site before deleting
    * As per CIC SSSS API Framework 5.1.3 Device-003
    */
-  async deleteDevice(deviceSn: string, userSiteId: string, userCicSiteId: number): Promise<void> {
+  async deleteDevice(deviceSn: string, userSiteId: string): Promise<void> {
     if (!deviceSn) {
       throw new BadRequestException('deviceSn is required');
     }
 
     // Find the device across all services with siteId and deviceSn
-    const device = await this.findDeviceWithService(deviceSn, userSiteId, userCicSiteId);
+    const device = await this.findDeviceWithService(deviceSn, userSiteId);
 
     if (!device) {
       throw new NotFoundException(`Device with deviceSn ${deviceSn} not found`);
@@ -400,12 +400,11 @@ export class DevicesService {
   private async findDeviceWithService(
     deviceSn: string,
     userSiteId: string,
-    userCicSiteId: number,
   ): Promise<Model | null> {
     // Try AI Monitoring
     try {
       const device = await this.aiMonitoringDevicesService.findByDeviceSn(deviceSn);
-      if (device && (device.siteId === userSiteId || device.cicSiteId === userCicSiteId)) {
+      if (device && (device.siteId === userSiteId)) {
         return device;
       }
     } catch (error) {
@@ -415,7 +414,7 @@ export class DevicesService {
     // Try Confined Space
     try {
       const device = await this.confinedSpaceDevicesService.findByDeviceSn(deviceSn);
-      if (device && (device.siteId === userSiteId || device.cicSiteId === userCicSiteId)) {
+      if (device && (device.siteId === userSiteId)) {
         return device;
       }
     } catch (error) {
@@ -425,7 +424,7 @@ export class DevicesService {
     // Try Lock Key
     try {
       const device = await this.lockKeyDevicesService.findByDeviceSn(deviceSn);
-      if (device && (device.siteId === userSiteId || device.cicSiteId === userCicSiteId)) {
+      if (device && (device.siteId === userSiteId)) {
         return device;
       }
     } catch (error) {
@@ -436,7 +435,7 @@ export class DevicesService {
     try {
       const devices = await this.scaffoldCouplerDevicesService.findManyByDeviceSn([deviceSn]);
       const device = devices[0];
-      if (device && (device.siteId === userSiteId || device.cicSiteId === userCicSiteId)) {
+      if (device && (device.siteId === userSiteId)) {
         return device;
       }
     } catch (error) {
@@ -446,7 +445,7 @@ export class DevicesService {
     // Try Smart Monitoring
     try {
       const device = await this.smartMonitoringDevicesService.findByDeviceSn(deviceSn);
-      if (device && (device.siteId === userSiteId || device.cicSiteId === userCicSiteId)) {
+      if (device && (device.siteId === userSiteId)) {
         return device;
       }
     } catch (error) {
@@ -456,7 +455,7 @@ export class DevicesService {
     // Try Tower Crane
     try {
       const device = await this.towerCraneDevicesService.findByDeviceSn(deviceSn);
-      if (device && (device.siteId === userSiteId || device.cicSiteId === userCicSiteId)) {
+      if (device && (device.siteId === userSiteId)) {
         return device;
       }
     } catch (error) {
@@ -466,7 +465,7 @@ export class DevicesService {
     // Try Mobile Plant
     try {
       const device = await this.mobilePlantDevicesService.findByDeviceSn(deviceSn);
-      if (device && (device.siteId === userSiteId || device.cicSiteId === userCicSiteId)) {
+      if (device && (device.siteId === userSiteId)) {
         return device;
       }
     } catch (error) {
@@ -476,7 +475,7 @@ export class DevicesService {
     // Try MEWP
     try {
       const device = await this.mewpDevicesService.findByDeviceSn(deviceSn);
-      if (device && (device.siteId === userSiteId || device.cicSiteId === userCicSiteId)) {
+      if (device && (device.siteId === userSiteId)) {
         return device;
       }
     } catch (error) {
@@ -486,7 +485,7 @@ export class DevicesService {
     // Try Unified Devices (others)
     try {
       const device = await this.unifiedDevicesService.findByDeviceSn(deviceSn);
-      if (device && (device.siteId === userSiteId || device.cicSiteId === userCicSiteId)) {
+      if (device && (device.siteId === userSiteId)) {
         return device;
       }
     } catch (error) {

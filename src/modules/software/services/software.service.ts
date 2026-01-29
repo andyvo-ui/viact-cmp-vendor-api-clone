@@ -132,19 +132,18 @@ export class SoftwareService {
     category4S: Category4SSoftwareType,
     id: string,
     userSiteId: string,
-    userCicSiteId: number,
   ): Promise<void> {
     this.logger.log(`Deleting software item ${id} for category: ${category4S}`);
 
     switch (category4S) {
       case CATEGORY_4S_SOFTWARE.E_PERMIT:
-        await this.deleteEPermitData(id, userSiteId, userCicSiteId);
+        await this.deleteEPermitData(id, userSiteId);
         break;
       case CATEGORY_4S_SOFTWARE.DIGITALISED_TRACKING_SYSTEM:
-        await this.deleteDigitalTrackingData(id, userSiteId, userCicSiteId);
+        await this.deleteDigitalTrackingData(id, userSiteId);
         break;
       case CATEGORY_4S_SOFTWARE.VR_TRAINING:
-        await this.deleteVrTrainingData(id, userSiteId, userCicSiteId);
+        await this.deleteVrTrainingData(id, userSiteId);
         break;
       default:
         throw new BadRequestException(`Unsupported category4S: ${category4S}`);
@@ -174,9 +173,8 @@ export class SoftwareService {
   private async deleteEPermitData(
     epermitId: string,
     userSiteId: string,
-    userCicSiteId: number,
   ): Promise<void> {
-    await this.ePermitService.deleteEPermits([epermitId], userSiteId, userCicSiteId);
+    await this.ePermitService.deleteEPermits([epermitId], userSiteId);
   }
 
   /**
@@ -202,9 +200,8 @@ export class SoftwareService {
   private async deleteDigitalTrackingData(
     deviceSn: string,
     userSiteId: string,
-    userCicSiteId: number,
   ): Promise<void> {
-    await this.digitalTrackingDevicesService.deleteDeviceBySn(deviceSn, userSiteId, userCicSiteId);
+    await this.digitalTrackingDevicesService.deleteDeviceBySn(deviceSn, userSiteId);
   }
 
   /**
@@ -229,12 +226,10 @@ export class SoftwareService {
   private async deleteVrTrainingData(
     trainingId: string,
     userSiteId: string,
-    userCicSiteId: number,
   ): Promise<void> {
     await this.vrTrainingSessionsService.deleteByTrainingIds(
       [trainingId],
       userSiteId,
-      userCicSiteId,
     );
   }
 }

@@ -22,7 +22,7 @@ import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
 @Controller('')
 @ApiBearerAuth()
 export class DigitalTrackingDevicesController {
-  constructor(private readonly digitalTrackingDevicesService: DigitalTrackingDevicesService) {}
+  constructor(private readonly digitalTrackingDevicesService: DigitalTrackingDevicesService) { }
 
   /**
    * Push Digital Tracking System device data (upsert) - batch
@@ -134,7 +134,6 @@ export class DigitalTrackingDevicesController {
     await this.digitalTrackingDevicesService.deleteDeviceBySn(
       deviceSn,
       user.siteId,
-      user.cicSiteId,
     );
     return {
       code: 10000,
