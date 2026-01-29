@@ -763,6 +763,8 @@ export class UnifiedAlertsService {
     const where: any = { alertId };
     if (userSiteId) {
       where.siteId = userSiteId;
+    } else {
+      where.cicSiteId = userCicSiteId;
     }
 
     // Determine which model to use first based on category4S

@@ -114,7 +114,6 @@ export class VrTrainingSessionsController {
     const deletedCount = await this.vrTrainingSessionsService.deleteByTrainingIds(
       trainingIds,
       user.siteId,
-      user.cicSiteId,
     );
     if (deletedCount === 0) {
       throw new NotFoundException('No training sessions found');
