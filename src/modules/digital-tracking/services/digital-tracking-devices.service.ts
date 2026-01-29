@@ -137,8 +137,9 @@ export class DigitalTrackingDevicesService {
     if (!deviceSn) {
       throw new BadRequestException('deviceSn is required');
     }
+    // TODO: should check with cicSiteId as CIC standard
     const result = await this.deviceModel.destroy({
-      where: { deviceSn, siteId, cicSiteId },
+      where: { deviceSn, siteId },
     });
     if (result === 0) {
       throw new NotFoundException('Device not found');
