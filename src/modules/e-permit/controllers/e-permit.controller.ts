@@ -95,7 +95,7 @@ export class EPermitController {
    */
   @Delete('deleteEpermit/:epermitId')
   async deleteEPermit(@Param('epermitId') epermitId: string, @AuthUser() user: AuthUserType) {
-    await this.ePermitService.deleteEPermits([epermitId], user.siteId, user.cicSiteId);
+    await this.ePermitService.deleteEPermits([epermitId], user.siteId);
     return {
       code: 10000,
       msg: 'success',
