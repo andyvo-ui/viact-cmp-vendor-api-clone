@@ -24,11 +24,11 @@ export class ScaffoldCouplerDevicePropertiesDto extends DevicePropertiesDto {
   expirationTime: string;
 
   @ApiProperty({
-    description: 'Device Type: 1-binary, 2-qizai, 3-drawcord',
+    description: 'Device Type: 0-unknown, 1-binary, 2-qizai, 3-drawcord',
     example: 1,
   })
   @IsInt()
-  @IsIn([1, 2, 3])
+  @IsIn([0, 1, 2, 3])
   deviceType: number;
 
   @ApiProperty({

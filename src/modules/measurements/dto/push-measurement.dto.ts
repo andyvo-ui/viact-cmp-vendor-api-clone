@@ -8,6 +8,7 @@ import {
   IsIn,
   IsArray,
   ArrayMinSize,
+  IsObject,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
@@ -117,6 +118,18 @@ export class PushMeasurementDto {
   @ValidateNested({ each: true })
   @Type(() => MeasurementItemDto)
   @IsOptional()
-  additionalProperties?: MeasurementItemDto[];
+  additionalMeasurements?: MeasurementItemDto[];
+
+
+  @ApiPropertyOptional({
+    description: 'Additional properties',
+    type: Object,
+    example: {
+      coordinateSystem: 'WGS-84',
+    },
+  })
+  @IsObject()
+  @IsOptional()
+  additionalProperties?: Record<string, any>;
 }
 

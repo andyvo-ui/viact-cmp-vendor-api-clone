@@ -206,7 +206,7 @@ export class DevicesService {
         lockType: deviceProps.lockType as LockType,
         blnState: deviceProps.blnState as LockState,
         locationType: deviceProps.locationType as LocationType,
-        metadata: device.additionalProperties,
+        metadata: device.additionalProperties || {},
       };
     });
 

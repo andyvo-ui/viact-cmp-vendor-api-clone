@@ -51,7 +51,7 @@ export class PushScaffoldCouplerDeviceDto {
     example: 1,
   })
   @IsInt()
-  @IsIn([1, 2, 3])
+  @IsIn([0, 1, 2, 3])
   deviceType: number;
 
   @ApiProperty({

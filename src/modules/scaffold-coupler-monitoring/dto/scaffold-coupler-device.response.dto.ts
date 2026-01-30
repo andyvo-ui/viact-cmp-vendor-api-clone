@@ -89,7 +89,7 @@ export class ScaffoldCouplerDeviceResponseDto {
   @ApiProperty({
     description: 'Device Type: 1-binary, 2-qizai, 3-drawcord',
     example: 1,
-    enum: [1, 2, 3],
+    enum: [0, 1, 2, 3],
   })
   deviceType: number;
 
