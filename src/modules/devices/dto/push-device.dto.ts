@@ -20,6 +20,7 @@ import { LockKeyDevicePropertiesDto } from './push-lock-key-device.dto';
 import { ScaffoldCouplerDevicePropertiesDto } from './push-scaffold-coupler-device.dto';
 import { DigitalizedTrackingAdditionalPropertiesDto } from './push-digitalized-tracking-additional-properties.dto';
 import { SmartMonitoringAdditionalPropertiesDto } from './push-smart-monitoring-additional-properties.dto';
+import { PushDeviceWorkerDto } from './push-device-worker.dto';
 import { TowerCraneAdditionalPropertiesDto } from './push-tower-crane-additional-properties.dto';
 import { TrainingRecordPropertiesDto } from './push-vr-training-record-properties.dto';
 import { IsValidDeviceProperties } from './validators/device-properties.validator';
@@ -38,6 +39,7 @@ import { IsValidAdditionalProperties } from './validators/additional-properties.
   SmartMonitoringAdditionalPropertiesDto,
   TowerCraneAdditionalPropertiesDto,
   DigitalizedTrackingAdditionalPropertiesDto,
+  PushDeviceWorkerDto,
 )
 export class PushDeviceDto {
   constructor(partial?: Partial<PushDeviceDto>) {
@@ -174,13 +176,13 @@ export class PushDeviceDto {
 
   @ApiPropertyOptional({
     description: 'Worker properties (required for smart-monitoring-device category)',
-    type: Object,
+    type: PushDeviceWorkerDto,
   })
   @ValidateNested()
-  @Type(() => Object)
+  @Type(() => PushDeviceWorkerDto)
   @ValidateIf((o) => o.category4S === CATEGORY_4S.SMART_MONITORING_DEVICE)
   @IsOptional()
-  worker?: any;
+  worker?: PushDeviceWorkerDto;
 
   @ApiPropertyOptional({
     description: 'E-permit properties (required for e-permit category)',

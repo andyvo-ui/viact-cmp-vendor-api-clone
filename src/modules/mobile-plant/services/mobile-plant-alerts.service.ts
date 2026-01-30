@@ -364,6 +364,8 @@ export class MobilePlantAlertsService {
       ];
     }
 
+    console.log(where, 'log test');
+
     const { rows: data, count: total } = await this.alertModel.findAndCountAll({
       where,
       include: [

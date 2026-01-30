@@ -134,7 +134,7 @@ export class DevicesController {
     @Body() device: PushDeviceDto,
     @AuthUser() user: AuthUserType,
   ) {
-    await this.devicesService.updateDevice(deviceSn, device, user.siteId, user.cicSiteId);
+    await this.devicesService.updateDevice(deviceSn, device, user.siteId);
     return {
       code: 10000,
       msg: 'success',

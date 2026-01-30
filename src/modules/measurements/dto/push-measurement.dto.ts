@@ -90,5 +90,33 @@ export class PushMeasurementDto {
   @ValidateNested({ each: true })
   @Type(() => MeasurementItemDto)
   measurements: MeasurementItemDto[];
+
+
+  @ApiProperty({
+    description: 'Additional properties',
+    type: [MeasurementItemDto],
+    example: [
+      {
+        metricType: 'heartRate',
+        dataType: 'number',
+        value: 120,
+        unit: '/min',
+        observedAt: '2025-01-06T10:30:00+08:00',
+      },
+      {
+        metricType: 'bodyTemperature',
+        dataType: 'number',
+        value: 37.2,
+        unit: 'Cel',
+        observedAt: '2025-01-06T10:30:00+08:00',
+      },
+    ],
+  })
+  @IsArray()
+  @ArrayMinSize(1, { message: 'At least one measurement is required' })
+  @ValidateNested({ each: true })
+  @Type(() => MeasurementItemDto)
+  @IsOptional()
+  additionalProperties?: MeasurementItemDto[];
 }
 

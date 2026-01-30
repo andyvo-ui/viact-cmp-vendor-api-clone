@@ -347,7 +347,7 @@ export class DevicesService {
     deviceSn: string,
     device: PushDeviceDto,
     userSiteId: string,
-    userCicSiteId: number,
+    userCicSiteId?: number,
   ): Promise<void> {
     if (!deviceSn) {
       throw new BadRequestException('deviceSn is required');
@@ -365,7 +365,9 @@ export class DevicesService {
 
     // Override siteId/cicSiteId with authenticated user's values
     device.siteId = userSiteId;
-    device.cicSiteId = userCicSiteId;
+    if (userCicSiteId) {
+      device.cicSiteId = userCicSiteId;
+    }
 
     // Use existing push logic which handles upsert
     return this.pushDevices([device]);

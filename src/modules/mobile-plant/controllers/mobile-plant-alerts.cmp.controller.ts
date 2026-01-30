@@ -59,9 +59,7 @@ export class MobilePlantAlertsCmpController {
   })
   async getAlerts(@Query() query: QueryMobilePlantAlertDto, @AuthUser() user: AuthUserType) {
     const userSiteId = user.siteId;
-    const userCicSiteId = user.cicSiteId;
-
-    const result = await this.mobilePlantAlertsService.findAll(query, userSiteId, userCicSiteId);
+    const result = await this.mobilePlantAlertsService.findAll(query, userSiteId);
 
     return {
       code: 10000,

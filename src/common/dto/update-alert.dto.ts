@@ -177,7 +177,7 @@ export class UpdateAlertDto {
     message: `category4S must be one of: ${CATEGORY_4S_VALUES.join(', ')}`,
   })
   @IsOptional()
-  category4S?: string;
+  category4S: string;
 
   @ApiPropertyOptional({
     description: 'Device Serial Number',

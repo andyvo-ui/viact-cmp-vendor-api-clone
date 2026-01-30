@@ -763,7 +763,7 @@ export class UnifiedAlertsService {
     const where: any = { alertId };
     if (userSiteId) {
       where.siteId = userSiteId;
-    } else {
+    } else if (userCicSiteId) {
       where.cicSiteId = userCicSiteId;
     }
 
@@ -942,7 +942,23 @@ export class UnifiedAlertsService {
       throw new BadRequestException('User must have siteId or cicSiteId to update alerts');
     }
 
-    const { alert, category4S } = await this.findAlertByAlertId(alertId, userSiteId, userCicSiteId);
+    const model = this.getModelForCategory4S(updateDto.category4S);
+    if (!model) {
+      throw new BadRequestException(`Unsupported category4S: ${updateDto.category4S}`);
+    }
+
+    const where: any = { alertId };
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    }
+
+    const alert = await (model as typeof BaseAlert & { findOne: (options: any) => Promise<any> }).findOne({ where });
+
+    if (!alert) {
+      throw new NotFoundException(`Alert with alertId ${alertId} not found`);
+    }
 
     await this.updateAlertFields(alert, updateDto);
     await alert.reload();
@@ -961,7 +977,13 @@ export class UnifiedAlertsService {
       siteId: alert.siteId || String(alert.cicSiteId),
     });
 
-    const spVendorPayload = this.transformToSpVendorFormat(alert, updateDto, category4S);
+    alert.deviceSn = alert.deviceSn || alert.epermitId;
+
+    const spVendorPayload = this.transformToSpVendorFormat(
+      alert,
+      updateDto,
+      updateDto.category4S
+    );
 
     await spVendorService.updateAlerts(spVendorPayload);
   }

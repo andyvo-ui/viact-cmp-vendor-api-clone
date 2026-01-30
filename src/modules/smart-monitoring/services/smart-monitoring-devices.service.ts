@@ -22,7 +22,7 @@ export class SmartMonitoringDevicesService {
     @InjectModel(DeviceLatestMeasurement)
     private deviceLatestMeasurementModel: typeof DeviceLatestMeasurement,
     private sitesService: SitesService,
-  ) {}
+  ) { }
 
   /**
    * Upsert (insert or update) a smart monitoring device
@@ -72,25 +72,9 @@ export class SmartMonitoringDevicesService {
    * Processes multiple devices sequentially
    */
   async upsertBatch(upsertDtos: UpsertDeviceDto[]): Promise<SmartMonitoringDevice[]> {
-    // Collect all unique siteIds from the batch
-    const uniqueSiteIds = [...new Set(upsertDtos.map((dto) => dto.siteId))];
-
-    // Collect all unique cicSiteIds from the batch (filter out undefined/null)
-    const uniqueCicSiteIds = [
-      ...new Set(
-        upsertDtos
-          .map((dto) => dto.cicSiteId)
-          .filter((id): id is number => id !== undefined && id !== null),
-      ),
-    ];
-
-    // Validate all siteIds exist in the database (reusing OrganizationsService)
-    await this.sitesService.validateSiteIds(uniqueSiteIds);
-
-    // Validate all cicSiteIds exist in the database if provided (reusing SitesService)
-    if (uniqueCicSiteIds.length > 0) {
-      await this.sitesService.validateCicSiteIds(uniqueCicSiteIds);
-    }
+    const resolvedSites = await this.sitesService.batchResolveSiteIds(
+      upsertDtos.map((dto) => ({ siteId: dto.siteId, cicSiteId: dto.cicSiteId })),
+    );
 
     // Process each device in the batch
     const results: SmartMonitoringDevice[] = [];
