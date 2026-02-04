@@ -463,9 +463,6 @@ export class SpVendorPullService {
         pageNum++;
         processFn(nextPageData, siteId);
       }
-
-      console.log(data, 'log test data');
-
       this.logger.log(
         `[SERVICE] Synced ${pageNum - 1} pages of devices for siteId: ${siteId} category4S: ${category4S} from ${startTime} to ${endTime}`,
       );

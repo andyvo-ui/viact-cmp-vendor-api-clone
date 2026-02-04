@@ -120,7 +120,6 @@ export class PushMeasurementDto {
   @IsOptional()
   additionalMeasurements?: MeasurementItemDto[];
 
-
   @ApiPropertyOptional({
     description: 'Additional properties',
     type: Object,

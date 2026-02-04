@@ -13,11 +13,20 @@ import { RESPONSE_CODES, RESPONSE_MESSAGES } from '../constants/response-codes.c
 export class ResponseInterceptor implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
     const request = context.switchToHttp().getRequest();
+    const response = context.switchToHttp().getResponse();
     const method = request.method;
 
     return next.handle().pipe(
       map((data) => {
-        // If response already has code and msg, return as is
+        // Normalize success status code for write methods
+        if (
+          ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method) &&
+          response.statusCode >= HttpStatus.CREATED
+        ) {
+          response.status(HttpStatus.OK);
+        }
+
+        // If response already has code and msg, return as is (after status normalization)
         if (data && typeof data === 'object' && 'code' in data && 'msg' in data) {
           return data;
         }

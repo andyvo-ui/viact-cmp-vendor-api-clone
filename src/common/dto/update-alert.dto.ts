@@ -205,11 +205,28 @@ export class UpdateAlertDto {
   alertProperties?: UpdateAlertPropertiesDto;
 
   @ApiPropertyOptional({
-    description: 'Additional Properties',
-    type: UpdateAdditionalPropertiesDto,
+    description:
+      'Additional properties for alert. Accepts any custom key-value pairs without predefined schema.',
+    type: 'object',
+    additionalProperties: true,
+    example: {
+      imageUrl: 'https://xxxx.jpeg',
+      notifyRecipient: {
+        StaffID: '5743763',
+        name: 'Mike',
+        phone: '65460369',
+      },
+      triggerPersonnel: {
+        id: 'W1001',
+        name: 'Iris',
+      },
+      processTime: '2025-01-06T14:40:16+10:00',
+      processPerson: 'xxxxx',
+      processRemarks: 'This alert has been handled.',
+      customField: 'any value',
+    },
   })
-  @ValidateNested()
-  @Type(() => UpdateAdditionalPropertiesDto)
+  @IsObject()
   @IsOptional()
-  additionalProperties?: UpdateAdditionalPropertiesDto;
+  additionalProperties?: Record<string, any>;
 }
