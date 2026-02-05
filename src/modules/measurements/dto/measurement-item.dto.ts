@@ -34,7 +34,6 @@ export class MeasurementItemDto {
     example: '/min',
   })
   @IsString()
-  @IsNotEmpty()
   unit: string;
 
   @ApiProperty({

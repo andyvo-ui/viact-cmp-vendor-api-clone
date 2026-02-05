@@ -38,7 +38,6 @@ export class TowerCraneMeasurementDto {
     example: 'degree',
   })
   @IsString()
-  @IsNotEmpty()
   unit: string;
 }
 

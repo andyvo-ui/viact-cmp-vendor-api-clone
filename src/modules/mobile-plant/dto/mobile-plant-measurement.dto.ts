@@ -40,6 +40,5 @@ export class MobilePlantMeasurementDto {
     example: 'degree',
   })
   @IsString()
-  @IsNotEmpty()
   unit: string;
 }

@@ -114,7 +114,6 @@ export class PushMeasurementDto {
     ],
   })
   @IsArray()
-  @ArrayMinSize(1, { message: 'At least one measurement is required' })
   @ValidateNested({ each: true })
   @Type(() => MeasurementItemDto)
   @IsOptional()

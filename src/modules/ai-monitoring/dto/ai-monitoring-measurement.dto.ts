@@ -40,6 +40,5 @@ export class AiMonitoringMeasurementDto {
     example: 'degree',
   })
   @IsString()
-  @IsNotEmpty()
   unit: string;
 }
