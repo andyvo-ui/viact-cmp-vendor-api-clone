@@ -15,7 +15,7 @@ export const devicePushExamples = {
           deviceName: 'ai-monitoring 001',
         },
         machineProperties: {
-          machineType: 182,
+          machineType: '182',
           machineId: '139209320',
         },
         additionalProperties: {
@@ -145,7 +145,7 @@ export const devicePushExamples = {
           deviceName: 'tower-crane 001',
         },
         machineProperties: {
-          machineType: 182,
+          machineType: '182',
           machineId: '139209320',
         },
         additionalProperties: {
@@ -167,7 +167,7 @@ export const devicePushExamples = {
           deviceName: 'mobile-plant-operation 001',
         },
         machineProperties: {
-          machineType: 182,
+          machineType: '182',
           machineId: '139209320',
         },
         additionalProperties: {
@@ -216,7 +216,7 @@ export const devicePushExamples = {
         cicSiteId: 4338493849,
         plantToolProperties: {
           machineId: '1504855704',
-          machineType: 145,
+          machineType: '145',
           type: 1,
           deviceSn: '9125-0007',
           deviceStatus: 1,
@@ -284,7 +284,7 @@ export const deviceUpdateExamples = {
         deviceName: 'ai-monitoring 001 updated',
       },
       machineProperties: {
-        machineType: 182,
+        machineType: '182',
         machineId: '139209320',
       },
       additionalProperties: {

@@ -130,6 +130,33 @@ export class AlertsService {
   }
 
   /**
+   * Get distinct alert types available for the user's site (for UI filter options)
+   */
+  async findDistinctAlertTypes(
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<string[]> {
+    const where: any = {};
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId) {
+      where.cicSiteId = userCicSiteId;
+    } else {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+    const rows = await this.alertModel.findAll({
+      where,
+      attributes: ['alertType'],
+      group: ['alertType'],
+      raw: true,
+    });
+    const types = (rows as { alertType: string }[])
+      .map((r) => r.alertType)
+      .filter((t): t is string => t != null && t !== '');
+    return types.sort((a, b) => a.localeCompare(b));
+  }
+
+  /**
    * Query alerts with site-based filtering and pagination
    * Filters by user's siteId or cicSiteId
    */

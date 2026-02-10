@@ -16,6 +16,7 @@ import { MewpAlertsService } from '../../mewp-sgd/services/mewp-alerts.service';
 import { DigitalTrackingAlertsService } from '../../digital-tracking/services/digital-tracking-alerts.service';
 import { SitesService } from '../../sites/sites.service';
 import { SpVendorService } from 'src/sp-vendor/sp-vendor.service';
+import { AlertsService } from './alerts.service';
 import { SmartMonitoringDeviceAlert } from 'src/database/models/smart-monitoring-device-alert.model';
 import { AiMonitoringDeviceAlert } from 'src/database/models/ai-monitoring-alert.model';
 import { ConfinedSpaceAlert } from 'src/database/models/confined-space-alert.model';
@@ -38,6 +39,10 @@ import { PushMewpAlertDto } from '../../mewp-sgd/dto/push.mewp-alert.dto';
 import { PushDigitalTrackingAlertDto } from '../../digital-tracking/dto/push.digital-tracking-alert.dto';
 import { BaseAlert } from 'src/database/models/base-alert.model';
 import { Transaction } from 'sequelize';
+import { PushOtherAlertDto } from '../dto/push.other-alert.dto';
+import { AlertMetadataDto } from 'src/common/dto/alert-metadata.dto';
+import { AlertLevel } from 'src/common/enums/alert-level.enum';
+import { UnifiedAlert } from 'src/database/models/unified-alert.model';
 
 /**
  * Service for handling unified alert push from SP vendor
@@ -58,6 +63,7 @@ export class UnifiedAlertsService {
     private readonly mewpAlertsService: MewpAlertsService,
     private readonly digitalTrackingAlertsService: DigitalTrackingAlertsService,
     private readonly sitesService: SitesService,
+    private readonly alertsService: AlertsService,
     @InjectModel(SmartMonitoringDeviceAlert)
     private smartMonitoringAlertModel: typeof SmartMonitoringDeviceAlert,
     @InjectModel(AiMonitoringDeviceAlert)
@@ -78,6 +84,8 @@ export class UnifiedAlertsService {
     private mewpAlertModel: typeof MewpAlert,
     @InjectModel(DigitalTrackingAlert)
     private digitalTrackingAlertModel: typeof DigitalTrackingAlert,
+    @InjectModel(UnifiedAlert)
+    private unifiedAlertModel: typeof UnifiedAlert,
   ) { }
 
   /**
@@ -173,6 +181,14 @@ export class UnifiedAlertsService {
         case CATEGORY_4S.DIGITALISED_TRACKING_SYSTEM:
           promises.push(
             this.processDigitalTrackingAlerts(categoryAlerts).then((created) => ({
+              category,
+              createdAlerts: created,
+            })),
+          );
+          break;
+        case CATEGORY_4S.OTHERS:
+          promises.push(
+            this.processOthersAlerts(categoryAlerts).then((created) => ({
               category,
               createdAlerts: created,
             })),
@@ -580,6 +596,46 @@ export class UnifiedAlertsService {
   }
 
   /**
+   * Transform and process Others alerts (generic unified alerts)
+   */
+  private async processOthersAlerts(alerts: PushAlertDto[]): Promise<BaseAlert[]> {
+    const dtos: PushOtherAlertDto[] = alerts.map((alert) => {
+      const metadata: AlertMetadataDto | undefined = alert.additionalProperties
+        ? {
+            notifyRecipient: alert.additionalProperties.notifyRecipient
+              ? {
+                  StaffID: alert.additionalProperties.notifyRecipient.StaffID,
+                  name: alert.additionalProperties.notifyRecipient.name,
+                  phone: alert.additionalProperties.notifyRecipient.phone,
+                }
+              : undefined,
+            triggerPersonnel: alert.additionalProperties.triggerPersonnel
+              ? {
+                  id: alert.additionalProperties.triggerPersonnel.id,
+                  name: alert.additionalProperties.triggerPersonnel.name,
+                }
+              : undefined,
+            imageUrl: alert.additionalProperties.imageUrl,
+          }
+        : undefined;
+
+      return {
+        siteId: alert.siteId,
+        cicSiteId: alert.cicSiteId,
+        deviceSn: alert.deviceSn,
+        pushAt: alert.pushAt,
+        alertId: alert.alertProperties.alertId,
+        alertLevel: alert.alertProperties.alertLevel as AlertLevel,
+        alertTime: alert.alertProperties.alertTime,
+        alertMessage: alert.alertProperties.alertMessage,
+        ...(metadata ? { metadata } : {}),
+      };
+    });
+
+    return this.alertsService.createBatch(dtos);
+  }
+
+  /**
    * Get model and category4S for a given category4S value
    */
   private getModelForCategory4S(category4S?: string): any | null {
@@ -608,6 +664,8 @@ export class UnifiedAlertsService {
         return this.mewpAlertModel;
       case CATEGORY_4S.DIGITALISED_TRACKING_SYSTEM:
         return this.digitalTrackingAlertModel;
+      case CATEGORY_4S.OTHERS:
+        return this.unifiedAlertModel;
       default:
         throw new BadRequestException(`Unsupported category4S: ${category4S}`);
     }

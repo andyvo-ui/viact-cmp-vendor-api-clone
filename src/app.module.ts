@@ -43,12 +43,17 @@ import { RedisConfig } from './config/redis.config';
     LoggerModule,
     ThrottlerModule.forRootAsync({
       imports: [ConfigModule],
-      useFactory: (configService: ConfigService) => [
-        {
-          ttl: configService.get<number>('RATE_LIMIT_TTL', 1) * 1000, // Convert to milliseconds
-          limit: configService.get<number>('RATE_LIMIT_LIMIT', 500),
-        },
-      ],
+      useFactory: (configService: ConfigService) => {
+        const rateLimitEnabledEnv = configService.get<string>('RATE_LIMIT_ENABLED', 'true');
+        const isRateLimitEnabled = rateLimitEnabledEnv !== 'false';
+        return [
+          {
+            ttl: configService.get<number>('RATE_LIMIT_TTL', 1) * 1000, // Convert to milliseconds
+            limit: configService.get<number>('RATE_LIMIT_LIMIT', 500),
+            skipIf: () => !isRateLimitEnabled,
+          },
+        ];
+      },
       inject: [ConfigService],
     }),
     CacheModule.registerAsync(RedisConfig),

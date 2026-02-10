@@ -15,6 +15,8 @@ import { QueryAiAlertDto } from '../dto/query.ai-alert.param.dto';
 import { AlertStatus } from 'src/common/enums/alert-status.enum';
 import { SitesService } from 'src/modules/sites/sites.service';
 import { Op, Sequelize } from 'sequelize';
+import { QueryAiMonitoringOverviewChartDto } from '../dto/query.ai-monitoring-charts.param.dto';
+import { getAppConfig } from 'src/config/app.config';
 
 /**
  * Service for managing AI Monitoring Device Alert data
@@ -26,8 +28,11 @@ export class AiMonitoringAlertsService {
   constructor(
     @InjectModel(AiMonitoringDeviceAlert)
     private alertModel: typeof AiMonitoringDeviceAlert,
+    @InjectModel(AiMonitoringDevice)
+    private deviceModel: typeof AiMonitoringDevice,
+    private readonly configService: ConfigService,
     private sitesService: SitesService,
-  ) {}
+  ) { }
 
   /**
    * Batch create alert records
@@ -326,5 +331,153 @@ export class AiMonitoringAlertsService {
     }
 
     return alert;
+  }
+
+  /**
+   * Get alert counts grouped by alertType (MySQL GROUP BY). Filter by alertTime between from/to and user site.
+   */
+  async getAlertsCountByAlertTypes(
+    from: string,
+    to: string,
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<Record<string, number>> {
+    const where: any = {
+      alertTime: { [Op.between]: [new Date(from), new Date(to)] },
+    };
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId !== undefined && userCicSiteId !== null) {
+      where.cicSiteId = userCicSiteId;
+    } else {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+    const rows = (await this.alertModel.findAll({
+      where,
+      attributes: [
+        [Sequelize.fn('COUNT', Sequelize.col('id')), 'count'],
+        'alertType',
+      ],
+      group: ['alertType'],
+      raw: true,
+    })) as unknown as { alertType: string; count: string }[];
+    const result: Record<string, number> = {};
+    for (const row of rows) {
+      result[row.alertType] = parseInt(String(row.count), 10) || 0;
+    }
+    return result;
+  }
+
+  /**
+   * Get overview chart: time-series buckets (date in user timezone) with counts per alert type.
+   */
+  async getAlertsOverviewChart(
+    query: QueryAiMonitoringOverviewChartDto,
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<Array<Record<string, string | number>>> {
+    const { from, to, groupBy = 'day', timezone } = query;
+    const where: any = {
+      alertTime: { [Op.between]: [new Date(from), new Date(to)] },
+    };
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId !== undefined && userCicSiteId !== null) {
+      where.cicSiteId = userCicSiteId;
+    } else {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+
+    const { defaultTimezone } = getAppConfig(this.configService);
+    const tz = timezone || defaultTimezone;
+    const dateExpr =
+      groupBy === 'day'
+        ? `DATE(CONVERT_TZ(alertTime, 'UTC', '${tz}'))`
+        : groupBy === 'week'
+          ? `DATE_FORMAT(CONVERT_TZ(alertTime, 'UTC', '${tz}'), '%x-W%v')`
+          : `DATE_FORMAT(CONVERT_TZ(alertTime, 'UTC', '${tz}'), '%Y-%m')`;
+    const dateBucketLiteral = Sequelize.literal(dateExpr);
+
+    const rows = (await this.alertModel.findAll({
+      where,
+      attributes: [
+        [dateBucketLiteral, 'dateBucket'],
+        'alertType',
+        [Sequelize.fn('COUNT', Sequelize.col('id')), 'count'],
+      ],
+      group: ['dateBucket', 'alertType'],
+      order: [[dateBucketLiteral, 'ASC']],
+      raw: true,
+    })) as unknown as Array<{ dateBucket: string; alertType: string; count: string }>;
+
+    const byKey = new Map<
+      string,
+      {
+        label: string;
+        counts: Record<string, number>;
+      }
+    >();
+
+    // Group by dateBucket and and sum the counts by alertType
+    for (const row of rows) {
+      const key = row.dateBucket;
+      // const label = this.formatDateLabel(key, groupBy);
+      if (!byKey.has(key)) {
+        byKey.set(key, { label: key, counts: {} });
+      }
+      const bucket = byKey.get(key)!;
+      bucket.counts[row.alertType] = parseInt(String(row.count), 10) || 0;
+    }
+
+    return Array.from(byKey.entries())
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([, { label, counts }]) => ({ date: label, ...counts }));
+  }
+
+  /**
+   * Get alert counts grouped by deviceSn with device name. Filter by alertTime between from/to and user site.
+   */
+  async getAlertsCountByDevices(
+    from: string,
+    to: string,
+    userSiteId?: string,
+    userCicSiteId?: number,
+  ): Promise<Array<{ id: string; name: string; count: number }>> {
+    const where: any = {
+      alertTime: { [Op.between]: [new Date(from), new Date(to)] },
+    };
+    if (userSiteId) {
+      where.siteId = userSiteId;
+    } else if (userCicSiteId !== undefined && userCicSiteId !== null) {
+      where.cicSiteId = userCicSiteId;
+    } else {
+      throw new BadRequestException('User must have siteId or cicSiteId');
+    }
+    const rows = (await this.alertModel.findAll({
+      where,
+      attributes: [
+        [Sequelize.fn('COUNT', Sequelize.col('id')), 'count'],
+        'deviceSn',
+      ],
+      group: ['deviceSn'],
+      raw: true,
+    })) as unknown as { deviceSn: string; count: string }[];
+    const deviceSns = rows.map((r) => r.deviceSn);
+    const devices =
+      deviceSns.length > 0
+        ? await this.deviceModel.findAll({
+          where: { deviceSn: deviceSns },
+          attributes: ['deviceSn', 'deviceName'],
+          raw: true,
+        })
+        : [];
+    const nameBySn = new Map(
+      (devices as { deviceSn: string; deviceName: string }[]).map((d) => [d.deviceSn, d.deviceName]),
+    );
+    return rows.map((r) => ({
+      id: r.deviceSn,
+      name: nameBySn.get(r.deviceSn) ?? r.deviceSn,
+      count: parseInt(String(r.count), 10) || 0,
+    }));
   }
 }

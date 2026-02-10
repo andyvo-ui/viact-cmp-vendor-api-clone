@@ -19,6 +19,7 @@ import { AlertsService } from '../services/alerts.service';
 import { UnifiedAlertsService } from '../services/unified-alerts.service';
 import { QueryUnifiedAlertDto } from '../dto/query.unified-alert.param.dto';
 import { UnifiedAlertsListResponseDto } from '../dto/unified-alerts-list.response.dto';
+import { AlertTypesResponseDto } from '../dto/alert-types.response.dto';
 import { UpdateAlertDto } from 'src/common/dto/update-alert.dto';
 import { UmsAuthGuard } from 'src/auth/guards/ums.auth.guard';
 import { AuthUser } from 'src/common/decorators/auth-user.decorator';
@@ -38,6 +39,40 @@ export class UnifiedAlertsCmpController {
     private readonly alertsService: AlertsService,
     private readonly unifiedAlertsService: UnifiedAlertsService,
   ) {}
+
+  /**
+   * Get all alert types available for filtering (scoped to user's site)
+   */
+  @Get('alert-types')
+  @ApiOperation({
+    summary: 'Get alert types for filter',
+    description:
+      'Returns distinct alert types that exist in unified alerts for the authenticated user\'s site. Use for populating alert type filter options on the UI.',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Successfully retrieved alert types',
+    type: AlertTypesResponseDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'User must have siteId or cicSiteId',
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'Unauthorized - Invalid or missing token',
+  })
+  async getAlertTypes(@AuthUser() user: AuthUserType) {
+    const alertTypes = await this.alertsService.findDistinctAlertTypes(
+      user.siteId,
+      user.cicSiteId,
+    );
+    return {
+      code: 10000,
+      msg: 'success',
+      data: alertTypes,
+    };
+  }
 
   /**
    * Get list of Unified alerts with pagination and filtering

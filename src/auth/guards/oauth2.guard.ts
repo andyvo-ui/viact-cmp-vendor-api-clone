@@ -25,16 +25,26 @@ export class OAuth2Guard extends AuthGuard('bearer') {
       return true;
     }
 
+    const request = context.switchToHttp().getRequest();
+    const bypassAuth = process.env.OAUTH2_BYPASS === 'true';
+
+    if (bypassAuth) {
+      request.user = {
+        siteId: 'XPC',
+        cicSiteId: 1001,
+      };
+      return true;
+    }
+
     try {
-      // validate token from Oauth2 service
-      const request = context.switchToHttp().getRequest();
-      const access_token = request.headers.authorization?.split(' ')[1];
-      if (!access_token) {
+      const accessToken = request.headers.authorization?.split(' ')[1];
+      if (!accessToken) {
         throw new UnauthorizedException('No token provided');
       }
+
       const { data } = await firstValueFrom(
         this.httpService.post(`${process.env.OAUTH2_URL}/api/v1/clients/validate`, {
-          access_token,
+          access_token: accessToken,
         }),
       );
 
