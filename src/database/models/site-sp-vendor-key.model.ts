@@ -11,7 +11,7 @@ import {
   AutoIncrement,
 } from 'sequelize-typescript';
 import { ApiProperty, ApiPropertyOptional, ApiHideProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsOptional, IsString, IsDateString } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import { Company } from './company.model';
 import { getTableName } from '../database.utils';
 
@@ -22,7 +22,6 @@ export interface ISiteSpVendorKey {
   clientSecret: string;
   oauth2Url: string;
   baseUrl: string;
-  lastSyncedAt?: Date;
   createdAt?: Date;
   updatedAt?: Date;
   company?: Company;
@@ -123,21 +122,6 @@ export class SiteSpVendorKey extends Model implements ISiteSpVendorKey {
   @IsNotEmpty()
   @IsString()
   baseUrl: string;
-
-  @ApiPropertyOptional({
-    type: Date,
-    description: 'Latest time that CMP service pulled data from SP vendor',
-    example: '2024-01-15T10:30:00Z',
-  })
-  @Column({
-    type: DataType.DATE,
-    allowNull: true,
-    comment: 'Latest time that CMP service pulled data from SP vendor',
-    field: 'lastSyncedAt',
-  })
-  @IsOptional()
-  @IsDateString()
-  lastSyncedAt?: Date;
 
   @ApiHideProperty()
   @BelongsTo(() => Company, { constraints: false })

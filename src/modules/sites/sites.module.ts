@@ -9,13 +9,21 @@ import { AuthModule } from 'src/auth/auth.module';
 import { CompanySetting } from 'src/database/models/company-setting.model';
 import { CompaniesUsers } from 'src/database/models/companies-users.model';
 import { SiteSpVendorKey } from 'src/database/models/site-sp-vendor-key.model';
+import { SiteSpVendorSyncState } from 'src/database/models/site-sp-vendor-sync-state.model';
 
 /**
  * Module for managing sites
  */
 @Module({
   imports: [
-    SequelizeModule.forFeature([Company, CompanySetting, CompaniesUsers, Organization, SiteSpVendorKey]),
+    SequelizeModule.forFeature([
+      Company,
+      CompanySetting,
+      CompaniesUsers,
+      Organization,
+      SiteSpVendorKey,
+      SiteSpVendorSyncState,
+    ]),
     AuthModule,
   ],
   controllers: [SitesController, CompaniesCmpController],

@@ -124,11 +124,19 @@ export class CompaniesCmpController {
     this.checkCompanyAccess(user, siteId, cicSiteId);
 
     const result = await this.sitesService.findOneWithSettingsAndVendorKey(siteId, cicSiteId);
+    const vendorKeyWithSync = result.vendorKey
+      ? {
+          ...result.vendorKey.toJSON(),
+          lastSyncedAtByType: await this.sitesService.getLastSyncedAtByTypeForSite(
+            result.vendorKey.siteId,
+          ),
+        }
+      : null;
 
     return {
       code: 10000,
       msg: 'success',
-      data: result,
+      data: { ...result, vendorKey: vendorKeyWithSync },
     };
   }
 
@@ -185,11 +193,14 @@ export class CompaniesCmpController {
       dto.cicSiteId,
       dto,
     );
+    const lastSyncedAtByType = await this.sitesService.getLastSyncedAtByTypeForSite(
+      vendorKey.siteId,
+    );
 
     return {
       code: 10000,
       msg: 'success',
-      data: vendorKey,
+      data: { ...vendorKey.toJSON(), lastSyncedAtByType },
     };
   }
 }

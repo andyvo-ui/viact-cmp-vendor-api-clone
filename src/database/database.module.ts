@@ -27,6 +27,7 @@ import { DigitalTrackingAlert } from './models/digital-tracking-alert.model';
 import { VrSafetyTrainingSession } from './models/vr-safety-training-session.model';
 import { Company } from './models/company.model';
 import { SiteSpVendorKey } from './models/site-sp-vendor-key.model';
+import { SiteSpVendorSyncState } from './models/site-sp-vendor-sync-state.model';
 import { DeviceLatestMeasurement } from './models/device-latest-measurement.model';
 import { UnifiedDevice } from './models/unified-device.model';
 
@@ -68,6 +69,7 @@ import { UnifiedDevice } from './models/unified-device.model';
           VrSafetyTrainingSession,
           Company,
           SiteSpVendorKey,
+          SiteSpVendorSyncState,
           DeviceLatestMeasurement,
           UnifiedDevice,
         ],

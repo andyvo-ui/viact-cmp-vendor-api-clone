@@ -38,10 +38,13 @@ export class VendorApiKeyResponseDto {
   baseUrl: string;
 
   @ApiPropertyOptional({
-    type: Date,
-    description: 'Latest time that CMP service pulled data from SP vendor',
+    type: 'object',
+    additionalProperties: { type: 'string' },
+    description:
+      'Per-data-type last sync timestamps (ISO strings), e.g. measurements, alerts, ai-monitoring.devices',
+    example: { measurements: '2024-01-15T10:30:00.000Z', alerts: '2024-01-15T10:30:00.000Z' },
   })
-  lastSyncedAt?: Date;
+  lastSyncedAtByType?: Record<string, string>;
 
   @ApiPropertyOptional({ type: Date })
   createdAt?: Date;

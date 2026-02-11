@@ -19,6 +19,13 @@ import { SpVendorAlertDto } from './dto/sp-vendor-alert.dto';
 import { SpVendorDevicesResponseDataDto } from './dto/sp-vendor-device.dto';
 import { SpVendorSoftwareResponseDataDto } from './dto/sp-vendor-software.dto';
 import { Category4SSoftwareType } from 'src/common/constants/category4s.constant';
+import {
+  SP_PULL_SYNC_KEYS,
+  getDevicesSyncKey,
+  getSoftwareSyncKey,
+} from './constants/sp-vendor-sync-keys.constant';
+
+const DEFAULT_SYNC_WINDOW_MINUTES = 5;
 
 /**
  * Service for pulling measurements from SP Vendor API
@@ -51,10 +58,14 @@ export class SpVendorPullService {
         throw new InternalServerErrorException(`Site with siteId '${siteId}' keys not found`);
       }
 
-      const startTime = new Date(
-        siteVendorConfig.lastSyncedAt ||
-        new Date(new Date().setMinutes(new Date().getMinutes() - 5)).toISOString(),
-      ).toISOString();
+      const lastSynced = await this.sitesService.getLastSyncedAtForType(
+        siteId,
+        SP_PULL_SYNC_KEYS.MEASUREMENTS,
+      );
+      const fallbackStart = new Date(
+        new Date().setMinutes(new Date().getMinutes() - DEFAULT_SYNC_WINDOW_MINUTES),
+      );
+      const startTime = (lastSynced ?? fallbackStart).toISOString();
       const endTime = new Date().toISOString();
 
       const spVendor = new SpVendorService({
@@ -87,6 +98,11 @@ export class SpVendorPullService {
         this.groupAndPublishMeasurements(nextPageData, siteId);
       }
 
+      await this.sitesService.updateLastSyncedAtForType(
+        siteId,
+        SP_PULL_SYNC_KEYS.MEASUREMENTS,
+        new Date(),
+      );
       this.logger.log(
         `[SERVICE] Synced ${pageNum - 1} pages of measurements for siteId: ${siteId} from ${startTime} to ${endTime}`,
       );
@@ -109,10 +125,14 @@ export class SpVendorPullService {
         throw new InternalServerErrorException(`Site with siteId '${siteId}' keys not found`);
       }
 
-      const startTime = new Date(
-        siteVendorConfig.lastSyncedAt ||
-        new Date(new Date().setMinutes(new Date().getMinutes() - 5)).toISOString(),
-      ).toISOString();
+      const lastSynced = await this.sitesService.getLastSyncedAtForType(
+        siteId,
+        SP_PULL_SYNC_KEYS.ALERTS,
+      );
+      const fallbackStart = new Date(
+        new Date().setMinutes(new Date().getMinutes() - DEFAULT_SYNC_WINDOW_MINUTES),
+      );
+      const startTime = (lastSynced ?? fallbackStart).toISOString();
       const endTime = new Date().toISOString();
 
       const spVendor = new SpVendorService({
@@ -148,6 +168,11 @@ export class SpVendorPullService {
         pageNum++;
       }
 
+      await this.sitesService.updateLastSyncedAtForType(
+        siteId,
+        SP_PULL_SYNC_KEYS.ALERTS,
+        new Date(),
+      );
       this.logger.log(
         `[SERVICE] Synced ${pageNum - 1} pages of alerts for siteId: ${siteId} from ${startTime} to ${endTime}`,
       );
@@ -426,10 +451,12 @@ export class SpVendorPullService {
         throw new InternalServerErrorException(`Site with siteId '${siteId}' keys not found`);
       }
 
-      const startTime = new Date(
-        siteVendorConfig.lastSyncedAt ||
-        new Date(new Date().setMinutes(new Date().getMinutes() - 5)).toISOString(),
-      ).toISOString();
+      const syncKey = getDevicesSyncKey(category4S);
+      const lastSynced = await this.sitesService.getLastSyncedAtForType(siteId, syncKey);
+      const fallbackStart = new Date(
+        new Date().setMinutes(new Date().getMinutes() - DEFAULT_SYNC_WINDOW_MINUTES),
+      );
+      const startTime = (lastSynced ?? fallbackStart).toISOString();
       const endTime = new Date().toISOString();
 
       const spVendor = new SpVendorService({
@@ -467,6 +494,8 @@ export class SpVendorPullService {
         pageNum++;
         processFn(nextPageData, siteId);
       }
+
+      await this.sitesService.updateLastSyncedAtForType(siteId, syncKey, new Date());
       this.logger.log(
         `[SERVICE] Synced ${pageNum - 1} pages of devices for siteId: ${siteId} category4S: ${category4S} from ${startTime} to ${endTime}`,
       );
@@ -500,10 +529,12 @@ export class SpVendorPullService {
         throw new InternalServerErrorException(`Site with siteId '${siteId}' keys not found`);
       }
 
-      const startTime = new Date(
-        siteVendorConfig.lastSyncedAt ||
-        new Date(new Date().setMinutes(new Date().getMinutes() - 5)).toISOString(),
-      ).toISOString();
+      const syncKey = getSoftwareSyncKey(category4S);
+      const lastSynced = await this.sitesService.getLastSyncedAtForType(siteId, syncKey);
+      const fallbackStart = new Date(
+        new Date().setMinutes(new Date().getMinutes() - DEFAULT_SYNC_WINDOW_MINUTES),
+      );
+      const startTime = (lastSynced ?? fallbackStart).toISOString();
       const endTime = new Date().toISOString();
 
       const spVendor = new SpVendorService({
@@ -522,7 +553,11 @@ export class SpVendorPullService {
         startTime,
         endTime,
       });
-      processFn(data, siteId);
+
+      // Process if there are software data to insert
+      if (data.list.length > 0) {
+        processFn(data, siteId);
+      }
 
       let pageNum = data.pageNum + 1;
       while (pageNum <= Math.ceil(data.totalCount / data.pageSize)) {
@@ -538,6 +573,7 @@ export class SpVendorPullService {
         processFn(nextPageData, siteId);
       }
 
+      await this.sitesService.updateLastSyncedAtForType(siteId, syncKey, new Date());
       this.logger.log(
         `[SERVICE] Synced ${pageNum - 1} pages of software data for siteId: ${siteId} category4S: ${category4S} from ${startTime} to ${endTime}`,
       );

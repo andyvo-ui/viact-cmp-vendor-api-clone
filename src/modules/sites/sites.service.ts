@@ -11,6 +11,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { Company } from 'src/database/models/company.model';
 import { Organization } from 'src/database/models/organization.model';
 import { SiteSpVendorKey } from 'src/database/models/site-sp-vendor-key.model';
+import { SiteSpVendorSyncState } from 'src/database/models/site-sp-vendor-sync-state.model';
 import { CompanySetting } from 'src/database/models/company-setting.model';
 import { CreateSiteDto } from './dto/create.site.param.dto';
 import { UpdateSiteDto } from './dto/update.site.param.dto';
@@ -29,6 +30,8 @@ export class SitesService {
     private organizationModel: typeof Organization,
     @InjectModel(SiteSpVendorKey)
     private siteSpVendorKeyModel: typeof SiteSpVendorKey,
+    @InjectModel(SiteSpVendorSyncState)
+    private siteSpVendorSyncStateModel: typeof SiteSpVendorSyncState,
     @InjectModel(CompanySetting)
     private companySettingModel: typeof CompanySetting,
   ) {}
@@ -451,6 +454,52 @@ export class SitesService {
     });
 
     return vendorKey;
+  }
+
+  /**
+   * Get last synced at timestamp for a given sync type key
+   * @param siteId Site ID
+   * @param key Sync type key (e.g. measurements, alerts, ai-monitoring.devices)
+   * @returns Date if key exists, null otherwise
+   */
+  async getLastSyncedAtForType(siteId: string, key: string): Promise<Date | null> {
+    const row = await this.siteSpVendorSyncStateModel.findOne({
+      where: { siteId, syncKey: key },
+    });
+    return row?.lastSyncedAt ?? null;
+  }
+
+  /**
+   * Update last synced at timestamp for a given sync type key (upsert by siteId + key)
+   * @param siteId Site ID
+   * @param key Sync type key
+   * @param date Timestamp to store
+   */
+  async updateLastSyncedAtForType(siteId: string, key: string, date: Date): Promise<void> {
+    const [row] = await this.siteSpVendorSyncStateModel.findOrCreate({
+      where: { siteId, syncKey: key },
+      defaults: { siteId, syncKey: key, lastSyncedAt: date },
+    });
+    if (row.lastSyncedAt.getTime() !== date.getTime()) {
+      row.lastSyncedAt = date;
+      await row.save();
+    }
+  }
+
+  /**
+   * Get all last-synced timestamps for a site (for API response lastSyncedAtByType)
+   * @param siteId Site ID
+   * @returns Record of syncKey -> ISO date string
+   */
+  async getLastSyncedAtByTypeForSite(siteId: string): Promise<Record<string, string>> {
+    const rows = await this.siteSpVendorSyncStateModel.findAll({
+      where: { siteId },
+    });
+    const result: Record<string, string> = {};
+    rows.forEach((row) => {
+      result[row.syncKey] = row.lastSyncedAt.toISOString();
+    });
+    return result;
   }
 
   /**
