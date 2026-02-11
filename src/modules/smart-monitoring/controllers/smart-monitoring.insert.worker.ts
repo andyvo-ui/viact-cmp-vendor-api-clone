@@ -1,10 +1,12 @@
 import { Controller, InternalServerErrorException, Logger, OnModuleInit } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { MessagePattern, Payload, Ctx, RmqContext } from '@nestjs/microservices';
 import { SmartMonitoringMeasurementsService } from '../services/smart-monitoring-measurements.service';
 import { SmartMonitoringAlertsService } from '../services/smart-monitoring-alerts.service';
 import { PushMeasurementDto } from '../dto/push.measurement.param.dto';
 import { PushAlertDto } from '../dto/push.alert.param.dto';
 import { QUEUE_MESSAGE_PATTERNS } from 'src/common/constants/message-patterns.constant';
+import { executeWithRetry } from 'src/common/messaging/rabbitmq-consumer-retry.handler';
 
 export interface InsertMeasurementPayload {
   type: string;
@@ -30,6 +32,7 @@ export class SmartMonitoringInsertWorker implements OnModuleInit {
   constructor(
     private readonly smartMonitoringMeasurementsService: SmartMonitoringMeasurementsService,
     private readonly smartMonitoringAlertsService: SmartMonitoringAlertsService,
+    private readonly configService: ConfigService,
   ) {}
 
   onModuleInit(): void {
@@ -50,10 +53,8 @@ export class SmartMonitoringInsertWorker implements OnModuleInit {
       `[INSERT_WORKER] Received message on pattern: ${QUEUE_MESSAGE_PATTERNS.SMART_MONITORING_DEVICE_MEASUREMENT}`,
     );
     const { siteId, data: measurements } = message;
-    const channel = context.getChannelRef();
-    const originalMsg = context.getMessage();
 
-    try {
+    await executeWithRetry(context, this.configService, this.logger, async () => {
       if (!siteId) {
         throw new InternalServerErrorException('Missing siteId in measurement message');
       }
@@ -65,11 +66,7 @@ export class SmartMonitoringInsertWorker implements OnModuleInit {
 
       await this.smartMonitoringMeasurementsService.createBatch(measurements);
       this.logger.log(`Bulk inserted ${measurements.length} measurements for site ${siteId}`);
-      channel.ack(originalMsg);
-    } catch (error) {
-      this.logger.error(`Failed to bulk insert measurements for site ${siteId}: ${error.message}`);
-      channel.nack(originalMsg, false, true);
-    }
+    });
   }
 
   /**
@@ -86,10 +83,8 @@ export class SmartMonitoringInsertWorker implements OnModuleInit {
       `[INSERT_WORKER] Received message on pattern: ${QUEUE_MESSAGE_PATTERNS.SMART_MONITORING_DEVICE_ALERT}`,
     );
     const { siteId, data: alerts } = message;
-    const channel = context.getChannelRef();
-    const originalMsg = context.getMessage();
 
-    try {
+    await executeWithRetry(context, this.configService, this.logger, async () => {
       if (!siteId) {
         throw new InternalServerErrorException('Missing siteId in alert message');
       }
@@ -101,11 +96,7 @@ export class SmartMonitoringInsertWorker implements OnModuleInit {
 
       await this.smartMonitoringAlertsService.createBatch(alerts);
       this.logger.log(`Bulk inserted ${alerts.length} alerts for site ${siteId}`);
-      channel.ack(originalMsg);
-    } catch (error) {
-      this.logger.error(`Failed to bulk insert alerts for site ${siteId}: ${error.message}`);
-      channel.nack(originalMsg, false, true);
-    }
+    });
   }
 
 }

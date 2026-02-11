@@ -56,20 +56,22 @@ export class TowerCranePullWorker implements OnModuleInit {
       await this.spVendorPullService.handlePullDevices(
         siteId,
         CATEGORY_4S.TOWER_CRANE,
-        (data, siteId) => {
+        (data, pulledSiteId) => {
           this.messageBroker.publish(QUEUE_MESSAGE_PATTERNS.IOT_DEVICE_4S, {
             type: 'device',
             data: data.list,
-            siteId: siteId,
+            siteId: pulledSiteId,
           });
         },
       );
       channel.ack(originalMsg);
     } catch (error) {
       this.logger.error(
-        `Failed to pull Tower Crane devices for site ${siteId}: ${error.message}`,
+        `Failed to pull Tower Crane devices for site ${siteId}: ${
+          (error as Error)?.message ?? error
+        }`,
       );
-      channel.nack(originalMsg, false, true);
+      channel.ack(originalMsg);
     }
   }
 }

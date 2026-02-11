@@ -29,7 +29,7 @@ export class AiMonitoringPullWorker implements OnModuleInit {
     private readonly spVendorPullService: SpVendorPullService,
     @Inject('MESSAGE_BROKER')
     private readonly messageBroker: IMessageBroker,
-  ) {}
+  ) { }
 
   onModuleInit(): void {
     this.logger.log('AI Monitoring Pull Worker Controller initialized');
@@ -68,9 +68,10 @@ export class AiMonitoringPullWorker implements OnModuleInit {
       channel.ack(originalMsg);
     } catch (error) {
       this.logger.error(
-        `Failed to pull AI Monitoring devices for site ${siteId}: ${error.message}`,
+        `Failed to pull AI Monitoring devices for site ${siteId}: ${(error as Error)?.message ?? error
+        }`,
       );
-      channel.nack(originalMsg, false, true);
+      channel.ack(originalMsg);
     }
   }
 }

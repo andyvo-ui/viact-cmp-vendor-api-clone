@@ -23,7 +23,7 @@ export class SpVendorPullCronService {
    * Cron job to emit pull measurements message every 5 minutes
    * Measurements are grouped by category4S and routed to appropriate insert workers
    */
-  @Cron(CronExpression.EVERY_30_SECONDS)
+  @Cron(CronExpression.EVERY_MINUTE)
   async handlePullMeasurementsCron(): Promise<void> {
     try {
       const siteIds = await this.sitesService.getAllSiteIds();
@@ -51,7 +51,7 @@ export class SpVendorPullCronService {
    * Cron job to emit pull alerts message every 5 minutes
    * Alerts are grouped by category4S and routed to appropriate insert workers
    */
-  @Cron(CronExpression.EVERY_30_SECONDS)
+  // @Cron(CronExpression.EVERY_30_SECONDS)
   async handlePullAlertsCron(): Promise<void> {
     try {
       const siteIds = await this.sitesService.getAllSiteIds();

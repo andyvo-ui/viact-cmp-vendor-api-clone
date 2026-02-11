@@ -56,18 +56,22 @@ export class MobilePlantPullWorker implements OnModuleInit {
       await this.spVendorPullService.handlePullDevices(
         siteId,
         CATEGORY_4S.MOBILE_PLANT_OPERATION,
-        (data, siteId) => {
+        (data, pulledSiteId) => {
           this.messageBroker.publish(QUEUE_MESSAGE_PATTERNS.IOT_DEVICE_4S, {
             type: 'device',
             data: data.list,
-            siteId: siteId,
+            siteId: pulledSiteId,
           });
         },
       );
       channel.ack(originalMsg);
     } catch (error) {
-      this.logger.error(`Failed to pull Mobile Plant devices for site ${siteId}: ${error.message}`);
-      channel.nack(originalMsg, false, true);
+      this.logger.error(
+        `Failed to pull Mobile Plant devices for site ${siteId}: ${
+          (error as Error)?.message ?? error
+        }`,
+      );
+      channel.ack(originalMsg);
     }
   }
 }

@@ -1,7 +1,12 @@
 import { Controller, InternalServerErrorException, Logger, OnModuleInit } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Ctx, MessagePattern, Payload, RmqContext } from '@nestjs/microservices';
 import { QUEUE_MESSAGE_PATTERNS } from 'src/common/constants/message-patterns.constant';
-import { LatestMeasurementsService, LatestMeasurementPayload } from '../services/latest-measurements.service';
+import {
+  LatestMeasurementsService,
+  LatestMeasurementPayload,
+} from '../services/latest-measurements.service';
+import { executeWithRetry } from 'src/common/messaging/rabbitmq-consumer-retry.handler';
 
 interface UpdateDeviceLatestMeasurementsPayload {
   type: string;
@@ -13,7 +18,10 @@ interface UpdateDeviceLatestMeasurementsPayload {
 export class MeasurementsLatestWorker implements OnModuleInit {
   private readonly logger = new Logger(MeasurementsLatestWorker.name);
 
-  constructor(private readonly latestMeasurementsService: LatestMeasurementsService) {}
+  constructor(
+    private readonly latestMeasurementsService: LatestMeasurementsService,
+    private readonly configService: ConfigService,
+  ) {}
 
   onModuleInit(): void {
     this.logger.log('Measurements Latest Worker Controller initialized');
@@ -28,10 +36,8 @@ export class MeasurementsLatestWorker implements OnModuleInit {
       `[LATEST_WORKER] Received message on pattern: ${QUEUE_MESSAGE_PATTERNS.UPDATE_DEVICE_LATEST_MEASUREMENTS}`,
     );
     const { siteId, data } = message;
-    const channel = context.getChannelRef();
-    const originalMsg = context.getMessage();
 
-    try {
+    await executeWithRetry(context, this.configService, this.logger, async () => {
       if (!siteId) {
         throw new InternalServerErrorException('Missing siteId in latest measurement message');
       }
@@ -57,13 +63,7 @@ export class MeasurementsLatestWorker implements OnModuleInit {
 
       await this.latestMeasurementsService.upsertLatestBatch(latestPayloads);
       this.logger.log(`Upserted latest measurements for site ${siteId} from queue`);
-      channel.ack(originalMsg);
-    } catch (error: any) {
-      this.logger.error(
-        `Failed to update latest measurements for site ${siteId}: ${error?.message ?? error}`,
-      );
-      channel.nack(originalMsg, false, true);
-    }
+    });
   }
 }
 

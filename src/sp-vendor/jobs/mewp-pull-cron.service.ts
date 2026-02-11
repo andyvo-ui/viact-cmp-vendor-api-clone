@@ -21,7 +21,7 @@ export class MewpPullCronService {
   /**
    * Cron job to emit pull devices message every 30 seconds
    */
-  @Cron(CronExpression.EVERY_30_SECONDS)
+  @Cron(CronExpression.EVERY_MINUTE)
   async handlePullMewpDevicesCron(): Promise<void> {
     this.logger.log('[CRON] Starting scheduled pull MEWP devices job');
 

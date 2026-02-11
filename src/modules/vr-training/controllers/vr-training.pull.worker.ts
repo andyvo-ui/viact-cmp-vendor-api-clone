@@ -56,19 +56,23 @@ export class VrTrainingPullWorker implements OnModuleInit {
       await this.spVendorPullService.handlePullSoftwareData(
         siteId,
         CATEGORY_4S_SOFTWARE.VR_TRAINING,
-        (data, siteId) => {
+        (data, pulledSiteId) => {
           this.messageBroker.publish(QUEUE_MESSAGE_PATTERNS.SOFTWARE_INSERT_DATA, {
             type: 'software',
             category4S: CATEGORY_4S_SOFTWARE.VR_TRAINING,
             data: data.list,
-            siteId: siteId,
+            siteId: pulledSiteId,
           });
         },
       );
       channel.ack(originalMsg);
     } catch (error) {
-      this.logger.error(`Failed to pull VR Training data for site ${siteId}: ${error.message}`);
-      channel.nack(originalMsg, false, true);
+      this.logger.error(
+        `Failed to pull VR Training data for site ${siteId}: ${
+          (error as Error)?.message ?? error
+        }`,
+      );
+      channel.ack(originalMsg);
     }
   }
 }

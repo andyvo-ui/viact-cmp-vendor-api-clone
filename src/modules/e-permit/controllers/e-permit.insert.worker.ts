@@ -1,8 +1,10 @@
 import { Controller, InternalServerErrorException, Logger, OnModuleInit } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { MessagePattern, Payload, Ctx, RmqContext } from '@nestjs/microservices';
 import { EPermitAlertsService } from '../services/e-permit-alerts.service';
 import { PushEPermitAlertDto } from '../dto/push-alert.dto';
 import { QUEUE_MESSAGE_PATTERNS } from 'src/common/constants/message-patterns.constant';
+import { executeWithRetry } from 'src/common/messaging/rabbitmq-consumer-retry.handler';
 
 export interface InsertAlertPayload {
   type: string;
@@ -20,6 +22,7 @@ export class EPermitInsertWorker implements OnModuleInit {
 
   constructor(
     private readonly ePermitAlertsService: EPermitAlertsService,
+    private readonly configService: ConfigService,
   ) {}
 
   onModuleInit(): void {
@@ -40,10 +43,8 @@ export class EPermitInsertWorker implements OnModuleInit {
       `[INSERT_WORKER] Received message on pattern: ${QUEUE_MESSAGE_PATTERNS.E_PERMIT_ALERT}`,
     );
     const { siteId, data: alerts } = message;
-    const channel = context.getChannelRef();
-    const originalMsg = context.getMessage();
 
-    try {
+    await executeWithRetry(context, this.configService, this.logger, async () => {
       if (!siteId) {
         throw new InternalServerErrorException('Missing siteId in alert message');
       }
@@ -55,10 +56,6 @@ export class EPermitInsertWorker implements OnModuleInit {
 
       await this.ePermitAlertsService.createBatch(alerts);
       this.logger.log(`Bulk inserted ${alerts.length} alerts for site ${siteId}`);
-      channel.ack(originalMsg);
-    } catch (error) {
-      this.logger.error(`Failed to bulk insert alerts for site ${siteId}: ${error.message}`);
-      channel.nack(originalMsg, false, true);
-    }
+    });
   }
 }

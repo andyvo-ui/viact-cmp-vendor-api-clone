@@ -56,20 +56,22 @@ export class LockKeyPullWorker implements OnModuleInit {
       await this.spVendorPullService.handlePullDevices(
         siteId,
         CATEGORY_4S.LOCK_KEY,
-        (data, siteId) => {
+        (data, pulledSiteId) => {
           this.messageBroker.publish(QUEUE_MESSAGE_PATTERNS.IOT_DEVICE_4S, {
             type: 'device',
             data: data.list,
-            siteId: siteId,
+            siteId: pulledSiteId,
           });
         },
       );
       channel.ack(originalMsg);
     } catch (error) {
       this.logger.error(
-        `Failed to pull Lock Key devices for site ${siteId}: ${error.message}`,
+        `Failed to pull Lock Key devices for site ${siteId}: ${
+          (error as Error)?.message ?? error
+        }`,
       );
-      channel.nack(originalMsg, false, true);
+      channel.ack(originalMsg);
     }
   }
 }

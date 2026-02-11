@@ -28,7 +28,9 @@ interface PullAlertPayload {
 export class SpVendorPullWorker implements OnModuleInit {
   private readonly logger = new Logger(SpVendorPullWorker.name);
 
-  constructor(private readonly spVendorPullService: SpVendorPullService) {}
+  constructor(
+    private readonly spVendorPullService: SpVendorPullService,
+  ) {}
 
   onModuleInit(): void {
     this.logger.log('SP Vendor Pull Worker Controller initialized');
@@ -57,9 +59,9 @@ export class SpVendorPullWorker implements OnModuleInit {
       channel.ack(originalMsg);
     } catch (error) {
       this.logger.error(
-        `Failed to pull measurements for site ${siteId}: ${error.message}`,
+        `Failed to pull measurements for site ${siteId}: ${(error as Error)?.message ?? error}`,
       );
-      channel.nack(originalMsg, false, true);
+      channel.ack(originalMsg);
     }
   }
 
@@ -86,9 +88,9 @@ export class SpVendorPullWorker implements OnModuleInit {
       channel.ack(originalMsg);
     } catch (error) {
       this.logger.error(
-        `Failed to pull alerts for site ${siteId}: ${error.message}`,
+        `Failed to pull alerts for site ${siteId}: ${(error as Error)?.message ?? error}`,
       );
-      channel.nack(originalMsg, false, true);
+      channel.ack(originalMsg);
     }
   }
 }

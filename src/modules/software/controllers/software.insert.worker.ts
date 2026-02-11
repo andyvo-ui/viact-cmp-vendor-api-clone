@@ -1,9 +1,11 @@
 import { Controller, InternalServerErrorException, Logger, OnModuleInit } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { MessagePattern, Payload, Ctx, RmqContext } from '@nestjs/microservices';
 import { QUEUE_MESSAGE_PATTERNS } from 'src/common/constants/message-patterns.constant';
 import { Category4SSoftwareType } from 'src/common/constants/category4s.constant';
 import { SoftwareService } from '../services/software.service';
 import { AddSoftwareItemDto } from '../dto/add-software.dto';
+import { executeWithRetry } from 'src/common/messaging/rabbitmq-consumer-retry.handler';
 
 interface InsertSoftwarePayload {
   type: string;
@@ -21,7 +23,10 @@ interface InsertSoftwarePayload {
 export class SoftwareInsertWorker implements OnModuleInit {
   private readonly logger = new Logger(SoftwareInsertWorker.name);
 
-  constructor(private readonly softwareService: SoftwareService) {}
+  constructor(
+    private readonly softwareService: SoftwareService,
+    private readonly configService: ConfigService,
+  ) {}
 
   onModuleInit(): void {
     this.logger.log('Software Insert Worker Controller initialized');
@@ -41,10 +46,8 @@ export class SoftwareInsertWorker implements OnModuleInit {
       `[INSERT_WORKER] Received message on pattern: ${QUEUE_MESSAGE_PATTERNS.SOFTWARE_INSERT_DATA}`,
     );
     const { siteId, category4S, data: items } = message;
-    const channel = context.getChannelRef();
-    const originalMsg = context.getMessage();
 
-    try {
+    await executeWithRetry(context, this.configService, this.logger, async () => {
       if (!siteId) {
         throw new InternalServerErrorException('Missing siteId in software message');
       }
@@ -59,12 +62,6 @@ export class SoftwareInsertWorker implements OnModuleInit {
       this.logger.log(
         `Bulk upserted ${items.length} software items for site ${siteId}, category4S: ${category4S}`,
       );
-      channel.ack(originalMsg);
-    } catch (error) {
-      this.logger.error(
-        `Failed to bulk upsert software items for site ${siteId}, category4S: ${category4S}: ${error.message}`,
-      );
-      channel.nack(originalMsg, false, true);
-    }
+    });
   }
 }

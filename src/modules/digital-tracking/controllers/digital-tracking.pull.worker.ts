@@ -56,21 +56,23 @@ export class DigitalTrackingPullWorker implements OnModuleInit {
       await this.spVendorPullService.handlePullSoftwareData(
         siteId,
         CATEGORY_4S_SOFTWARE.DIGITALISED_TRACKING_SYSTEM,
-        (data, siteId) => {
+        (data, pulledSiteId) => {
           this.messageBroker.publish(QUEUE_MESSAGE_PATTERNS.SOFTWARE_INSERT_DATA, {
             type: 'software',
             category4S: CATEGORY_4S_SOFTWARE.DIGITALISED_TRACKING_SYSTEM,
             data: data.list,
-            siteId: siteId,
+            siteId: pulledSiteId,
           });
         },
       );
       channel.ack(originalMsg);
     } catch (error) {
       this.logger.error(
-        `Failed to pull Digital Tracking data for site ${siteId}: ${error.message}`,
+        `Failed to pull Digital Tracking data for site ${siteId}: ${
+          (error as Error)?.message ?? error
+        }`,
       );
-      channel.nack(originalMsg, false, true);
+      channel.ack(originalMsg);
     }
   }
 }

@@ -1,8 +1,10 @@
 import { Controller, InternalServerErrorException, Logger, OnModuleInit } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { MessagePattern, Payload, Ctx, RmqContext } from '@nestjs/microservices';
 import { DigitalTrackingAlertsService } from '../services/digital-tracking-alerts.service';
 import { PushDigitalTrackingAlertDto } from '../dto/push.digital-tracking-alert.dto';
 import { QUEUE_MESSAGE_PATTERNS } from 'src/common/constants/message-patterns.constant';
+import { executeWithRetry } from 'src/common/messaging/rabbitmq-consumer-retry.handler';
 
 export interface InsertAlertPayload {
   type: string;
@@ -21,6 +23,7 @@ export class DigitalTrackingInsertWorker implements OnModuleInit {
 
   constructor(
     private readonly digitalTrackingAlertsService: DigitalTrackingAlertsService,
+    private readonly configService: ConfigService,
   ) {}
 
   onModuleInit(): void {
@@ -41,10 +44,8 @@ export class DigitalTrackingInsertWorker implements OnModuleInit {
       `[INSERT_WORKER] Received message on pattern: ${QUEUE_MESSAGE_PATTERNS.DIGITALISED_TRACKING_SYSTEM_ALERT}`,
     );
     const { siteId, data: alerts } = message;
-    const channel = context.getChannelRef();
-    const originalMsg = context.getMessage();
 
-    try {
+    await executeWithRetry(context, this.configService, this.logger, async () => {
       if (!siteId) {
         throw new InternalServerErrorException('Missing siteId in alert message');
       }
@@ -56,11 +57,7 @@ export class DigitalTrackingInsertWorker implements OnModuleInit {
 
       await this.digitalTrackingAlertsService.createBatch(alerts);
       this.logger.log(`Bulk inserted ${alerts.length} alerts for site ${siteId}`);
-      channel.ack(originalMsg);
-    } catch (error) {
-      this.logger.error(`Failed to bulk insert alerts for site ${siteId}: ${error.message}`);
-      channel.nack(originalMsg, false, true);
-    }
+    });
   }
 
 }

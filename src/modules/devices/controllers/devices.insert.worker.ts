@@ -1,8 +1,10 @@
 import { Controller, InternalServerErrorException, Logger, OnModuleInit } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { MessagePattern, Payload, Ctx, RmqContext } from '@nestjs/microservices';
 import { DevicesService } from '../services/devices.service';
 import { PushDeviceDto } from '../dto/push-device.dto';
 import { QUEUE_MESSAGE_PATTERNS } from 'src/common/constants/message-patterns.constant';
+import { executeWithRetry } from 'src/common/messaging/rabbitmq-consumer-retry.handler';
 
 export interface InsertDevicePayload {
   type: string;
@@ -19,7 +21,10 @@ export interface InsertDevicePayload {
 export class DevicesInsertWorker implements OnModuleInit {
   private readonly logger = new Logger(DevicesInsertWorker.name);
 
-  constructor(private readonly devicesService: DevicesService) {}
+  constructor(
+    private readonly devicesService: DevicesService,
+    private readonly configService: ConfigService,
+  ) {}
 
   onModuleInit(): void {
     this.logger.log('Devices Insert Worker Controller initialized');
@@ -36,10 +41,8 @@ export class DevicesInsertWorker implements OnModuleInit {
     @Ctx() context: RmqContext,
   ): Promise<void> {
     const { siteId, data: devices } = message;
-    const channel = context.getChannelRef();
-    const originalMsg = context.getMessage();
 
-    try {
+    await executeWithRetry(context, this.configService, this.logger, async () => {
       if (!siteId) {
         throw new InternalServerErrorException('Missing siteId in device message');
       }
@@ -47,7 +50,6 @@ export class DevicesInsertWorker implements OnModuleInit {
         throw new InternalServerErrorException('Invalid or empty devices array in device message');
       }
 
-      // Extract category4S from devices for logging
       const category4S = devices[0]?.category4S || 'unknown';
       const uniqueCategories = [...new Set(devices.map((d) => d.category4S).filter(Boolean))];
 
@@ -59,13 +61,6 @@ export class DevicesInsertWorker implements OnModuleInit {
       this.logger.log(
         `Bulk upserted ${devices.length} devices for site ${siteId}, category4S: ${category4S}`,
       );
-      channel.ack(originalMsg);
-    } catch (error) {
-      const category4S = devices?.[0]?.category4S || 'unknown';
-      this.logger.error(
-        `Failed to bulk upsert devices for site ${siteId}, category4S: ${category4S}: ${error.message}`,
-      );
-      channel.nack(originalMsg, false, true);
-    }
+    });
   }
 }

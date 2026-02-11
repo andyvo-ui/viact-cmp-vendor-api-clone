@@ -21,7 +21,7 @@ export class LockKeyPullCronService {
   /**
    * Cron job to emit pull devices message every 5 minutes
    */
-  @Cron(CronExpression.EVERY_30_SECONDS)
+  @Cron(CronExpression.EVERY_MINUTE)
   async handlePullLockKeyDevicesCron(): Promise<void> {
     this.logger.log('[CRON] Starting scheduled pull Lock Key devices job');
 

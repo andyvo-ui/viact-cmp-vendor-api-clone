@@ -53,7 +53,7 @@ export class SpVendorPullService {
 
       const startTime = new Date(
         siteVendorConfig.lastSyncedAt ||
-          new Date(new Date().setMinutes(new Date().getMinutes() - 5)).toISOString(),
+        new Date(new Date().setMinutes(new Date().getMinutes() - 5)).toISOString(),
       ).toISOString();
       const endTime = new Date().toISOString();
 
@@ -111,7 +111,7 @@ export class SpVendorPullService {
 
       const startTime = new Date(
         siteVendorConfig.lastSyncedAt ||
-          new Date(new Date().setMinutes(new Date().getMinutes() - 5)).toISOString(),
+        new Date(new Date().setMinutes(new Date().getMinutes() - 5)).toISOString(),
       ).toISOString();
       const endTime = new Date().toISOString();
 
@@ -304,12 +304,12 @@ export class SpVendorPullService {
       const allMeasurements: (SpVendorMeasurementFieldDto & {
         isAdditionalMeasurement?: boolean;
       })[] = [
-        ...measurement.measurements,
-        ...(measurement.additionalMeasurements?.map((it) => ({
-          ...it,
-          isAdditionalMeasurement: true,
-        })) || []),
-      ];
+          ...measurement.measurements,
+          ...(measurement.additionalMeasurements?.map((it) => ({
+            ...it,
+            isAdditionalMeasurement: true,
+          })) || []),
+        ];
 
       return allMeasurements.map((field) => ({
         siteId: measurement.siteId,
@@ -327,10 +327,10 @@ export class SpVendorPullService {
         },
         metadata: measurement.additionalProperties
           ? {
-              coordinateSystem: measurement.additionalProperties.coordinateSystem,
-              zoneId: measurement.additionalProperties.zoneId,
-              imageUrl: measurement.additionalProperties.imageUrl,
-            }
+            coordinateSystem: measurement.additionalProperties.coordinateSystem,
+            zoneId: measurement.additionalProperties.zoneId,
+            imageUrl: measurement.additionalProperties.imageUrl,
+          }
           : undefined,
       }));
     });
@@ -428,7 +428,7 @@ export class SpVendorPullService {
 
       const startTime = new Date(
         siteVendorConfig.lastSyncedAt ||
-          new Date(new Date().setMinutes(new Date().getMinutes() - 5)).toISOString(),
+        new Date(new Date().setMinutes(new Date().getMinutes() - 5)).toISOString(),
       ).toISOString();
       const endTime = new Date().toISOString();
 
@@ -448,7 +448,11 @@ export class SpVendorPullService {
         startTime,
         endTime,
       });
-      processFn(data, siteId);
+
+      // Process if there are devices to insert
+      if (data.list.length > 0) {
+        processFn(data, siteId);
+      }
 
       let pageNum = data.pageNum + 1;
       while (pageNum <= Math.ceil(data.totalCount / data.pageSize)) {
@@ -498,7 +502,7 @@ export class SpVendorPullService {
 
       const startTime = new Date(
         siteVendorConfig.lastSyncedAt ||
-          new Date(new Date().setMinutes(new Date().getMinutes() - 5)).toISOString(),
+        new Date(new Date().setMinutes(new Date().getMinutes() - 5)).toISOString(),
       ).toISOString();
       const endTime = new Date().toISOString();
 

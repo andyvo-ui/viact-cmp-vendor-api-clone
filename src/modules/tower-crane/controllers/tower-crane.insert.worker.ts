@@ -1,9 +1,11 @@
 import { Controller, InternalServerErrorException, Logger, OnModuleInit } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { MessagePattern, Payload, Ctx, RmqContext } from '@nestjs/microservices';
 import { TowerCraneMeasurementsService } from '../services/tower-crane-measurements.service';
 import { TowerCraneAlertsService } from '../services/tower-crane-alerts.service';
 import { PushTowerCraneMeasurementDto } from '../dto/push.tower-crane-measurement.param.dto';
 import { QUEUE_MESSAGE_PATTERNS } from 'src/common/constants/message-patterns.constant';
+import { executeWithRetry } from 'src/common/messaging/rabbitmq-consumer-retry.handler';
 
 export interface InsertMeasurementPayload {
   type: string;
@@ -29,6 +31,7 @@ export class TowerCraneInsertWorker implements OnModuleInit {
   constructor(
     private readonly towerCraneMeasurementsService: TowerCraneMeasurementsService,
     private readonly towerCraneAlertsService: TowerCraneAlertsService,
+    private readonly configService: ConfigService,
   ) {}
 
   onModuleInit(): void {
@@ -49,10 +52,8 @@ export class TowerCraneInsertWorker implements OnModuleInit {
       `[INSERT_WORKER] Received message on pattern: ${QUEUE_MESSAGE_PATTERNS.TOWER_CRANE_MEASUREMENT}`,
     );
     const { siteId, data: measurements } = message;
-    const channel = context.getChannelRef();
-    const originalMsg = context.getMessage();
 
-    try {
+    await executeWithRetry(context, this.configService, this.logger, async () => {
       if (!siteId) {
         throw new InternalServerErrorException('Missing siteId in measurement message');
       }
@@ -64,11 +65,7 @@ export class TowerCraneInsertWorker implements OnModuleInit {
 
       await this.towerCraneMeasurementsService.createBatch(measurements);
       this.logger.log(`Bulk inserted ${measurements.length} measurements for site ${siteId}`);
-      channel.ack(originalMsg);
-    } catch (error) {
-      this.logger.error(`Failed to bulk insert measurements for site ${siteId}: ${error.message}`);
-      channel.nack(originalMsg, false, true);
-    }
+    });
   }
 
   /**
@@ -85,10 +82,8 @@ export class TowerCraneInsertWorker implements OnModuleInit {
       `[INSERT_WORKER] Received message on pattern: ${QUEUE_MESSAGE_PATTERNS.TOWER_CRANE_ALERT}`,
     );
     const { siteId, data: alerts } = message;
-    const channel = context.getChannelRef();
-    const originalMsg = context.getMessage();
 
-    try {
+    await executeWithRetry(context, this.configService, this.logger, async () => {
       if (!siteId) {
         throw new InternalServerErrorException('Missing siteId in alert message');
       }
@@ -100,11 +95,7 @@ export class TowerCraneInsertWorker implements OnModuleInit {
 
       await this.towerCraneAlertsService.createBatch(alerts);
       this.logger.log(`Bulk inserted ${alerts.length} alerts for site ${siteId}`);
-      channel.ack(originalMsg);
-    } catch (error) {
-      this.logger.error(`Failed to bulk insert alerts for site ${siteId}: ${error.message}`);
-      channel.nack(originalMsg, false, true);
-    }
+    });
   }
 
 }

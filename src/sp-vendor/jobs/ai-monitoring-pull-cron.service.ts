@@ -2,6 +2,7 @@ import { Injectable, Logger, Inject } from '@nestjs/common';
 import { IMessageBroker } from 'src/common/interfaces/message-broker.interface';
 import { QUEUE_MESSAGE_PATTERNS } from 'src/common/constants/message-patterns.constant';
 import { SitesService } from 'src/modules/sites/sites.service';
+import { Cron, CronExpression } from '@nestjs/schedule';
 
 /**
  * Service for scheduling periodic pull of AI Monitoring devices from vendor API
@@ -20,7 +21,7 @@ export class AiMonitoringPullCronService {
   /**
    * Cron job to emit pull devices message every 5 minutes
    */
-  // @Cron(CronExpression.EVERY_5_MINUTES)
+  @Cron(CronExpression.EVERY_MINUTE)
   async handlePullAiMonitoringDevicesCron(): Promise<void> {
     this.logger.log('[CRON] Starting scheduled pull AI Monitoring devices job');
 

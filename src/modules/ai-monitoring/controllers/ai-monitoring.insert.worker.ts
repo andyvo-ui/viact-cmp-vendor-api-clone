@@ -1,4 +1,5 @@
 import { Controller, InternalServerErrorException, Logger, OnModuleInit } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { MessagePattern, Payload, Ctx, RmqContext } from '@nestjs/microservices';
 import { AiMonitoringAlertsService } from '../services/ai-monitoring-alerts.service';
 import { AiMonitoringMeasurementsService } from '../services/ai-monitoring-measurements.service';
@@ -10,6 +11,7 @@ import {
   QUEUE_MESSAGE_PATTERNS,
   AI_MONITORING_MESSAGE_TYPES,
 } from 'src/common/constants/message-patterns.constant';
+import { executeWithRetry } from 'src/common/messaging/rabbitmq-consumer-retry.handler';
 
 export interface InsertMessagePayload {
   type: (typeof AI_MONITORING_MESSAGE_TYPES)[keyof typeof AI_MONITORING_MESSAGE_TYPES];
@@ -32,6 +34,7 @@ export class AiMonitoringInsertWorker implements OnModuleInit {
   constructor(
     private readonly aiMonitoringAlertsService: AiMonitoringAlertsService,
     private readonly aiMonitoringMeasurementsService: AiMonitoringMeasurementsService,
+    private readonly configService: ConfigService,
   ) {}
 
   onModuleInit(): void {
@@ -52,10 +55,8 @@ export class AiMonitoringInsertWorker implements OnModuleInit {
       `[INSERT_WORKER] Received message on pattern: ${QUEUE_MESSAGE_PATTERNS.AI_MONITORING_ALERT}`,
     );
     const { siteId, data: alerts } = message;
-    const channel = context.getChannelRef();
-    const originalMsg = context.getMessage();
 
-    try {
+    await executeWithRetry(context, this.configService, this.logger, async () => {
       if (!siteId) {
         throw new InternalServerErrorException('Missing siteId in insert message');
       }
@@ -65,13 +66,7 @@ export class AiMonitoringInsertWorker implements OnModuleInit {
 
       await this.aiMonitoringAlertsService.createBatch(alerts as PushAiAlertDto[], siteId);
       this.logger.log(`Bulk inserted ${alerts.length} alerts for site ${siteId}`);
-      // mark message as acknowledged
-      channel.ack(originalMsg);
-    } catch (error) {
-      this.logger.error(`Failed to bulk insert alerts for site ${siteId}: ${error.message}`);
-      // requeue message
-      channel.nack(originalMsg, false, true);
-    }
+    });
   }
 
   /**
@@ -88,10 +83,8 @@ export class AiMonitoringInsertWorker implements OnModuleInit {
       `[INSERT_WORKER] Received message on pattern: ${QUEUE_MESSAGE_PATTERNS.AI_MONITORING_ALERT_VIDEO}`,
     );
     const { siteId, data: videos } = message;
-    const channel = context.getChannelRef();
-    const originalMsg = context.getMessage();
 
-    try {
+    await executeWithRetry(context, this.configService, this.logger, async () => {
       if (!siteId) {
         throw new InternalServerErrorException('Missing siteId in alert_video message');
       }
@@ -104,11 +97,7 @@ export class AiMonitoringInsertWorker implements OnModuleInit {
 
       await this.aiMonitoringAlertsService.updateAlertsVideo(videos as PushAlertVideoDto[], siteId);
       this.logger.log(`Bulk updated ${videos.length} alert videos for site ${siteId}`);
-      channel.ack(originalMsg);
-    } catch (error) {
-      this.logger.error(`Failed to bulk update alert videos for site ${siteId}: ${error.message}`);
-      channel.nack(originalMsg, false, true); // requeue message
-    }
+    });
   }
 
   /**
@@ -126,10 +115,8 @@ export class AiMonitoringInsertWorker implements OnModuleInit {
     );
 
     const { siteId, data: statuses } = message;
-    const channel = context.getChannelRef();
-    const originalMsg = context.getMessage();
 
-    try {
+    await executeWithRetry(context, this.configService, this.logger, async () => {
       if (!siteId) {
         throw new InternalServerErrorException('Missing siteId in alert_handling_status message');
       }
@@ -144,14 +131,7 @@ export class AiMonitoringInsertWorker implements OnModuleInit {
         siteId,
       );
       this.logger.log(`Bulk updated ${statuses.length} alert statuses for site ${siteId}`);
-      channel.ack(originalMsg);
-    } catch (error) {
-      this.logger.error(
-        `Failed to bulk update alert statuses for site ${siteId}: ${error.message}`,
-      );
-      // requeue message
-      channel.nack(originalMsg, false, true);
-    }
+    });
   }
 
   /**
@@ -168,10 +148,8 @@ export class AiMonitoringInsertWorker implements OnModuleInit {
       `[INSERT_WORKER] Received message on pattern: ${QUEUE_MESSAGE_PATTERNS.AI_MONITORING_MEASUREMENT}`,
     );
     const { siteId, data: measurements } = message;
-    const channel = context.getChannelRef();
-    const originalMsg = context.getMessage();
 
-    try {
+    await executeWithRetry(context, this.configService, this.logger, async () => {
       if (!siteId) {
         throw new InternalServerErrorException('Missing siteId in measurement message');
       }
@@ -185,10 +163,6 @@ export class AiMonitoringInsertWorker implements OnModuleInit {
         measurements as PushAiMonitoringMeasurementDto[],
       );
       this.logger.log(`Bulk inserted ${measurements.length} measurements for site ${siteId}`);
-      channel.ack(originalMsg);
-    } catch (error) {
-      this.logger.error(`Failed to bulk insert measurements for site ${siteId}: ${error.message}`);
-      channel.nack(originalMsg, false, true);
-    }
+    });
   }
 }

@@ -21,7 +21,7 @@ export class VrTrainingPullCronService {
   /**
    * Cron job to emit pull software data message every 5 minutes
    */
-  @Cron(CronExpression.EVERY_30_SECONDS)
+  @Cron(CronExpression.EVERY_MINUTE)
   async handlePullVrTrainingDataCron(): Promise<void> {
     this.logger.log('[CRON] Starting scheduled pull VR Training software data job');
 
