@@ -31,10 +31,13 @@ const DEFAULT_SYNC_WINDOW_MINUTES = 5;
  * Service for pulling measurements from SP Vendor API
  * Groups measurements by category4S and routes to appropriate insert workers
  */
+const SP_PULL_USE_MOCK_ENV = 'SP_PULL_USE_MOCK';
+
 @Injectable()
 export class SpVendorPullService {
   private readonly logger = new Logger(SpVendorPullService.name);
   private readonly pageSize: number;
+  private readonly pullUseMock: boolean;
 
   constructor(
     private readonly sitesService: SitesService,
@@ -43,6 +46,8 @@ export class SpVendorPullService {
     private readonly configService: ConfigService,
   ) {
     this.pageSize = this.configService.get<number>('SP_PULL_PAGE_SIZE', 200);
+    this.pullUseMock =
+      this.configService.get<string>(SP_PULL_USE_MOCK_ENV, 'false').toLowerCase() === 'true';
   }
 
   /**
@@ -76,24 +81,30 @@ export class SpVendorPullService {
         siteId: siteId,
       });
 
-      const { data } = await spVendor.getMeasurements({
-        siteId: siteId,
-        pageNum: 1,
-        pageSize: this.pageSize,
-        startTime,
-        endTime,
-      }, { test: true });
+      const { data } = await spVendor.getMeasurements(
+        {
+          siteId: siteId,
+          pageNum: 1,
+          pageSize: this.pageSize,
+          startTime,
+          endTime,
+        },
+        { test: this.pullUseMock },
+      );
       this.groupAndPublishMeasurements(data, siteId);
 
       let pageNum = data.pageNum + 1;
       while (pageNum <= Math.ceil(data.totalCount / data.pageSize)) {
-        const { data: nextPageData } = await spVendor.getMeasurements({
-          siteId: siteId,
-          pageNum: pageNum,
-          pageSize: this.pageSize,
-          startTime,
-          endTime,
-        }, { test: true });
+        const { data: nextPageData } = await spVendor.getMeasurements(
+          {
+            siteId: siteId,
+            pageNum: pageNum,
+            pageSize: this.pageSize,
+            startTime,
+            endTime,
+          },
+          { test: this.pullUseMock },
+        );
         pageNum++;
         this.groupAndPublishMeasurements(nextPageData, siteId);
       }
@@ -143,24 +154,30 @@ export class SpVendorPullService {
         siteId: siteId,
       });
 
-      const { data } = await spVendor.getAlerts({
-        siteId: siteId,
-        pageNum: 1,
-        pageSize: this.pageSize,
-        startTime,
-        endTime,
-      });
+      const { data } = await spVendor.getAlerts(
+        {
+          siteId: siteId,
+          pageNum: 1,
+          pageSize: this.pageSize,
+          startTime,
+          endTime,
+        },
+        { test: this.pullUseMock },
+      );
       this.groupAndPublishAlerts(data.list, siteId);
 
       let pageNum = 2;
       while (data.list.length === this.pageSize) {
-        const { data: nextPageData } = await spVendor.getAlerts({
-          siteId: siteId,
-          pageNum: pageNum,
-          pageSize: this.pageSize,
-          startTime,
-          endTime,
-        });
+        const { data: nextPageData } = await spVendor.getAlerts(
+          {
+            siteId: siteId,
+            pageNum: pageNum,
+            pageSize: this.pageSize,
+            startTime,
+            endTime,
+          },
+          { test: this.pullUseMock },
+        );
         if (nextPageData.list.length === 0) {
           break;
         }

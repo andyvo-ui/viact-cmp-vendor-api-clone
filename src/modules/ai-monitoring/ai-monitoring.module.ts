@@ -22,6 +22,7 @@ import { OrganizationsModule } from '../organizations/organizations.module';
 import { SitesModule } from '../sites/sites.module';
 import { MessagingModule } from 'src/common/messaging/messaging.module';
 import { SpVendorModule } from 'src/sp-vendor/sp-vendor.module';
+import { AiMonitoringInsertWorker } from './controllers/ai-monitoring.insert.worker';
 
 /**
  * Module for AI Monitoring device data, alerts, and measurements
@@ -51,6 +52,7 @@ import { SpVendorModule } from 'src/sp-vendor/sp-vendor.module';
     AiMonitoringDevicesCmpController,
     AiMonitoringMeasurementsCmpController,
     AiMonitoringPullWorker,
+    AiMonitoringInsertWorker,
   ],
   providers: [
     AiMonitoringDevicesService,

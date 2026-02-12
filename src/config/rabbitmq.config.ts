@@ -56,14 +56,14 @@ export function getRabbitMqTopologyNames(configService: ConfigService): RabbitMq
 
 export function getRabbitMqRetryConfig(configService: ConfigService): RabbitMqRetryConfig {
   return {
-    maxRetryCount: configService.get<number>(
+    maxRetryCount: parseInt(configService.get<string>(
       'RABBITMQ_MAX_RETRY_COUNT',
-      DEFAULT_RABBITMQ_MAX_RETRY_COUNT,
-    ),
-    retryDelayMs: configService.get<number>(
-      'RABBITMQ_RETRY_DELAY_MS',
-      DEFAULT_RABBITMQ_RETRY_DELAY_MS,
-    ),
+      DEFAULT_RABBITMQ_MAX_RETRY_COUNT.toString(),
+    ), 10),
+    retryDelayMs: parseInt(configService.get<string>(
+        'RABBITMQ_RETRY_DELAY_MS',
+        DEFAULT_RABBITMQ_RETRY_DELAY_MS.toString(),
+      ), 10),
     retryHeaderKey: configService.get<string>(
       'RABBITMQ_RETRY_HEADER_KEY',
       DEFAULT_RABBITMQ_RETRY_HEADER_KEY,
