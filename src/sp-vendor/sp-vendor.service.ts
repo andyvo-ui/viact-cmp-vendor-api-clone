@@ -779,9 +779,53 @@ export class SpVendorService {
           // Smart Monitoring Device - online
           new SpVendorMeasurementDto({
             category4S: 'smart-monitoring-device',
-            siteId: 'CIC_SP1',
-            cicSiteId: 1,
-            deviceSn: 'SM-8655078238',
+            siteId: 'XPC',
+            cicSiteId: 1001,
+            deviceSn: 'SM.CIC_SW_005',
+            pushAt: now,
+            measurements: [
+              new SpVendorMeasurementFieldDto({
+                metricType: 'heartRate',
+                dataType: 'number',
+                value: this.generateRandomNumber(60, 100),
+                unit: '/min',
+                observedAt: now,
+              }),
+              new SpVendorMeasurementFieldDto({
+                metricType: 'bodyTemperature',
+                dataType: 'number',
+                value: this.generateRandomNumber(36.0, 38.0, 1),
+                unit: 'Cel',
+                observedAt: now,
+              }),
+              new SpVendorMeasurementFieldDto({
+                metricType: 'onlineStatus',
+                dataType: 'boolean',
+                value: this.generateRandomBoolean(),
+                unit: '',
+                observedAt: now,
+              }),
+            ],
+            additionalMeasurements: [
+              new SpVendorMeasurementFieldDto({
+                metricType: 'bloodOxygen',
+                dataType: 'number',
+                value: this.generateRandomNumber(95, 100),
+                unit: '%',
+                observedAt: now,
+              }),
+            ],
+            additionalProperties: {
+              imageUrl: 'https://example.com/image.jpeg',
+              zoneId: '4390490324',
+              coordinateSystem: 'WGS-84',
+            },
+          }),
+          new SpVendorMeasurementDto({
+            category4S: 'smart-monitoring-device',
+            siteId: 'XPC',
+            cicSiteId: 1001,
+            deviceSn: 'SM.CIC_SW_007',
             pushAt: now,
             measurements: [
               new SpVendorMeasurementFieldDto({
@@ -1004,7 +1048,7 @@ export class SpVendorService {
             },
           }),
         ],
-        totalCount: 7,
+        totalCount: 2,
         pageSize: 10,
         pageNum: 1,
       },

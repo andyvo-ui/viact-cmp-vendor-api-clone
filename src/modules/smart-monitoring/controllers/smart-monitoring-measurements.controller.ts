@@ -54,14 +54,12 @@ export class SmartMonitoringMeasurementsController {
             cicSiteId: 1000000001,
             deviceSn: 'DEV-SN-12345',
             pushTime: '2024-12-04T10:30:00Z',
-            measurement: [
-              {
-                type: 'heartRate',
-                dataType: 'number',
-                value: '150',
-                unit: 'bpm',
-              },
-            ],
+            measurement: {
+              type: 'heartRate',
+              dataType: 'number',
+              value: '150',
+              unit: 'bpm',
+            },
           },
         ],
       },

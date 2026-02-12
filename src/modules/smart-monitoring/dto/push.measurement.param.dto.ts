@@ -1,13 +1,4 @@
-import {
-  IsString,
-  IsOptional,
-  IsNumber,
-  IsNotEmpty,
-  ValidateNested,
-  ValidateIf,
-  IsArray,
-  ArrayMinSize,
-} from 'class-validator';
+import { IsString, IsOptional, IsNumber, IsNotEmpty, ValidateNested, ValidateIf } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
 import { MeasurementDto } from './measurement.dto';
@@ -65,29 +56,19 @@ export class PushMeasurementDto {
   observedAt?: string;
 
   @ApiProperty({
-    description: 'Array of measurement data',
-    type: [MeasurementDto],
-    example: [
-      {
-        type: 'heartRate',
-        dataType: 'number',
-        value: '150',
-        unit: 'bpm',
-      },
-      {
-        type: 'temperature',
-        dataType: 'number',
-        value: '36.8',
-        unit: '℃',
-      },
-    ],
+    description: 'Measurement data object',
+    type: MeasurementDto,
+    example: {
+      type: 'heartRate',
+      dataType: 'number',
+      value: '150',
+      unit: 'bpm',
+    },
   })
-  @IsArray()
-  @ArrayMinSize(1, { message: 'At least one measurement is required' })
-  @ValidateNested({ each: true })
+  @ValidateNested()
   @Type(() => MeasurementDto)
   @IsNotEmpty()
-  measurement: MeasurementDto[];
+  measurement: MeasurementDto;
 
   @ApiProperty({
     description: 'Optional data',

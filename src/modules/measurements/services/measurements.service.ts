@@ -123,14 +123,12 @@ export class MeasurementsService {
               deviceSn: measurement.deviceSn,
               pushTime: measurement.pushAt,
               observedAt: item.observedAt,
-              measurement: [
-                {
-                  type: item.metricType as any,
-                  dataType: item.dataType,
-                  value: String(item.value),
-                  unit: item.unit,
-                },
-              ],
+              measurement: {
+                type: item.metricType,
+                dataType: item.dataType,
+                value: String(item.value),
+                unit: item.unit,
+              },
             }) as SmartMonitoringPushMeasurementDto,
         ),
     );

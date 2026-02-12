@@ -34,8 +34,7 @@ export class SmartMonitoringMeasurementsService {
   /**
    * Batch create measurement records
    * Validates all siteIds, cicSiteIds, and deviceSns exist before processing
-   * Processes multiple measurements sequentially
-   * Flattens measurement arrays so each measurement item becomes a separate record
+   * Processes multiple measurements sequentially, one record per DTO
    */
   async createBatch(
     measurements: PushMeasurementDto[],
@@ -52,23 +51,20 @@ export class SmartMonitoringMeasurementsService {
       measurements.map((dto) => ({ siteId: dto.siteId, cicSiteId: dto.cicSiteId })),
     );
 
-    // Flatten: each measurement item in the measurement array becomes a separate record
     const payloads: Partial<SmartMonitoringDeviceMeasurement>[] = [];
     measurements.forEach((dto, index) => {
-      // Each item in the measurement array becomes a separate database record
-      dto.measurement.forEach((measurementItem) => {
-        payloads.push({
-          siteId: resolvedSites[index].siteId,
-          cicSiteId: resolvedSites[index].cicSiteId,
-          deviceSn: dto.deviceSn,
-          pushTime: new Date(dto.pushTime),
-          observedAt: dto.observedAt ? new Date(dto.observedAt) : null,
-          measurementType: measurementItem.type,
-          dataType: this.normalizeDataType(measurementItem.dataType),
-          value: measurementItem.value,
-          unit: measurementItem.unit,
-          metadata: dto.metadata || null,
-        });
+      const measurementItem = dto.measurement;
+      payloads.push({
+        siteId: resolvedSites[index].siteId,
+        cicSiteId: resolvedSites[index].cicSiteId,
+        deviceSn: dto.deviceSn,
+        pushTime: new Date(dto.pushTime),
+        observedAt: dto.observedAt ? new Date(dto.observedAt) : null,
+        measurementType: measurementItem.type,
+        dataType: this.normalizeDataType(measurementItem.dataType),
+        value: measurementItem.value,
+        unit: measurementItem.unit,
+        metadata: dto.metadata || null,
       });
     });
     return this.measurementModel.bulkCreate(payloads);

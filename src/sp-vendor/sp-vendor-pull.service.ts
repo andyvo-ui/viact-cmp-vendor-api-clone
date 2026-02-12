@@ -82,7 +82,7 @@ export class SpVendorPullService {
         pageSize: this.pageSize,
         startTime,
         endTime,
-      });
+      }, { test: true });
       this.groupAndPublishMeasurements(data, siteId);
 
       let pageNum = data.pageNum + 1;
@@ -93,7 +93,7 @@ export class SpVendorPullService {
           pageSize: this.pageSize,
           startTime,
           endTime,
-        });
+        }, { test: true });
         pageNum++;
         this.groupAndPublishMeasurements(nextPageData, siteId);
       }
