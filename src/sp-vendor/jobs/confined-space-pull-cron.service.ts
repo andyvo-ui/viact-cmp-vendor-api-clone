@@ -21,7 +21,7 @@ export class ConfinedSpacePullCronService {
   /**
    * Cron job to emit pull devices message every 5 minutes
    */
-  @Cron(CronExpression.EVERY_MINUTE)
+  @Cron(CronExpression.EVERY_5_SECONDS)
   async handlePullConfinedSpaceDevicesCron(): Promise<void> {
     this.logger.log('[CRON] Starting scheduled pull Confined Space devices job');
 

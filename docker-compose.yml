@@ -8,58 +8,58 @@ services:
     container_name: viact-cmp-provider
     restart: unless-stopped
     ports:
-      - '3000:3000'
+      - '4000:4000'
     environment:
       - NODE_ENV=development
     env_file:
       - .development.env
-    depends_on:
-      mysql:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
+    # depends_on:
+    #   mysql:
+    #     condition: service_healthy
+    #   redis:
+    #     condition: service_healthy
     networks:
       - viact-network
     volumes:
       - ./logs:/app/logs
 
-  mysql:
-    image: mysql:8.0
-    container_name: viact-mysql
-    restart: unless-stopped
-    ports:
-      - '3306:3306'
-    environment:
-      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-root}
-      MYSQL_DATABASE: ${DB_DATABASE:-viact_cmp}
-    volumes:
-      - mysql-data:/var/lib/mysql
-      - ./init-db:/docker-entrypoint-initdb.d
-    networks:
-      - viact-network
-    healthcheck:
-      test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost', '-u', 'root', '-p${DB_PASSWORD:-root}']
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 30s
+  # mysql:
+  #   image: mysql:8.0
+  #   container_name: viact-mysql
+  #   restart: unless-stopped
+  #   ports:
+  #     - '3306:3306'
+  #   environment:
+  #     MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-root}
+  #     MYSQL_DATABASE: ${DB_DATABASE:-viact_cmp}
+  #   volumes:
+  #     - mysql-data:/var/lib/mysql
+  #     - ./init-db:/docker-entrypoint-initdb.d
+  #   networks:
+  #     - viact-network
+  #   healthcheck:
+  #     test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost', '-u', 'root', '-p${DB_PASSWORD:-root}']
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 5
+  #     start_period: 30s
 
-  redis:
-    image: redis:7-alpine
-    container_name: viact-redis
-    restart: unless-stopped
-    ports:
-      - '6379:6379'
-    command: redis-server --appendonly yes
-    volumes:
-      - redis-data:/data
-    networks:
-      - viact-network
-    healthcheck:
-      test: ['CMD', 'redis-cli', 'ping']
-      interval: 10s
-      timeout: 3s
-      retries: 5
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: viact-redis
+  #   restart: unless-stopped
+  #   ports:
+  #     - '6379:6379'
+  #   command: redis-server --appendonly yes
+  #   volumes:
+  #     - redis-data:/data
+  #   networks:
+  #     - viact-network
+  #   healthcheck:
+  #     test: ['CMD', 'redis-cli', 'ping']
+  #     interval: 10s
+  #     timeout: 3s
+  #     retries: 5
 
 networks:
   viact-network:

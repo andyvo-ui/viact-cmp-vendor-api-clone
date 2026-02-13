@@ -47,6 +47,20 @@ export class UnifiedDevicesService {
   }
 
   /**
+   * Find multiple Unified devices by their deviceSn.
+   * This is used by cross-module aggregations such as CMP 3D map devices API.
+   */
+  async findManyByDeviceSn(deviceSnList: string[]): Promise<UnifiedDevice[]> {
+    if (!Array.isArray(deviceSnList) || deviceSnList.length === 0) {
+      return [];
+    }
+
+    return this.unifiedDeviceModel.findAll({
+      where: { deviceSn: deviceSnList },
+    });
+  }
+
+  /**
    * Query devices with site-based filtering and pagination
    * Filters by user's siteId or cicSiteId
    */

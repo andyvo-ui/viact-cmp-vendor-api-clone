@@ -3,9 +3,20 @@ import { SequelizeModule } from '@nestjs/sequelize';
 import { DevicesController } from './controllers/devices.controller';
 import { DevicesInsertWorker } from './controllers/devices.insert.worker';
 import { UnifiedDevicesCmpController } from './controllers/unified-devices.cmp.controller';
+import { MapDevicesCmpController } from './controllers/devices.cmp.controller';
 import { DevicesService } from './services/devices.service';
 import { UnifiedDevicesService } from './services/unified-devices.service';
+import { MapDevicesService } from './services/map-devices.service';
 import { UnifiedDevice } from 'src/database/models/unified-device.model';
+import { DeviceLatestMeasurement } from 'src/database/models/device-latest-measurement.model';
+import { SmartMonitoringDevice } from 'src/database/models/smart-monitoring-device.model';
+import { AiMonitoringDevice } from 'src/database/models/ai-monitoring-device.model';
+import { ConfinedSpaceDevice } from 'src/database/models/confined-space-device.model';
+import { LockKeyDevice } from 'src/database/models/lock-key-device.model';
+import { ScaffoldCouplerDevice } from 'src/database/models/scaffold-coupler-device.model';
+import { TowerCraneDevice } from 'src/database/models/tower-crane-device.model';
+import { MobilePlantDevice } from 'src/database/models/mobile-plant-device.model';
+import { MewpDevice } from 'src/database/models/mewp-device.model';
 import { AiMonitoringModule } from '../ai-monitoring/ai-monitoring.module';
 import { ConfinedSpaceMonitoringModule } from '../confined-space-monitoring/confined-space-monitoring.module';
 import { LockKeySystemModule } from '../lock-key-system/lock-key-system.module';
@@ -26,7 +37,18 @@ import { HttpModule } from '@nestjs/axios';
  */
 @Module({
   imports: [
-    SequelizeModule.forFeature([UnifiedDevice]),
+    SequelizeModule.forFeature([
+      UnifiedDevice,
+      DeviceLatestMeasurement,
+      SmartMonitoringDevice,
+      AiMonitoringDevice,
+      ConfinedSpaceDevice,
+      LockKeyDevice,
+      ScaffoldCouplerDevice,
+      TowerCraneDevice,
+      MobilePlantDevice,
+      MewpDevice,
+    ]),
     AiMonitoringModule,
     ConfinedSpaceMonitoringModule,
     LockKeySystemModule,
@@ -41,9 +63,14 @@ import { HttpModule } from '@nestjs/axios';
     SitesModule,
     HttpModule,
   ],
-  controllers: [DevicesController, DevicesInsertWorker, UnifiedDevicesCmpController],
-  providers: [DevicesService, UnifiedDevicesService],
+  controllers: [
+    DevicesController,
+    DevicesInsertWorker,
+    UnifiedDevicesCmpController,
+    MapDevicesCmpController,
+  ],
+  providers: [DevicesService, UnifiedDevicesService, MapDevicesService],
   exports: [DevicesService],
 })
-export class DevicesModule {}
+export class DevicesModule { }
 

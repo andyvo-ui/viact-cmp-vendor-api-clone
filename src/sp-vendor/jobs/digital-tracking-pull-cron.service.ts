@@ -21,7 +21,7 @@ export class DigitalTrackingPullCronService {
   /**
    * Cron job to emit pull software data message every 5 minutes
    */
-  @Cron(CronExpression.EVERY_MINUTE)
+  @Cron(CronExpression.EVERY_5_SECONDS)
   async handlePullDigitalTrackingDataCron(): Promise<void> {
     this.logger.log('[CRON] Starting scheduled pull Digital Tracking software data job');
 

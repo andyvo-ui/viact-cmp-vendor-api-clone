@@ -23,7 +23,7 @@ export class SmartMonitoringPullCronService {
   /**
    * Cron job to emit pull devices message every 5 minutes
    */
-  @Cron(CronExpression.EVERY_MINUTE)
+  @Cron(CronExpression.EVERY_5_SECONDS)
   async handlePullSmartMonitoringDevicesCron(): Promise<void> {
     this.logger.log('[CRON] Starting scheduled pull Smart Monitoring devices job');
 

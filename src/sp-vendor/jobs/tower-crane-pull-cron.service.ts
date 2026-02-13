@@ -21,7 +21,7 @@ export class TowerCranePullCronService {
   /**
    * Cron job to emit pull devices message every 5 minutes
    */
-  @Cron(CronExpression.EVERY_MINUTE)
+  @Cron(CronExpression.EVERY_5_SECONDS)
   async handlePullTowerCraneDevicesCron(): Promise<void> {
     this.logger.log('[CRON] Starting scheduled pull Tower Crane devices job');
 

@@ -144,6 +144,20 @@ export class SmartMonitoringDevicesService {
   }
 
   /**
+   * Find multiple Smart Monitoring devices by their deviceSn.
+   * This is used by cross-module aggregations such as CMP 3D map devices API.
+   */
+  async findManyByDeviceSn(deviceSnList: string[]): Promise<SmartMonitoringDevice[]> {
+    if (!Array.isArray(deviceSnList) || deviceSnList.length === 0) {
+      return [];
+    }
+
+    return this.smartMonitoringDeviceModel.findAll({
+      where: { deviceSn: deviceSnList },
+    });
+  }
+
+  /**
    * Find device by ID
    */
   async findOne(id: number): Promise<SmartMonitoringDevice> {
