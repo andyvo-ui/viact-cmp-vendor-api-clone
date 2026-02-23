@@ -45,4 +45,26 @@ export async function cleanupE2eData(app: INestApplication): Promise<void> {
       replacements: [`${E2E_PREFIX}%`],
     });
   }
+
+  const [epermitTables] = (await sequelize.query(
+    `SELECT TABLE_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = ? AND COLUMN_NAME = 'epermitId'`,
+    { replacements: [dbName] },
+  )) as [{ TABLE_NAME: string }[], unknown];
+  for (const r of epermitTables ?? []) {
+    const table = r.TABLE_NAME;
+    await sequelize.query(`DELETE FROM \`${table}\` WHERE epermitId LIKE ?`, {
+      replacements: [`${E2E_PREFIX}%`],
+    });
+  }
+
+  const [trainingIdTables] = (await sequelize.query(
+    `SELECT TABLE_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = ? AND COLUMN_NAME = 'trainingId'`,
+    { replacements: [dbName] },
+  )) as [{ TABLE_NAME: string }[], unknown];
+  for (const r of trainingIdTables ?? []) {
+    const table = r.TABLE_NAME;
+    await sequelize.query(`DELETE FROM \`${table}\` WHERE trainingId LIKE ?`, {
+      replacements: [`${E2E_PREFIX}%`],
+    });
+  }
 }
