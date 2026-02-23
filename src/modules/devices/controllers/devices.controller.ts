@@ -2,6 +2,7 @@ import { Controller, Post, Put, Delete, Body, Param, HttpStatus, ParseArrayPipe,
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody, ApiParam } from '@nestjs/swagger';
 import { DevicesService } from '../services/devices.service';
 import { PushDeviceDto } from '../dto/push-device.dto';
+import { UpdateDeviceDto } from '../dto/update-device.dto';
 import { OAuth2Guard } from 'src/auth/guards/oauth2.guard';
 import { AuthUser } from 'src/common/decorators/auth-user.decorator';
 import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
@@ -126,12 +127,12 @@ export class DevicesController {
     description: 'Device not found',
   })
   @ApiBody({
-    type: PushDeviceDto,
+    type: UpdateDeviceDto,
     examples: deviceUpdateExamples,
   })
   async updateDevice(
     @Param('deviceSn') deviceSn: string,
-    @Body() device: PushDeviceDto,
+    @Body() device: UpdateDeviceDto,
     @AuthUser() user: AuthUserType,
   ) {
     await this.devicesService.updateDevice(deviceSn, device, user.siteId);

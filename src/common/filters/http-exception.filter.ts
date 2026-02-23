@@ -10,6 +10,16 @@ import { Response } from 'express';
 import { RESPONSE_CODES, RESPONSE_MESSAGES } from '../constants/response-codes.constant';
 import * as Sentry from '@sentry/node';
 
+function isPayloadTooLargeError(exception: unknown): boolean {
+  if (exception instanceof Error && 'status' in exception) {
+    return (exception as Error & { status: number }).status === HttpStatus.PAYLOAD_TOO_LARGE;
+  }
+  if (typeof exception === 'object' && exception !== null && 'type' in exception) {
+    return (exception as { type: string }).type === 'entity.too.large';
+  }
+  return false;
+}
+
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(HttpExceptionFilter.name);
@@ -37,6 +47,10 @@ export class HttpExceptionFilter implements ExceptionFilter {
         msg = Array.isArray(message) ? message.join(', ') : message;
         code = RESPONSE_CODES.INVALID_PARAMETERS;
       }
+    } else if (isPayloadTooLargeError(exception)) {
+      status = HttpStatus.PAYLOAD_TOO_LARGE;
+      code = RESPONSE_CODES.PAYLOAD_TOO_LARGE;
+      msg = RESPONSE_MESSAGES[RESPONSE_CODES.PAYLOAD_TOO_LARGE];
     } else if (exception instanceof Error) {
       msg = exception.message;
     }

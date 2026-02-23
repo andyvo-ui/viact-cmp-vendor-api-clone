@@ -63,8 +63,8 @@ export class UnifiedAlertsController {
         alertIds: {
           type: 'array',
           items: { type: 'string' },
-          example: ['smart-monitoring-device-123', 'ai-monitoring-456'],
-          description: 'List of alertIds in format {category4S}-{id}',
+          example: ['SM.alert-011', 'TC.alert-002'],
+          description: 'List of cmpAlertIds in format {prefix}.{alertId} (e.g. SM.alert-011, TC.alert-002)',
         },
       },
     },
@@ -183,7 +183,6 @@ export class UnifiedAlertsController {
       updateDto,
       user.siteId,
       user.cicSiteId,
-      updateDto.category4S,
     );
     return {
       code: 10000,
@@ -195,7 +194,7 @@ export class UnifiedAlertsController {
   @ApiOperation({
     summary: 'Update alert media data',
     description:
-      'Update alert media data via cmp alert id (format: {category4S}-{id}). The cmp alert id is returned from the POST /api/v1/alerts endpoint.',
+      'Update alert media data via cmp alert id (format: {prefix}.{alertId}, e.g. SM.alert-011). The cmp alert id is returned from the POST /api/v1/alerts endpoint.',
   })
   @ApiBody({
     type: [UpdateAlertMediaDto],
@@ -204,7 +203,7 @@ export class UnifiedAlertsController {
         summary: 'Update alert media',
         value: [
           {
-            alertId: 'smart-monitoring-device-123',
+            alertId: 'SM.alert-011',
             pushTime: '2025-01-01T19:00:02+08:00',
             videoUrl: 'https://example.com/videos/alert-123.mp4',
           },

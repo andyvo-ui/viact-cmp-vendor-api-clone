@@ -1,6 +1,10 @@
 import { Injectable, BadRequestException, Logger, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
-import { CATEGORY_4S } from 'src/common/constants/category4s.constant';
+import {
+  CATEGORY_4S,
+  getCategory4SFromCmpPrefix,
+  getCmpPrefixFromCategory4S,
+} from 'src/common/constants/category4s.constant';
 import { PushAlertDto } from 'src/common/dto/push-alert.dto';
 import { UpdateAlertDto } from 'src/common/dto/update-alert.dto';
 import { SpVendorUpdateAlertDto } from 'src/sp-vendor/dto/sp-vendor-alert.dto';
@@ -91,7 +95,7 @@ export class UnifiedAlertsService {
   /**
    * Push alerts from SP vendor payload
    * Routes to appropriate service based on category4S
-   * Returns list of alertIds in format {category4S}-{id}
+   * Returns list of cmpAlertIds in format {prefix}.{alertId} (e.g. SM.alert-011, TC.alert-002)
    */
   async pushAlerts(alerts: PushAlertDto[]): Promise<string[]> {
     if (!Array.isArray(alerts) || alerts.length === 0) {
@@ -202,11 +206,14 @@ export class UnifiedAlertsService {
 
     const results = await Promise.all(promises);
 
-    // Format alertIds as {category4S}-{id}
     const alertIds: string[] = [];
     for (const result of results) {
+      const prefix = getCmpPrefixFromCategory4S(result.category);
+      if (!prefix) {
+        throw new BadRequestException(`No CMP prefix for category4S: ${result.category}`);
+      }
       for (const alert of result.createdAlerts) {
-        alertIds.push(`${result.category}-${alert.alertId}`);
+        alertIds.push(`${prefix}.${alert.alertId}`);
       }
     }
 
@@ -602,21 +609,21 @@ export class UnifiedAlertsService {
     const dtos: PushOtherAlertDto[] = alerts.map((alert) => {
       const metadata: AlertMetadataDto | undefined = alert.additionalProperties
         ? {
-            notifyRecipient: alert.additionalProperties.notifyRecipient
-              ? {
-                  StaffID: alert.additionalProperties.notifyRecipient.StaffID,
-                  name: alert.additionalProperties.notifyRecipient.name,
-                  phone: alert.additionalProperties.notifyRecipient.phone,
-                }
-              : undefined,
-            triggerPersonnel: alert.additionalProperties.triggerPersonnel
-              ? {
-                  id: alert.additionalProperties.triggerPersonnel.id,
-                  name: alert.additionalProperties.triggerPersonnel.name,
-                }
-              : undefined,
-            imageUrl: alert.additionalProperties.imageUrl,
-          }
+          notifyRecipient: alert.additionalProperties.notifyRecipient
+            ? {
+              StaffID: alert.additionalProperties.notifyRecipient.StaffID,
+              name: alert.additionalProperties.notifyRecipient.name,
+              phone: alert.additionalProperties.notifyRecipient.phone,
+            }
+            : undefined,
+          triggerPersonnel: alert.additionalProperties.triggerPersonnel
+            ? {
+              id: alert.additionalProperties.triggerPersonnel.id,
+              name: alert.additionalProperties.triggerPersonnel.name,
+            }
+            : undefined,
+          imageUrl: alert.additionalProperties.imageUrl,
+        }
         : undefined;
 
       return {
@@ -654,14 +661,14 @@ export class UnifiedAlertsService {
         return this.lockKeyAlertModel;
       case CATEGORY_4S.SCAFFOLD_COUPLER:
         return this.scaffoldCouplerAlertModel;
-      case CATEGORY_4S.E_PERMIT:
-        return this.ePermitAlertModel;
       case CATEGORY_4S.MOBILE_PLANT_OPERATION:
         return this.mobilePlantAlertModel;
       case CATEGORY_4S.TOWER_CRANE:
         return this.towerCraneAlertModel;
       case CATEGORY_4S.MEWP:
         return this.mewpAlertModel;
+      case CATEGORY_4S.E_PERMIT:
+          return this.ePermitAlertModel;
       case CATEGORY_4S.DIGITALISED_TRACKING_SYSTEM:
         return this.digitalTrackingAlertModel;
       case CATEGORY_4S.OTHERS:
@@ -807,18 +814,21 @@ export class UnifiedAlertsService {
    * Validates user has permission (siteId/cicSiteId match)
    */
   async updateAlert(
-    alertId: string,
+    cmpAlertId: string,
     updateDto: UpdateAlertDto,
     userSiteId?: string,
     userCicSiteId?: number,
-    category4S?: string,
   ): Promise<void> {
     if (!userSiteId && !userCicSiteId) {
       throw new BadRequestException('User must have siteId or cicSiteId to update alerts');
     }
 
+    const id = cmpAlertId.includes('.')
+      ? this.parseCmpAlertId(cmpAlertId).id
+      : cmpAlertId;
+
     // Build where clause for search
-    const where: any = { alertId };
+    const where: any = { alertId: id };
     if (userSiteId) {
       where.siteId = userSiteId;
     } else if (userCicSiteId) {
@@ -826,7 +836,7 @@ export class UnifiedAlertsService {
     }
 
     // Determine which model to use first based on category4S
-    const model = this.getModelForCategory4S(category4S);
+    const model = this.getModelForCategory4S(updateDto.category4S);
     let foundAlert: any = null;
 
     // If category4S is provided, search that model first
@@ -967,23 +977,28 @@ export class UnifiedAlertsService {
   }
 
   /**
-   * Parse cmp alert id format {category4S}-{id} and return category4S and id
+   * Parse cmp alert id format {prefix}.{alertId} (e.g. SM.alert-011, TC.alert-002)
+   * Maps prefix to category4S and returns category4S and alertId
    */
-  private parseCmpAlertId(cmpAlertId: string): { category4S: string; id: number } {
-    const parts = cmpAlertId.split('-');
-    if (parts.length < 2) {
-      throw new BadRequestException(
-        `Invalid cmpAlertId format: ${cmpAlertId}. Expected format: {category4S}-{id}`,
-      );
+  private parseCmpAlertId(cmpAlertId: string): { category4S: string; id: string } {
+    try {
+      const dotIndex = cmpAlertId.indexOf('.');
+      if (dotIndex <= 0 || dotIndex === cmpAlertId.length - 1) {
+        throw new BadRequestException(
+          `Invalid cmpAlertId format: ${cmpAlertId}. Expected format: {prefix}.{alertId} (e.g. SM.alert-011)`,
+        );
+      }
+      const prefix = cmpAlertId.slice(0, dotIndex);
+      const id = cmpAlertId.slice(dotIndex + 1);
+      const category4S = getCategory4SFromCmpPrefix(prefix);
+      if (!category4S) {
+        throw new BadRequestException(`Unknown CMP prefix in cmpAlertId: ${prefix}`);
+      }
+      return { category4S, id };
+    } catch (error) {
+      this.logger.error(`Invalid cmpAlertId format: ${cmpAlertId}. Expected format: {prefix}.{alertId} (e.g. SM.alert-011)`, error.message);
     }
-
-    const id = parseInt(parts[parts.length - 1], 10);
-    if (isNaN(id)) {
-      throw new BadRequestException(`Invalid id in cmpAlertId: ${cmpAlertId}. ID must be a number`);
-    }
-
-    const category4S = parts.slice(0, -1).join('-');
-    return { category4S, id };
+    return { category4S: null, id: cmpAlertId };
   }
 
   /**

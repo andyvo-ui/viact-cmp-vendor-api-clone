@@ -2,6 +2,7 @@ import { Injectable, BadRequestException, Logger, NotFoundException } from '@nes
 import { Model } from 'sequelize';
 import { CATEGORY_4S } from 'src/common/constants/category4s.constant';
 import { PushDeviceDto } from '../dto/push-device.dto';
+import { UpdateDeviceDto } from '../dto/update-device.dto';
 import { AiMonitoringDevicesService } from '../../ai-monitoring/services/ai-monitoring-devices.service';
 import { ConfinedSpaceDevicesService } from '../../confined-space-monitoring/services/confined-space-devices.service';
 import { LockKeyDevicesService } from '../../lock-key-system/services/lock-key-devices.service';
@@ -345,7 +346,7 @@ export class DevicesService {
    */
   async updateDevice(
     deviceSn: string,
-    device: PushDeviceDto,
+    device: UpdateDeviceDto,
     userSiteId: string,
     userCicSiteId?: number,
   ): Promise<void> {
@@ -354,7 +355,7 @@ export class DevicesService {
     }
 
     // Ensure deviceSn in body matches path parameter
-    if (device.deviceProperties && device.deviceProperties.deviceSn !== deviceSn) {
+    if (device.deviceProperties && device.deviceProperties.deviceSn && device.deviceProperties.deviceSn !== deviceSn) {
       throw new BadRequestException('deviceSn in path must match deviceSn in request body');
     }
 
@@ -369,8 +370,8 @@ export class DevicesService {
       device.cicSiteId = userCicSiteId;
     }
 
-    // Use existing push logic which handles upsert
-    return this.pushDevices([device]);
+    // Use existing push logic which handles upsert (device shape is compatible after deviceSn/siteId set)
+    return this.pushDevices([device as PushDeviceDto]);
   }
 
   /**

@@ -176,7 +176,6 @@ export class UpdateAlertDto {
   @IsIn(CATEGORY_4S_VALUES, {
     message: `category4S must be one of: ${CATEGORY_4S_VALUES.join(', ')}`,
   })
-  @IsOptional()
   category4S: string;
 
   @ApiPropertyOptional({

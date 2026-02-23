@@ -75,7 +75,7 @@ export class PushDeviceDto {
   })
   @IsNumber()
   @IsOptional()
-  @ValidateIf((o) => !o.siteId)
+  @ValidateIf((o) => !o.siteId || o.cicSiteId !== undefined)
   cicSiteId?: number;
 
   @ApiPropertyOptional({

@@ -57,3 +57,42 @@ export type Category4SIotDeviceType =
 export type Category4SSoftwareType =
   (typeof CATEGORY_4S_SOFTWARE)[keyof typeof CATEGORY_4S_SOFTWARE];
 
+/**
+ * CMP alert ID prefix per category 4S (e.g. SM.alert-011, TC.alert-002)
+ */
+export const CATEGORY_4S_TO_CMP_PREFIX: Record<string, string> = {
+  [CATEGORY_4S.AI_MONITORING]: 'AM',
+  [CATEGORY_4S.SMART_MONITORING_DEVICE]: 'SM',
+  [CATEGORY_4S.TOWER_CRANE]: 'TC',
+  [CATEGORY_4S.MOBILE_PLANT_OPERATION]: 'MP',
+  [CATEGORY_4S.CONFINED_SPACE]: 'CS',
+  [CATEGORY_4S.LOCK_KEY]: 'LK',
+  [CATEGORY_4S.SCAFFOLD_COUPLER]: 'SC',
+  [CATEGORY_4S.MEWP]: 'MW',
+  [CATEGORY_4S.OTHERS]: 'OT',
+  [CATEGORY_4S.DIGITALISED_TRACKING_SYSTEM]: 'DT',
+  [CATEGORY_4S.E_PERMIT]: 'EP',
+  [CATEGORY_4S.VR_TRAINING]: 'VR',
+} as const;
+
+/**
+ * Map CMP prefix to category 4S (reverse of CATEGORY_4S_TO_CMP_PREFIX)
+ */
+export const CMP_PREFIX_TO_CATEGORY_4S: Record<string, string> = Object.fromEntries(
+  Object.entries(CATEGORY_4S_TO_CMP_PREFIX).map(([cat, prefix]) => [prefix, cat]),
+);
+
+/**
+ * Get category4S from CMP alert ID prefix (e.g. 'SM' -> 'smart-monitoring-device')
+ */
+export function getCategory4SFromCmpPrefix(prefix: string): string | undefined {
+  return CMP_PREFIX_TO_CATEGORY_4S[prefix];
+}
+
+/**
+ * Get CMP prefix from category4S (e.g. 'smart-monitoring-device' -> 'SM')
+ */
+export function getCmpPrefixFromCategory4S(category4S: string): string | undefined {
+  return CATEGORY_4S_TO_CMP_PREFIX[category4S];
+}
+
