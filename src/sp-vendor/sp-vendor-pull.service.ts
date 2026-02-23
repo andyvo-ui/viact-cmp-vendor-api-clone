@@ -279,7 +279,6 @@ export class SpVendorPullService {
       );
       return;
     }
-
     this.messageBroker.publish(queuePattern, {
       type: 'measurement',
       data: transformedMeasurements,

@@ -21,7 +21,7 @@ export class ScaffoldCouplerPullCronService {
   /**
    * Cron job to emit pull devices message every 5 minutes
    */
-  @Cron(CronExpression.EVERY_5_SECONDS)
+  @Cron(CronExpression.EVERY_5_MINUTES)
   async handlePullScaffoldCouplerDevicesCron(): Promise<void> {
     this.logger.log('[CRON] Starting scheduled pull Scaffold Coupler devices job');
 

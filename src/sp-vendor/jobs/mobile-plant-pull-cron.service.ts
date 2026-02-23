@@ -21,7 +21,7 @@ export class MobilePlantPullCronService {
   /**
    * Cron job to emit pull devices message every 5 minutes
    */
-  @Cron(CronExpression.EVERY_5_SECONDS)
+  @Cron(CronExpression.EVERY_5_MINUTES)
   async handlePullMobilePlantDevicesCron(): Promise<void> {
     this.logger.log('[CRON] Starting scheduled pull Mobile Plant devices job');
 
