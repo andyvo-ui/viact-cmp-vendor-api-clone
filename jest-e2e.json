@@ -1,0 +1,42 @@
+{
+  "moduleFileExtensions": [
+      "js",
+      "json",
+      "ts"
+  ],
+  "rootDir": ".",
+  "testEnvironment": "node",
+  "testRegex": "test/e2e/.*\\.e2e-spec\\.ts$",
+  "transform": {
+      "^.+\\.(t|j)s$": [
+          "ts-jest",
+          {
+              "tsconfig": {
+                  "module": "commonjs",
+                  "moduleResolution": "node",
+                  "esModuleInterop": true,
+                  "resolvePackageJsonExports": false,
+                  "baseUrl": ".",
+                  "paths": {
+                      "src/*": [
+                          "src/*"
+                      ]
+                  }
+              }
+          }
+      ]
+  },
+  "moduleNameMapper": {
+      "^src/(.*)$": "<rootDir>/src/$1"
+  },
+  "testTimeout": 30000,
+  "setupFilesAfterEnv": ["<rootDir>/test/e2e/setup-e2e.ts"],
+  "reporters": ["default"],
+  "collectCoverageFrom": [
+    "src/**/*.(t|j)s",
+    "!src/**/*.spec.(t|j)s",
+    "!src/main.ts"
+  ],
+  "coverageDirectory": "./reports/coverage-e2e",
+  "coverageReporters": ["text", "text-summary", "html", "lcov"]
+}
