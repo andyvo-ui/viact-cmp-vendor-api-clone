@@ -3,7 +3,7 @@ import {
   Post,
   Body,
   HttpStatus,
-  BadRequestException,
+  HttpException,
   InternalServerErrorException,
 } from '@nestjs/common';
 import {
@@ -83,11 +83,15 @@ export class AuthController {
       return data;
     } catch (error) {
       if (error instanceof AxiosError) {
-        if (error.response?.status === 400 || error.response?.status === 401) {
-          throw new BadRequestException(
-            error.response?.data?.message || 'Invalid client credentials',
-          );
+        const status = error.response?.status;
+        const data = error.response?.data;
+        const message =
+          data?.message || data?.error || error.message || 'UMS request failed';
+
+        if (status) {
+          throw new HttpException(message, status);
         }
+
         throw new InternalServerErrorException(
           `Failed to communicate with UMS API: ${error.message}`,
         );
