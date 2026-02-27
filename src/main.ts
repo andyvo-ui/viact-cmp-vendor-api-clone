@@ -90,6 +90,32 @@ async function bootstrap() {
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
+
+  // Hide all tags and their paths that contain 'CMP'
+  // Collect CMP tag names by scanning all operations (NestJS may not populate top-level document.tags)
+  const cmpTags = new Set<string>();
+  for (const pathItem of Object.values(document.paths)) {
+    for (const operation of Object.values(pathItem as Record<string, { tags?: string[] }>)) {
+      for (const tag of operation.tags ?? []) {
+        if (tag.includes('CMP')) {
+          cmpTags.add(tag);
+        }
+      }
+    }
+  }
+  document.tags = (document.tags ?? []).filter((tag) => !cmpTags.has(tag.name));
+  for (const path of Object.keys(document.paths)) {
+    for (const method of Object.keys(document.paths[path])) {
+      const operation = (document.paths[path] as Record<string, { tags?: string[] }>)[method];
+      if (operation.tags?.every((tag) => cmpTags.has(tag))) {
+        delete document.paths[path][method as keyof (typeof document.paths)[typeof path]];
+      }
+    }
+    if (Object.keys(document.paths[path]).length === 0) {
+      delete document.paths[path];
+    }
+  }
+
   SwaggerModule.setup(`${apiPrefix}/swagger-docs`, app, document);
 
   // Enable CORS
