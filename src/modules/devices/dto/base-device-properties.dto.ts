@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsOptional, IsNumber, IsInt } from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional, IsNumber, IsInt, IsUrl } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { LocationType } from 'src/modules/confined-space-monitoring/enums/location-type.enum';
 
@@ -71,6 +71,12 @@ export class AdditionalPropertiesDto {
   })
   @IsString()
   @IsOptional()
+  @IsUrl(
+    {
+      require_tld: false,
+    },
+    { message: 'streamUrl must be a valid URL' },
+  )
   streamUrl?: string;
 
   @ApiPropertyOptional({
@@ -87,6 +93,12 @@ export class AdditionalPropertiesDto {
   })
   @IsString()
   @IsOptional()
+  @IsUrl(
+    {
+      require_tld: false,
+    },
+    { message: 'locationUrl must be a valid URL' },
+  )
   locationUrl?: string;
 
   @ApiPropertyOptional({

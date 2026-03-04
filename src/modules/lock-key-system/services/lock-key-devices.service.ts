@@ -27,16 +27,15 @@ export class LockKeyDevicesService {
 
   /**
    * Validate location metadata based on locationType
-   * - locationType 1 (GPS): longitude and latitude are required
-   * - locationType 2 (Floor Plan): planX and planY are required
+   * - If metadata is provided and locationType is 1 (GPS): longitude and latitude are required
+   * - If metadata is provided and locationType is 2 (Floor Plan): planX and planY are required
+   * - If metadata is not provided, the device is still accepted (location is optional)
    */
   private validateLocationMetadata(dto: UpsertDeviceDto): void {
     const { locationType, metadata, deviceSn } = dto;
 
     if (!metadata) {
-      throw new BadRequestException(
-        `Device ${deviceSn}: metadata is required for location information`,
-      );
+      return;
     }
 
     if (locationType === LocationType.GPS) {

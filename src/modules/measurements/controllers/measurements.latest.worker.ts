@@ -7,6 +7,7 @@ import {
   LatestMeasurementPayload,
 } from '../services/latest-measurements.service';
 import { executeWithRetry } from 'src/common/messaging/rabbitmq-consumer-retry.handler';
+import { MessagePatternIfEnabled } from 'src/common/decorators/message-pattern-enabled.decorator';
 
 interface UpdateDeviceLatestMeasurementsPayload {
   type: string;
@@ -27,7 +28,7 @@ export class MeasurementsLatestWorker implements OnModuleInit {
     this.logger.log('Measurements Latest Worker Controller initialized');
   }
 
-  @MessagePattern(QUEUE_MESSAGE_PATTERNS.UPDATE_DEVICE_LATEST_MEASUREMENTS)
+  @MessagePatternIfEnabled(QUEUE_MESSAGE_PATTERNS.UPDATE_DEVICE_LATEST_MEASUREMENTS)
   async handleUpdateLatestMeasurements(
     @Payload() message: UpdateDeviceLatestMeasurementsPayload,
     @Ctx() context: RmqContext,

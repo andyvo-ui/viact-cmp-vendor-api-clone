@@ -5,8 +5,9 @@ import {
   Logger,
   OnModuleInit,
 } from '@nestjs/common';
-import { MessagePattern, Payload, Ctx, RmqContext } from '@nestjs/microservices';
+import { Payload, Ctx, RmqContext } from '@nestjs/microservices';
 import { QUEUE_MESSAGE_PATTERNS } from 'src/common/constants/message-patterns.constant';
+import { MessagePatternIfEnabled } from 'src/common/decorators/message-pattern-enabled.decorator';
 import { SpVendorPullService } from './sp-vendor-pull.service';
 
 interface PullMeasurementPayload {
@@ -40,7 +41,7 @@ export class SpVendorPullWorker implements OnModuleInit {
    * Handle pull measurement messages
    * Pattern: sp_vendor.pull.measurement
    */
-  @MessagePattern(QUEUE_MESSAGE_PATTERNS.SP_VENDOR_PULL_MEASUREMENT)
+  @MessagePatternIfEnabled(QUEUE_MESSAGE_PATTERNS.SP_VENDOR_PULL_MEASUREMENT)
   async handlePullMeasurements(
     @Payload() message: PullMeasurementPayload,
     @Ctx() context: RmqContext,
@@ -69,7 +70,7 @@ export class SpVendorPullWorker implements OnModuleInit {
    * Handle pull alert messages
    * Pattern: sp_vendor.pull.alert
    */
-  @MessagePattern(QUEUE_MESSAGE_PATTERNS.SP_VENDOR_PULL_ALERT)
+  @MessagePatternIfEnabled(QUEUE_MESSAGE_PATTERNS.SP_VENDOR_PULL_ALERT)
   async handlePullAlerts(
     @Payload() message: PullAlertPayload,
     @Ctx() context: RmqContext,

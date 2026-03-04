@@ -1,4 +1,16 @@
-import { Controller, Post, Put, Delete, Body, Param, HttpStatus, ParseArrayPipe, UseGuards, Patch } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  HttpStatus,
+  ParseArrayPipe,
+  UseGuards,
+  Patch,
+  BadRequestException,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody, ApiParam } from '@nestjs/swagger';
 import { DevicesService } from '../services/devices.service';
 import { PushDeviceDto } from '../dto/push-device.dto';
@@ -59,10 +71,27 @@ export class DevicesController {
     devices: PushDeviceDto[],
     @AuthUser() user: AuthUserType,
   ) {
-    // update all cicSiteId and siteId of each device by authorized user's site
+    const userSiteId = user.siteId;
+    const userCicSiteId = user.cicSiteId;
+
+    // Validate that provided siteId / cicSiteId (if any) match authorized user's site
     devices.forEach((device) => {
-      device.cicSiteId = user.cicSiteId;
-      device.siteId = user.siteId;
+      if (device.siteId && userSiteId && device.siteId !== userSiteId) {
+        throw new BadRequestException('siteId does not match authorized site');
+      }
+      if (
+        typeof device.cicSiteId === 'number' &&
+        typeof userCicSiteId === 'number' &&
+        device.cicSiteId !== userCicSiteId
+      ) {
+        throw new BadRequestException('cicSiteId does not match authorized site');
+      }
+    });
+
+    // Override site information with authorized user's site to prevent cross-site writes
+    devices.forEach((device) => {
+      device.cicSiteId = userCicSiteId;
+      device.siteId = userSiteId;
     });
 
     await this.devicesService.pushDevices(devices);

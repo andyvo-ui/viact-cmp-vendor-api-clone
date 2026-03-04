@@ -1,10 +1,11 @@
 import { Controller, InternalServerErrorException, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { MessagePattern, Payload, Ctx, RmqContext } from '@nestjs/microservices';
+import { Payload, Ctx, RmqContext } from '@nestjs/microservices';
 import { DigitalTrackingAlertsService } from '../services/digital-tracking-alerts.service';
 import { PushDigitalTrackingAlertDto } from '../dto/push.digital-tracking-alert.dto';
 import { QUEUE_MESSAGE_PATTERNS } from 'src/common/constants/message-patterns.constant';
 import { executeWithRetry } from 'src/common/messaging/rabbitmq-consumer-retry.handler';
+import { MessagePatternIfEnabled } from 'src/common/decorators/message-pattern-enabled.decorator';
 
 export interface InsertAlertPayload {
   type: string;
@@ -35,7 +36,7 @@ export class DigitalTrackingInsertWorker implements OnModuleInit {
    * Pattern: digitalised_tracking_system.insert.alert
    * Receives array of alerts and processes as bulk insert
    */
-  @MessagePattern(QUEUE_MESSAGE_PATTERNS.DIGITALISED_TRACKING_SYSTEM_ALERT)
+  @MessagePatternIfEnabled(QUEUE_MESSAGE_PATTERNS.DIGITALISED_TRACKING_SYSTEM_ALERT)
   async handleInsertAlerts(
     @Payload() message: InsertAlertPayload,
     @Ctx() context: RmqContext,

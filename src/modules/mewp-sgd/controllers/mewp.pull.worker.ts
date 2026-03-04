@@ -5,11 +5,12 @@ import {
   OnModuleInit,
   Inject,
 } from '@nestjs/common';
-import { MessagePattern, Payload, Ctx, RmqContext } from '@nestjs/microservices';
+import { Payload, Ctx, RmqContext } from '@nestjs/microservices';
 import { QUEUE_MESSAGE_PATTERNS } from 'src/common/constants/message-patterns.constant';
 import { CATEGORY_4S } from 'src/common/constants/category4s.constant';
 import { SpVendorPullService } from 'src/sp-vendor/sp-vendor-pull.service';
 import { IMessageBroker } from 'src/common/interfaces/message-broker.interface';
+import { MessagePatternIfEnabled } from 'src/common/decorators/message-pattern-enabled.decorator';
 
 interface PullMessagePayload {
   type: (typeof QUEUE_MESSAGE_PATTERNS)[keyof typeof QUEUE_MESSAGE_PATTERNS];
@@ -38,7 +39,7 @@ export class MewpPullWorker implements OnModuleInit {
    * Handle pull device messages
    * Pattern: mewp.pull.device
    */
-  @MessagePattern(QUEUE_MESSAGE_PATTERNS.MEWP_PULL_DEVICE)
+  @MessagePatternIfEnabled(QUEUE_MESSAGE_PATTERNS.MEWP_PULL_DEVICE)
   async handlePullDevices(
     @Payload() message: PullMessagePayload,
     @Ctx() context: RmqContext,

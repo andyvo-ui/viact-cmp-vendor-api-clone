@@ -84,6 +84,16 @@ export class TowerCraneDevicesService {
   }
 
   /**
+   * Find multiple Tower Crane devices by their machineId.
+   */
+  async findManyByMachineId(machineIds: string[]): Promise<TowerCraneDevice[]> {
+    if (!Array.isArray(machineIds) || machineIds.length === 0) {
+      return [];
+    }
+    return this.towerCraneDeviceModel.findAll({ where: { machineId: machineIds } });
+  }
+
+  /**
    * Validate that all deviceSns exist in the tower_crane_devices table
    */
   async validateDeviceSns(deviceSns: string[]): Promise<void> {

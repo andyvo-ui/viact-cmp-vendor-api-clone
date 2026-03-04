@@ -1,6 +1,6 @@
 import { Controller, InternalServerErrorException, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { MessagePattern, Payload, Ctx, RmqContext } from '@nestjs/microservices';
+import { Payload, Ctx, RmqContext } from '@nestjs/microservices';
 import { AiMonitoringAlertsService } from '../services/ai-monitoring-alerts.service';
 import { AiMonitoringMeasurementsService } from '../services/ai-monitoring-measurements.service';
 import { PushAiAlertDto } from '../dto/push.ai-alert.param.dto';
@@ -12,6 +12,7 @@ import {
   AI_MONITORING_MESSAGE_TYPES,
 } from 'src/common/constants/message-patterns.constant';
 import { executeWithRetry } from 'src/common/messaging/rabbitmq-consumer-retry.handler';
+import { MessagePatternIfEnabled } from 'src/common/decorators/message-pattern-enabled.decorator';
 
 export interface InsertMessagePayload {
   type: (typeof AI_MONITORING_MESSAGE_TYPES)[keyof typeof AI_MONITORING_MESSAGE_TYPES];
@@ -46,7 +47,7 @@ export class AiMonitoringInsertWorker implements OnModuleInit {
    * Pattern: ai_monitoring.sync.alert
    * Receives array of alerts and processes as bulk insert
    */
-  @MessagePattern(QUEUE_MESSAGE_PATTERNS.AI_MONITORING_ALERT)
+  @MessagePatternIfEnabled(QUEUE_MESSAGE_PATTERNS.AI_MONITORING_ALERT)
   async handleInsertAlerts(
     @Payload() message: InsertMessagePayload,
     @Ctx() context: RmqContext,
@@ -74,7 +75,7 @@ export class AiMonitoringInsertWorker implements OnModuleInit {
    * Pattern: ai_monitoring.sync.alert_video
    * Receives array of videos and processes as bulk update
    */
-  @MessagePattern(QUEUE_MESSAGE_PATTERNS.AI_MONITORING_ALERT_VIDEO)
+  @MessagePatternIfEnabled(QUEUE_MESSAGE_PATTERNS.AI_MONITORING_ALERT_VIDEO)
   async handleUpdateAlertVideos(
     @Payload() message: InsertMessagePayload,
     @Ctx() context: RmqContext,
@@ -105,7 +106,7 @@ export class AiMonitoringInsertWorker implements OnModuleInit {
    * Pattern: ai_monitoring.sync.alert_handling_status
    * Receives array of status updates and processes as bulk update
    */
-  @MessagePattern(QUEUE_MESSAGE_PATTERNS.AI_MONITORING_ALERT_HANDLING_STATUS)
+  @MessagePatternIfEnabled(QUEUE_MESSAGE_PATTERNS.AI_MONITORING_ALERT_HANDLING_STATUS)
   async handleUpdateAlertHandlingStatus(
     @Payload() message: InsertMessagePayload,
     @Ctx() context: RmqContext,
@@ -139,7 +140,7 @@ export class AiMonitoringInsertWorker implements OnModuleInit {
    * Pattern: ai_monitoring.sync.measurement
    * Receives array of measurements and processes as bulk insert
    */
-  @MessagePattern(QUEUE_MESSAGE_PATTERNS.AI_MONITORING_MEASUREMENT)
+  @MessagePatternIfEnabled(QUEUE_MESSAGE_PATTERNS.AI_MONITORING_MEASUREMENT)
   async handleInsertMeasurements(
     @Payload() message: InsertMessagePayload,
     @Ctx() context: RmqContext,

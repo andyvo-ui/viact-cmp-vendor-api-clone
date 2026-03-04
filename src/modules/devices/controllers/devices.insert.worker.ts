@@ -1,10 +1,11 @@
 import { Controller, InternalServerErrorException, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { MessagePattern, Payload, Ctx, RmqContext } from '@nestjs/microservices';
+import { Payload, Ctx, RmqContext } from '@nestjs/microservices';
 import { DevicesService } from '../services/devices.service';
 import { PushDeviceDto } from '../dto/push-device.dto';
 import { QUEUE_MESSAGE_PATTERNS } from 'src/common/constants/message-patterns.constant';
 import { executeWithRetry } from 'src/common/messaging/rabbitmq-consumer-retry.handler';
+import { MessagePatternIfEnabled } from 'src/common/decorators/message-pattern-enabled.decorator';
 
 export interface InsertDevicePayload {
   type: string;
@@ -35,7 +36,7 @@ export class DevicesInsertWorker implements OnModuleInit {
    * Pattern: iot_device_4s.insert.device
    * Receives array of PushDeviceDto and processes via devicesService.pushDevices()
    */
-  @MessagePattern(QUEUE_MESSAGE_PATTERNS.IOT_DEVICE_4S)
+  @MessagePatternIfEnabled(QUEUE_MESSAGE_PATTERNS.IOT_DEVICE_4S)
   async handleInsertDevices(
     @Payload() message: InsertDevicePayload,
     @Ctx() context: RmqContext,

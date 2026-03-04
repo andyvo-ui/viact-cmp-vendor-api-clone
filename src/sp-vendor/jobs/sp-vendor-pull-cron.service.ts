@@ -2,7 +2,8 @@ import { Injectable, Logger, Inject } from '@nestjs/common';
 import { IMessageBroker } from '../../common/interfaces/message-broker.interface';
 import { QUEUE_MESSAGE_PATTERNS } from '../../common/constants/message-patterns.constant';
 import { SitesService } from '../../modules/sites/sites.service';
-import { Cron, CronExpression } from '@nestjs/schedule';
+import { CronExpression } from '@nestjs/schedule';
+import { CronIfEnabled } from 'src/common/decorators/cron-enabled.decorator';
 
 /**
  * Service for scheduling periodic pull of data from SP Vendor API
@@ -23,7 +24,7 @@ export class SpVendorPullCronService {
    * Cron job to emit pull measurements message every 5 minutes
    * Measurements are grouped by category4S and routed to appropriate insert workers
    */
-  @Cron(CronExpression.EVERY_5_MINUTES)
+  @CronIfEnabled(CronExpression.EVERY_30_SECONDS)
   async handlePullMeasurementsCron(): Promise<void> {
     try {
       const siteIds = await this.sitesService.getAllSiteIds();
@@ -51,7 +52,7 @@ export class SpVendorPullCronService {
    * Cron job to emit pull alerts message every 5 minutes
    * Alerts are grouped by category4S and routed to appropriate insert workers
    */
-  // @Cron(CronExpression.EVERY_30_SECONDS)
+  @CronIfEnabled(CronExpression.EVERY_30_SECONDS)
   async handlePullAlertsCron(): Promise<void> {
     try {
       const siteIds = await this.sitesService.getAllSiteIds();

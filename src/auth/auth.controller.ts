@@ -5,6 +5,8 @@ import {
   HttpStatus,
   HttpException,
   InternalServerErrorException,
+  NotFoundException,
+  BadRequestException,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -84,12 +86,16 @@ export class AuthController {
     } catch (error) {
       if (error instanceof AxiosError) {
         const status = error.response?.status;
-        const data = error.response?.data;
         const message =
-          data?.message || data?.error || error.message || 'UMS request failed';
+          (error.response?.data as { message?: string } | undefined)?.message ||
+          error.message;
 
-        if (status) {
-          throw new HttpException(message, status);
+        if (status === HttpStatus.BAD_REQUEST || status === HttpStatus.UNAUTHORIZED) {
+          throw new BadRequestException(message || 'Invalid client credentials');
+        }
+
+        if (status === HttpStatus.NOT_FOUND) {
+          throw new NotFoundException(message || 'Client not found');
         }
 
         throw new InternalServerErrorException(

@@ -1,11 +1,11 @@
 import { Controller, InternalServerErrorException, Logger, OnModuleInit } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { MessagePattern, Payload, Ctx, RmqContext } from '@nestjs/microservices';
+import { Payload, Ctx, RmqContext } from '@nestjs/microservices';
 import { TowerCraneMeasurementsService } from '../services/tower-crane-measurements.service';
 import { TowerCraneAlertsService } from '../services/tower-crane-alerts.service';
 import { PushTowerCraneMeasurementDto } from '../dto/push.tower-crane-measurement.param.dto';
 import { QUEUE_MESSAGE_PATTERNS } from 'src/common/constants/message-patterns.constant';
 import { executeWithRetry } from 'src/common/messaging/rabbitmq-consumer-retry.handler';
+import { MessagePatternIfEnabled } from 'src/common/decorators/message-pattern-enabled.decorator';
 
 export interface InsertMeasurementPayload {
   type: string;
@@ -43,7 +43,7 @@ export class TowerCraneInsertWorker implements OnModuleInit {
    * Pattern: tower_crane.insert.measurement
    * Receives array of measurements and processes as bulk insert
    */
-  @MessagePattern(QUEUE_MESSAGE_PATTERNS.TOWER_CRANE_MEASUREMENT)
+  @MessagePatternIfEnabled(QUEUE_MESSAGE_PATTERNS.TOWER_CRANE_MEASUREMENT)
   async handleInsertMeasurements(
     @Payload() message: InsertMeasurementPayload,
     @Ctx() context: RmqContext,
@@ -73,7 +73,7 @@ export class TowerCraneInsertWorker implements OnModuleInit {
    * Pattern: tower_crane.insert.alert
    * Receives array of alerts and processes as bulk insert
    */
-  @MessagePattern(QUEUE_MESSAGE_PATTERNS.TOWER_CRANE_ALERT)
+  @MessagePatternIfEnabled(QUEUE_MESSAGE_PATTERNS.TOWER_CRANE_ALERT)
   async handleInsertAlerts(
     @Payload() message: InsertAlertPayload,
     @Ctx() context: RmqContext,

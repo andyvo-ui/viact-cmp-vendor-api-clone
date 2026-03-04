@@ -1,12 +1,12 @@
 import { Controller, InternalServerErrorException, Logger, OnModuleInit } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { MessagePattern, Payload, Ctx, RmqContext } from '@nestjs/microservices';
+import { Payload, Ctx, RmqContext } from '@nestjs/microservices';
 import { SmartMonitoringMeasurementsService } from '../services/smart-monitoring-measurements.service';
 import { SmartMonitoringAlertsService } from '../services/smart-monitoring-alerts.service';
 import { PushMeasurementDto } from '../dto/push.measurement.param.dto';
 import { PushAlertDto } from '../dto/push.alert.param.dto';
 import { QUEUE_MESSAGE_PATTERNS } from 'src/common/constants/message-patterns.constant';
 import { executeWithRetry } from 'src/common/messaging/rabbitmq-consumer-retry.handler';
+import { MessagePatternIfEnabled } from 'src/common/decorators/message-pattern-enabled.decorator';
 
 export interface InsertMeasurementPayload {
   type: string;
@@ -44,7 +44,7 @@ export class SmartMonitoringInsertWorker implements OnModuleInit {
    * Pattern: smart_monitoring_device.insert.measurement
    * Receives array of measurements and processes as bulk insert
    */
-  @MessagePattern(QUEUE_MESSAGE_PATTERNS.SMART_MONITORING_DEVICE_MEASUREMENT)
+  @MessagePatternIfEnabled(QUEUE_MESSAGE_PATTERNS.SMART_MONITORING_DEVICE_MEASUREMENT)
   async handleInsertMeasurements(
     @Payload() message: InsertMeasurementPayload,
     @Ctx() context: RmqContext,
@@ -74,7 +74,7 @@ export class SmartMonitoringInsertWorker implements OnModuleInit {
    * Pattern: smart_monitoring_device.insert.alert
    * Receives array of alerts and processes as bulk insert
    */
-  @MessagePattern(QUEUE_MESSAGE_PATTERNS.SMART_MONITORING_DEVICE_ALERT)
+  @MessagePatternIfEnabled(QUEUE_MESSAGE_PATTERNS.SMART_MONITORING_DEVICE_ALERT)
   async handleInsertAlerts(
     @Payload() message: InsertAlertPayload,
     @Ctx() context: RmqContext,

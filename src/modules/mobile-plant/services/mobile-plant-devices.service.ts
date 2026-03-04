@@ -87,6 +87,16 @@ export class MobilePlantDevicesService {
   }
 
   /**
+   * Find multiple Mobile Plant devices by their machineId.
+   */
+  async findManyByMachineId(machineIds: string[]): Promise<MobilePlantDevice[]> {
+    if (!Array.isArray(machineIds) || machineIds.length === 0) {
+      return [];
+    }
+    return this.mobilePlantDeviceModel.findAll({ where: { machineId: machineIds } });
+  }
+
+  /**
    * Validate that all deviceSns exist in the mobile_plant_devices table
    */
   async validateDeviceSns(deviceSns: string[]): Promise<void> {

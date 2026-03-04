@@ -171,6 +171,18 @@ export class SmartMonitoringDevicesService {
   }
 
   /**
+   * Find multiple devices by their deviceSn values.
+   */
+  async findManyByDeviceSn(deviceSns: string[]): Promise<SmartMonitoringDevice[]> {
+    if (!Array.isArray(deviceSns) || deviceSns.length === 0) {
+      return [];
+    }
+    return this.smartMonitoringDeviceModel.findAll({
+      where: { deviceSn: deviceSns },
+    });
+  }
+
+  /**
    * Find device by deviceSn
    */
   async findByDeviceSn(deviceSn: string): Promise<SmartMonitoringDevice> {

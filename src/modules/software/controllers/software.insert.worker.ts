@@ -1,11 +1,11 @@
 import { Controller, InternalServerErrorException, Logger, OnModuleInit } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { MessagePattern, Payload, Ctx, RmqContext } from '@nestjs/microservices';
+import { Payload, Ctx, RmqContext } from '@nestjs/microservices';
 import { QUEUE_MESSAGE_PATTERNS } from 'src/common/constants/message-patterns.constant';
 import { Category4SSoftwareType } from 'src/common/constants/category4s.constant';
 import { SoftwareService } from '../services/software.service';
 import { AddSoftwareItemDto } from '../dto/add-software.dto';
 import { executeWithRetry } from 'src/common/messaging/rabbitmq-consumer-retry.handler';
+import { MessagePatternIfEnabled } from 'src/common/decorators/message-pattern-enabled.decorator';
 
 interface InsertSoftwarePayload {
   type: string;
@@ -37,7 +37,7 @@ export class SoftwareInsertWorker implements OnModuleInit {
    * Pattern: software.insert.data
    * Receives array of AddSoftwareItemDto and processes via softwareService.addSoftwareData()
    */
-  @MessagePattern(QUEUE_MESSAGE_PATTERNS.SOFTWARE_INSERT_DATA)
+  @MessagePatternIfEnabled(QUEUE_MESSAGE_PATTERNS.SOFTWARE_INSERT_DATA)
   async handleInsertSoftware(
     @Payload() message: InsertSoftwarePayload,
     @Ctx() context: RmqContext,

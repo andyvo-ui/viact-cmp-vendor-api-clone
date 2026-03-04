@@ -1,10 +1,11 @@
 import { Controller, InternalServerErrorException, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { MessagePattern, Payload, Ctx, RmqContext } from '@nestjs/microservices';
+import { Payload, Ctx, RmqContext } from '@nestjs/microservices';
 import { LockKeyMeasurementsService } from '../services/lock-key-measurements.service';
 import { LockKeyAlertsService } from '../services/lock-key-alerts.service';
 import { QUEUE_MESSAGE_PATTERNS } from 'src/common/constants/message-patterns.constant';
 import { executeWithRetry } from 'src/common/messaging/rabbitmq-consumer-retry.handler';
+import { MessagePatternIfEnabled } from 'src/common/decorators/message-pattern-enabled.decorator';
 
 export interface InsertMeasurementPayload {
   type: string;
@@ -42,7 +43,7 @@ export class LockKeyInsertWorker implements OnModuleInit {
    * Pattern: lock_key.insert.measurement
    * Receives array of measurements and processes as bulk insert
    */
-  @MessagePattern(QUEUE_MESSAGE_PATTERNS.LOCK_KEY_MEASUREMENT)
+  @MessagePatternIfEnabled(QUEUE_MESSAGE_PATTERNS.LOCK_KEY_MEASUREMENT)
   async handleInsertMeasurements(
     @Payload() message: InsertMeasurementPayload,
     @Ctx() context: RmqContext,
@@ -72,7 +73,7 @@ export class LockKeyInsertWorker implements OnModuleInit {
    * Pattern: lock_key.insert.alert
    * Receives array of alerts and processes as bulk insert
    */
-  @MessagePattern(QUEUE_MESSAGE_PATTERNS.LOCK_KEY_ALERT)
+  @MessagePatternIfEnabled(QUEUE_MESSAGE_PATTERNS.LOCK_KEY_ALERT)
   async handleInsertAlerts(
     @Payload() message: InsertAlertPayload,
     @Ctx() context: RmqContext,

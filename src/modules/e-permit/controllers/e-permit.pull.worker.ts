@@ -5,11 +5,12 @@ import {
   OnModuleInit,
   Inject,
 } from '@nestjs/common';
-import { MessagePattern, Payload, Ctx, RmqContext } from '@nestjs/microservices';
+import { Payload, Ctx, RmqContext } from '@nestjs/microservices';
 import { QUEUE_MESSAGE_PATTERNS } from 'src/common/constants/message-patterns.constant';
 import { CATEGORY_4S_SOFTWARE } from 'src/common/constants/category4s.constant';
 import { SpVendorPullService } from 'src/sp-vendor/sp-vendor-pull.service';
 import { IMessageBroker } from 'src/common/interfaces/message-broker.interface';
+import { MessagePatternIfEnabled } from 'src/common/decorators/message-pattern-enabled.decorator';
 
 interface PullMessagePayload {
   type: (typeof QUEUE_MESSAGE_PATTERNS)[keyof typeof QUEUE_MESSAGE_PATTERNS];
@@ -39,7 +40,7 @@ export class EPermitPullWorker implements OnModuleInit {
    * Handle pull software data messages
    * Pattern: e_permit.pull.data
    */
-  @MessagePattern(QUEUE_MESSAGE_PATTERNS.E_PERMIT_PULL_DATA)
+  @MessagePatternIfEnabled(QUEUE_MESSAGE_PATTERNS.E_PERMIT_PULL_DATA)
   async handlePullData(
     @Payload() message: PullMessagePayload,
     @Ctx() context: RmqContext,

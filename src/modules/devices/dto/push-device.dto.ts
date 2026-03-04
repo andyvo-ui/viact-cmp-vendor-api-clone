@@ -6,6 +6,7 @@ import {
   ValidateNested,
   ValidateIf,
   IsIn,
+  IsDateString,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional, ApiExtraModels } from '@nestjs/swagger';
@@ -83,6 +84,7 @@ export class PushDeviceDto {
     example: '2025-01-06T14:40:16+08:00',
   })
   @IsString()
+  @IsDateString({}, { message: 'pushAt must be a valid ISO 8601 datetime string' })
   @IsOptional()
   @ValidateIf((o) => o.category4S !== CATEGORY_4S.E_PERMIT)
   pushAt?: string;

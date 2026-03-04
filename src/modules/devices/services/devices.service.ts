@@ -54,6 +54,9 @@ export class DevicesService {
       throw new BadRequestException('Request body must be a non-empty array of devices');
     }
 
+    await this.validateNoDuplicatesInDatabase(devices);
+    this.validateNoDuplicateDevices(devices);
+
     // Group devices by category4S
     const devicesByCategory = this.groupDevicesByCategory(devices);
 
@@ -113,6 +116,164 @@ export class DevicesService {
       },
       {} as Record<string, PushDeviceDto[]>,
     );
+  }
+
+  /**
+   * Validate that there are no duplicate deviceSn or machineId values
+   * within the same request payload per category.
+   */
+  private validateNoDuplicateDevices(devices: PushDeviceDto[]): void {
+    const seenDeviceSn = new Set<string>();
+    const duplicateDeviceSns = new Set<string>();
+
+    const seenMachineIdByCategory = new Set<string>();
+    const duplicateMachineIds = new Set<string>();
+
+    devices.forEach((device) => {
+      const category = device.category4S;
+      const deviceSn = (device.deviceProperties as any)?.deviceSn;
+      if (deviceSn) {
+        const key = `${category || 'unknown'}:${deviceSn}`;
+        if (seenDeviceSn.has(key)) {
+          duplicateDeviceSns.add(deviceSn);
+        } else {
+          seenDeviceSn.add(key);
+        }
+      }
+
+      const machineId = device.machineProperties?.machineId;
+      if (
+        machineId &&
+        (category === CATEGORY_4S.TOWER_CRANE || category === CATEGORY_4S.MOBILE_PLANT_OPERATION)
+      ) {
+        const key = `${category}:${machineId}`;
+        if (seenMachineIdByCategory.has(key)) {
+          duplicateMachineIds.add(machineId);
+        } else {
+          seenMachineIdByCategory.add(key);
+        }
+      }
+    });
+
+    if (duplicateDeviceSns.size > 0 || duplicateMachineIds.size > 0) {
+      const parts: string[] = [];
+      if (duplicateDeviceSns.size > 0) {
+        parts.push(`deviceSn(s): ${Array.from(duplicateDeviceSns).join(', ')}`);
+      }
+      if (duplicateMachineIds.size > 0) {
+        parts.push(`machineId(s): ${Array.from(duplicateMachineIds).join(', ')}`);
+      }
+      throw new BadRequestException(
+        `Duplicate values found in request for ${parts.join(' and ')}`,
+      );
+    }
+  }
+
+  /**
+   * Validate that there are no existing duplicates in the database
+   * for new device creation flows. Checks:
+   * - deviceSn per category
+   * - machineId for tower-crane and mobile-plant-operation
+   */
+  private async validateNoDuplicatesInDatabase(devices: PushDeviceDto[]): Promise<void> {
+    const deviceSnsByCategory: Record<string, Set<string>> = {};
+    const machineIdsByCategory: Record<string, Set<string>> = {};
+
+    devices.forEach((device) => {
+      const category = device.category4S;
+      const deviceSn = (device.deviceProperties as any)?.deviceSn;
+      if (deviceSn) {
+        if (!deviceSnsByCategory[category]) {
+          deviceSnsByCategory[category] = new Set<string>();
+        }
+        deviceSnsByCategory[category].add(deviceSn);
+      }
+
+      const machineId = device.machineProperties?.machineId;
+      if (
+        machineId &&
+        (category === CATEGORY_4S.TOWER_CRANE || category === CATEGORY_4S.MOBILE_PLANT_OPERATION)
+      ) {
+        if (!machineIdsByCategory[category]) {
+          machineIdsByCategory[category] = new Set<string>();
+        }
+        machineIdsByCategory[category].add(machineId);
+      }
+    });
+
+    const duplicateDeviceSnsInDb = new Set<string>();
+    const duplicateMachineIdsInDb = new Set<string>();
+
+    // Check deviceSn duplicates per category using existing services
+    if (deviceSnsByCategory[CATEGORY_4S.AI_MONITORING]) {
+      const sns = Array.from(deviceSnsByCategory[CATEGORY_4S.AI_MONITORING]);
+      const existing = await this.aiMonitoringDevicesService.findManyByDeviceSn(sns);
+      existing.forEach((d: any) => duplicateDeviceSnsInDb.add(d.deviceSn));
+    }
+
+    if (deviceSnsByCategory[CATEGORY_4S.CONFINED_SPACE]) {
+      const sns = Array.from(deviceSnsByCategory[CATEGORY_4S.CONFINED_SPACE]);
+      const existing = await this.confinedSpaceDevicesService.findManyByDeviceSn(sns as string[]);
+      existing.forEach((d: any) => duplicateDeviceSnsInDb.add(d.deviceSn));
+    }
+
+    if (deviceSnsByCategory[CATEGORY_4S.SCAFFOLD_COUPLER]) {
+      const sns = Array.from(deviceSnsByCategory[CATEGORY_4S.SCAFFOLD_COUPLER]);
+      const existing = await this.scaffoldCouplerDevicesService.findManyByDeviceSn(sns as string[]);
+      existing.forEach((d: any) => duplicateDeviceSnsInDb.add(d.deviceSn));
+    }
+
+    if (deviceSnsByCategory[CATEGORY_4S.SMART_MONITORING_DEVICE]) {
+      const sns = Array.from(deviceSnsByCategory[CATEGORY_4S.SMART_MONITORING_DEVICE]);
+      const existing = await this.smartMonitoringDevicesService.findManyByDeviceSn(sns as string[]);
+      existing.forEach((d: any) => duplicateDeviceSnsInDb.add(d.deviceSn));
+    }
+
+    if (deviceSnsByCategory[CATEGORY_4S.TOWER_CRANE]) {
+      const sns = Array.from(deviceSnsByCategory[CATEGORY_4S.TOWER_CRANE]);
+      const existing = await this.towerCraneDevicesService.findManyByDeviceSn(sns as string[]);
+      existing.forEach((d: any) => duplicateDeviceSnsInDb.add(d.deviceSn));
+    }
+
+    if (deviceSnsByCategory[CATEGORY_4S.MOBILE_PLANT_OPERATION]) {
+      const sns = Array.from(deviceSnsByCategory[CATEGORY_4S.MOBILE_PLANT_OPERATION]);
+      const existing = await this.mobilePlantDevicesService.findManyByDeviceSn(sns as string[]);
+      existing.forEach((d: any) => duplicateDeviceSnsInDb.add(d.deviceSn));
+    }
+
+    // Check machineId duplicates for tower-crane and mobile-plant-operation
+    if (machineIdsByCategory[CATEGORY_4S.TOWER_CRANE]) {
+      const machineIds = Array.from(machineIdsByCategory[CATEGORY_4S.TOWER_CRANE]);
+      const existing = await this.towerCraneDevicesService.findManyByMachineId(machineIds);
+      existing.forEach((d: any) => {
+        if (d.machineId) {
+          duplicateMachineIdsInDb.add(d.machineId);
+        }
+      });
+    }
+
+    if (machineIdsByCategory[CATEGORY_4S.MOBILE_PLANT_OPERATION]) {
+      const machineIds = Array.from(machineIdsByCategory[CATEGORY_4S.MOBILE_PLANT_OPERATION]);
+      const existing = await this.mobilePlantDevicesService.findManyByMachineId(machineIds);
+      existing.forEach((d: any) => {
+        if (d.machineId) {
+          duplicateMachineIdsInDb.add(d.machineId);
+        }
+      });
+    }
+
+    if (duplicateDeviceSnsInDb.size > 0 || duplicateMachineIdsInDb.size > 0) {
+      const parts: string[] = [];
+      if (duplicateDeviceSnsInDb.size > 0) {
+        parts.push(`deviceSn(s) already exist: ${Array.from(duplicateDeviceSnsInDb).join(', ')}`);
+      }
+      if (duplicateMachineIdsInDb.size > 0) {
+        parts.push(
+          `machineId(s) already exist: ${Array.from(duplicateMachineIdsInDb).join(', ')}`,
+        );
+      }
+      throw new BadRequestException(`Duplicate devices in database for ${parts.join(' and ')}`);
+    }
   }
 
   /**
