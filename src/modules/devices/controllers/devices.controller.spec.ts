@@ -6,7 +6,7 @@ import { AuthUser as AuthUserType } from 'src/auth/guards/permission.guard';
 describe('DevicesController - pushDevices (VIA-5 / TC-213, TC-261)', () => {
   let controller: DevicesController;
   const devicesService = {
-    pushDevices: jest.fn().mockResolvedValue(undefined),
+    createDevices: jest.fn().mockResolvedValue(undefined),
     updateDevice: jest.fn(),
     deleteDevice: jest.fn(),
   } as any;
@@ -38,8 +38,8 @@ describe('DevicesController - pushDevices (VIA-5 / TC-213, TC-261)', () => {
 
     await controller.pushDevices(payload, user);
 
-    expect(devicesService.pushDevices).toHaveBeenCalledTimes(1);
-    const [devicesArg] = (devicesService.pushDevices as jest.Mock).mock.calls[0];
+    expect(devicesService.createDevices).toHaveBeenCalledTimes(1);
+    const [devicesArg] = (devicesService.createDevices as jest.Mock).mock.calls[0];
     expect(devicesArg[0].siteId).toBe('XPC');
     expect(devicesArg[0].cicSiteId).toBe(29);
   });
@@ -69,7 +69,7 @@ describe('DevicesController - pushDevices (VIA-5 / TC-213, TC-261)', () => {
     await expect(controller.pushDevices(payload, user)).rejects.toBeInstanceOf(
       BadRequestException,
     );
-    expect(devicesService.pushDevices).not.toHaveBeenCalled();
+    expect(devicesService.createDevices).not.toHaveBeenCalled();
   });
 });
 

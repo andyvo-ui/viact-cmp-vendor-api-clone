@@ -40,6 +40,7 @@ function buildDevicePayloadByCategory(
   category4S: string,
   deviceSn: string,
   deviceName?: string,
+  machineId?: string,
 ): Record<string, unknown> {
   const base = {
     siteId: 'XPC',
@@ -53,7 +54,7 @@ function buildDevicePayloadByCategory(
       return {
         ...base,
         deviceProperties: { deviceSn, deviceName: name },
-        machineProperties: { machineType: '182', machineId: '139209320' },
+        machineProperties: { machineType: '182', machineId: machineId ?? '139209320' },
         additionalProperties: { remark: 'e2e ai-monitoring', streamUrl: 'https://xxxx.flv', locationDesc: 'e2e floor' },
       };
     case 'confined-space':
@@ -106,14 +107,14 @@ function buildDevicePayloadByCategory(
       return {
         ...base,
         deviceProperties: { deviceSn, deviceName: name },
-        machineProperties: { machineType: '182', machineId: '139209320' },
+        machineProperties: { machineType: '182', machineId: machineId ?? '139209320' },
         additionalProperties: { remark: 'e2e tower-crane', streamUrl: 'https://xxxx.flv' },
       };
     case 'mobile-plant-operation':
       return {
         ...base,
         deviceProperties: { deviceSn, deviceName: name },
-        machineProperties: { machineType: '182', machineId: '139209320' },
+        machineProperties: { machineType: '182', machineId: machineId ?? '139209320' },
         additionalProperties: { remark: 'e2e mobile-plant', streamUrl: 'https://xxxx.flv' },
       };
     case 'mewp':
@@ -348,9 +349,22 @@ describe('Devices (CIC v0.12) E2E', () => {
       expect(res.body.code).toBe(RESPONSE_CODES.PAYLOAD_TOO_LARGE);
     });
 
+    it('should return 400 when duplicate deviceSn appears twice within the same payload', async () => {
+      const duplicateSn = `${E2E_PREFIX}-dup-in-payload-${Date.now()}`;
+      const body = [
+        buildDevice({ deviceSn: duplicateSn, deviceName: 'dup 1' }),
+        buildDevice({ deviceSn: duplicateSn, deviceName: 'dup 2' }),
+      ];
+      const res = await postRequest(app, apiPath(prefix, 'devices'), body);
+      expect(res.status).toBe(400);
+      expect(res.body.code).toBe(RESPONSE_CODES.INVALID_PARAMETERS);
+      expect(res.body.msg).toContain('Duplicate values found in request for');
+      expect(res.body.msg).toContain(duplicateSn);
+    });
+
     for (const category4S of Object.values(CATEGORY_4S_IOT_DEVICE)) {
       it(`should accept payload for category4S=${category4S} and return 200`, async () => {
-        const deviceSn = `${E2E_PREFIX}-cat-${category4S.replace(/[^a-z0-9]/g, '-')}`;
+        const deviceSn = `${E2E_PREFIX}-${Math.random().toString(36).substring(2, 15)}-cat-${category4S.replace(/[^a-z0-9]/g, '-')}`;
         const body = [buildDevicePayloadByCategory(category4S, deviceSn)];
         const res = await postRequest(app, apiPath(prefix, 'devices'), body);
         expect(res.status).toBe(200);
@@ -358,6 +372,21 @@ describe('Devices (CIC v0.12) E2E', () => {
         expect(res.body.msg).toBe('success');
       });
 
+      it(`should return 400 when deviceSn already exists in database for category4S=${category4S}`, async () => {
+        const deviceSn = `${E2E_PREFIX}-dup-${Math.random().toString(36).substring(2, 10)}-db-${category4S.replace(/[^a-z0-9]/g, '-')}`;
+        const machineId = `${E2E_PREFIX}-${Math.random().toString(36).substring(2, 10)}-machine-id-${category4S.replace(/[^a-z0-9]/g, '-')}`;
+        const body = [buildDevicePayloadByCategory(category4S, deviceSn, undefined, machineId)];
+
+        const firstRes = await postRequest(app, apiPath(prefix, 'devices'), body);
+        expect(firstRes.status).toBe(200);
+        expect(firstRes.body.code).toBe(RESPONSE_CODES.SUCCESS);
+
+        const secondRes = await postRequest(app, apiPath(prefix, 'devices'), body);
+        expect(secondRes.status).toBe(400);
+        expect(secondRes.body.code).toBe(RESPONSE_CODES.INVALID_PARAMETERS);
+        expect(secondRes.body.msg).toContain('Duplicate devices in database for');
+        expect(secondRes.body.msg).toContain(deviceSn);
+      });
     }
 
     it('should accept device with locationType 1 (GPS) and longitude/latitude in additionalProperties', async () => {
@@ -432,7 +461,7 @@ describe('Devices (CIC v0.12) E2E', () => {
   });
 
   describe('Device-002 Update 4S IOT device', () => {
-    const deviceSn = `${E2E_PREFIX}-device-update`;
+    const deviceSn = `${E2E_PREFIX}-device-update-${Math.random().toString(36).substring(2, 15)}`;
 
     beforeAll(async () => {
       await postRequest(app, apiPath(prefix, 'devices'), [

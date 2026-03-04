@@ -1,4 +1,5 @@
 import { Controller, InternalServerErrorException, Logger, OnModuleInit } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Payload, Ctx, RmqContext } from '@nestjs/microservices';
 import { SmartMonitoringMeasurementsService } from '../services/smart-monitoring-measurements.service';
 import { SmartMonitoringAlertsService } from '../services/smart-monitoring-alerts.service';

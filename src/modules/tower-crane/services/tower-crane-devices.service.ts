@@ -78,9 +78,17 @@ export class TowerCraneDevicesService {
 
   /**
    * Find multiple Tower Crane devices by their deviceSn.
+   * @param options.fields - When provided, only these attributes are selected (e.g. ['deviceSn'] for duplicate checks).
    */
-  async findManyByDeviceSn(deviceSn: string[]): Promise<TowerCraneDevice[]> {
-    return this.towerCraneDeviceModel.findAll({ where: { deviceSn: deviceSn } });
+  async findManyByDeviceSn(
+    deviceSn: string[],
+    options?: { fields?: string[] },
+  ): Promise<TowerCraneDevice[]> {
+    const attributes = options?.fields?.length ? options.fields : undefined;
+    return this.towerCraneDeviceModel.findAll({
+      where: { deviceSn: deviceSn },
+      ...(attributes && { attributes }),
+    });
   }
 
   /**

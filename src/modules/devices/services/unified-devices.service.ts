@@ -49,14 +49,19 @@ export class UnifiedDevicesService {
   /**
    * Find multiple Unified devices by their deviceSn.
    * This is used by cross-module aggregations such as CMP 3D map devices API.
+   * @param options.fields - When provided, only these attributes are selected (e.g. ['deviceSn'] for duplicate checks).
    */
-  async findManyByDeviceSn(deviceSnList: string[]): Promise<UnifiedDevice[]> {
+  async findManyByDeviceSn(
+    deviceSnList: string[],
+    options?: { fields?: string[] },
+  ): Promise<UnifiedDevice[]> {
     if (!Array.isArray(deviceSnList) || deviceSnList.length === 0) {
       return [];
     }
-
+    const attributes = options?.fields?.length ? options.fields : undefined;
     return this.unifiedDeviceModel.findAll({
       where: { deviceSn: deviceSnList },
+      ...(attributes && { attributes }),
     });
   }
 

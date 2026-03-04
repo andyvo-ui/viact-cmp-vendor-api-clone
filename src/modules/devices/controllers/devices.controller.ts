@@ -94,7 +94,7 @@ export class DevicesController {
       device.siteId = userSiteId;
     });
 
-    await this.devicesService.pushDevices(devices);
+    await this.devicesService.createDevices(devices);
     return {
       code: 10000,
       msg: 'success',

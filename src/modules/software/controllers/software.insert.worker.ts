@@ -1,4 +1,5 @@
 import { Controller, InternalServerErrorException, Logger, OnModuleInit } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Payload, Ctx, RmqContext } from '@nestjs/microservices';
 import { QUEUE_MESSAGE_PATTERNS } from 'src/common/constants/message-patterns.constant';
 import { Category4SSoftwareType } from 'src/common/constants/category4s.constant';

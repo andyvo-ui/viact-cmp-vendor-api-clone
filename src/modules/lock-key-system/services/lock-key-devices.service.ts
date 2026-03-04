@@ -115,9 +115,17 @@ export class LockKeyDevicesService {
 
   /**
    * Find multiple Lock & Key devices by their deviceSn.
+   * @param options.fields - When provided, only these attributes are selected (e.g. ['deviceSn'] for duplicate checks).
    */
-  async findManyByDeviceSn(deviceSn: string[]): Promise<LockKeyDevice[]> {
-    return this.deviceModel.findAll({ where: { deviceSn: deviceSn } });
+  async findManyByDeviceSn(
+    deviceSn: string[],
+    options?: { fields?: string[] },
+  ): Promise<LockKeyDevice[]> {
+    const attributes = options?.fields?.length ? options.fields : undefined;
+    return this.deviceModel.findAll({
+      where: { deviceSn: deviceSn },
+      ...(attributes && { attributes }),
+    });
   }
 
   /**

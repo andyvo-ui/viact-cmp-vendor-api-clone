@@ -53,8 +53,19 @@ export class ScaffoldCouplerDevicesService {
     });
   }
 
-  async findManyByDeviceSn(deviceSn: string[]): Promise<ScaffoldCouplerDevice[]> {
-    return this.scaffoldCouplerDeviceModel.findAll({ where: { deviceSn } });
+  /**
+   * Find multiple Scaffold Coupler devices by their deviceSn.
+   * @param options.fields - When provided, only these attributes are selected (e.g. ['deviceSn'] for duplicate checks).
+   */
+  async findManyByDeviceSn(
+    deviceSn: string[],
+    options?: { fields?: string[] },
+  ): Promise<ScaffoldCouplerDevice[]> {
+    const attributes = options?.fields?.length ? options.fields : undefined;
+    return this.scaffoldCouplerDeviceModel.findAll({
+      where: { deviceSn },
+      ...(attributes && { attributes }),
+    });
   }
 
   async validateDeviceSns(deviceSns: string[]): Promise<void> {

@@ -49,8 +49,19 @@ export class MewpDevicesService {
     return this.mewpDeviceModel.findOne({ where: { deviceSn } });
   }
 
-  async findManyByDeviceSn(deviceSn: string[]): Promise<MewpDevice[]> {
-    return this.mewpDeviceModel.findAll({ where: { deviceSn } });
+  /**
+   * Find multiple MEWP devices by their deviceSn.
+   * @param options.fields - When provided, only these attributes are selected (e.g. ['deviceSn'] for duplicate checks).
+   */
+  async findManyByDeviceSn(
+    deviceSn: string[],
+    options?: { fields?: string[] },
+  ): Promise<MewpDevice[]> {
+    const attributes = options?.fields?.length ? options.fields : undefined;
+    return this.mewpDeviceModel.findAll({
+      where: { deviceSn },
+      ...(attributes && { attributes }),
+    });
   }
 
   async findAll(

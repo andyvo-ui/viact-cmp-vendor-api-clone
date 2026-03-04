@@ -69,9 +69,17 @@ export class AiMonitoringDevicesService {
 
   /**
    * Find multiple AI Monitoring devices by their deviceSn.
+   * @param options.fields - When provided, only these attributes are selected (e.g. ['deviceSn'] for duplicate checks).
    */
-  async findManyByDeviceSn(deviceSn: string[]): Promise<AiMonitoringDevice[]> {
-    return this.aiMonitoringDeviceModel.findAll({ where: { deviceSn: deviceSn } });
+  async findManyByDeviceSn(
+    deviceSn: string[],
+    options?: { fields?: string[] },
+  ): Promise<AiMonitoringDevice[]> {
+    const attributes = options?.fields?.length ? options.fields : undefined;
+    return this.aiMonitoringDeviceModel.findAll({
+      where: { deviceSn: deviceSn },
+      ...(attributes && { attributes }),
+    });
   }
 
   /**

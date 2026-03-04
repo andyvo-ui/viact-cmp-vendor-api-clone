@@ -81,9 +81,17 @@ export class MobilePlantDevicesService {
 
   /**
    * Find multiple Mobile Plant devices by their deviceSn.
+   * @param options.fields - When provided, only these attributes are selected (e.g. ['deviceSn'] for duplicate checks).
    */
-  async findManyByDeviceSn(deviceSn: string[]): Promise<MobilePlantDevice[]> {
-    return this.mobilePlantDeviceModel.findAll({ where: { deviceSn: deviceSn } });
+  async findManyByDeviceSn(
+    deviceSn: string[],
+    options?: { fields?: string[] },
+  ): Promise<MobilePlantDevice[]> {
+    const attributes = options?.fields?.length ? options.fields : undefined;
+    return this.mobilePlantDeviceModel.findAll({
+      where: { deviceSn: deviceSn },
+      ...(attributes && { attributes }),
+    });
   }
 
   /**

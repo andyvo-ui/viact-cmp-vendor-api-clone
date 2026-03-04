@@ -108,10 +108,18 @@ export class DigitalTrackingDevicesService {
   }
 
   /**
-   * Find multiple Digital Tracking System devices by their deviceSn
+   * Find multiple Digital Tracking System devices by their deviceSn.
+   * @param options.fields - When provided, only these attributes are selected (e.g. ['deviceSn'] for duplicate checks).
    */
-  async findManyByDeviceSn(deviceSn: string[]): Promise<DigitalTrackingDevice[]> {
-    return this.deviceModel.findAll({ where: { deviceSn: deviceSn } });
+  async findManyByDeviceSn(
+    deviceSn: string[],
+    options?: { fields?: string[] },
+  ): Promise<DigitalTrackingDevice[]> {
+    const attributes = options?.fields?.length ? options.fields : undefined;
+    return this.deviceModel.findAll({
+      where: { deviceSn: deviceSn },
+      ...(attributes && { attributes }),
+    });
   }
 
   /**

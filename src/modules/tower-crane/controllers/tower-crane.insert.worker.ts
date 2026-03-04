@@ -1,4 +1,5 @@
 import { Controller, InternalServerErrorException, Logger, OnModuleInit } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Payload, Ctx, RmqContext } from '@nestjs/microservices';
 import { TowerCraneMeasurementsService } from '../services/tower-crane-measurements.service';
 import { TowerCraneAlertsService } from '../services/tower-crane-alerts.service';

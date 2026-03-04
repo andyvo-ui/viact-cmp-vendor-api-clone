@@ -46,15 +46,23 @@ export class DevicesService {
   ) { }
 
   /**
+   * Create devices (create flow). Rejects when deviceSn or machineId already exists in the database.
+   * Use this for the HTTP POST create endpoint. For upsert/update flows use pushDevices instead.
+   */
+  async createDevices(devices: PushDeviceDto[]): Promise<void> {
+    await this.validateNoDuplicatesInDatabase(devices);
+    return this.pushDevices(devices);
+  }
+
+  /**
    * Push devices from SP vendor payload
-   * Routes to appropriate service based on category4S
+   * Routes to appropriate service based on category4S. Does not check for existing deviceSn in DB (use createDevices for create flow).
    */
   async pushDevices(devices: PushDeviceDto[]): Promise<void> {
     if (!Array.isArray(devices) || devices.length === 0) {
       throw new BadRequestException('Request body must be a non-empty array of devices');
     }
-
-    await this.validateNoDuplicatesInDatabase(devices);
+    // Validate that there are no duplicate deviceSn or machineId values within the same request payload per category
     this.validateNoDuplicateDevices(devices);
 
     // Group devices by category4S
@@ -170,6 +178,90 @@ export class DevicesService {
   }
 
   /**
+   * Categories that have deviceSn-backed device tables checked for duplicates.
+   */
+  private static readonly DEVICE_SN_CATEGORIES: string[] = [
+    CATEGORY_4S.AI_MONITORING,
+    CATEGORY_4S.CONFINED_SPACE,
+    CATEGORY_4S.LOCK_KEY,
+    CATEGORY_4S.SCAFFOLD_COUPLER,
+    CATEGORY_4S.SMART_MONITORING_DEVICE,
+    CATEGORY_4S.TOWER_CRANE,
+    CATEGORY_4S.MOBILE_PLANT_OPERATION,
+    CATEGORY_4S.MEWP,
+    CATEGORY_4S.OTHERS,
+  ];
+
+  /**
+   * Returns deviceSns that already exist in the database for the given category.
+   * Uses a minimal query (deviceSn only) for duplicate checks.
+   */
+  private async getExistingDeviceSnsForCategory(
+    category4S: string,
+    deviceSns: string[],
+  ): Promise<string[]> {
+    if (!deviceSns.length) {
+      return [];
+    }
+    const options = { fields: ['deviceSn'] };
+    switch (category4S) {
+      case CATEGORY_4S.AI_MONITORING: {
+        const existing = await this.aiMonitoringDevicesService.findManyByDeviceSn(
+          deviceSns,
+          options,
+        );
+        return existing.map((d) => d.deviceSn);
+      }
+      case CATEGORY_4S.CONFINED_SPACE: {
+        const existing = await this.confinedSpaceDevicesService.findManyByDeviceSn(
+          deviceSns,
+          options,
+        );
+        return existing.map((d) => d.deviceSn);
+      }
+      case CATEGORY_4S.LOCK_KEY: {
+        const existing = await this.lockKeyDevicesService.findManyByDeviceSn(deviceSns, options);
+        return existing.map((d) => d.deviceSn);
+      }
+      case CATEGORY_4S.SCAFFOLD_COUPLER: {
+        const existing = await this.scaffoldCouplerDevicesService.findManyByDeviceSn(
+          deviceSns,
+          options,
+        );
+        return existing.map((d) => d.deviceSn);
+      }
+      case CATEGORY_4S.SMART_MONITORING_DEVICE: {
+        const existing = await this.smartMonitoringDevicesService.findManyByDeviceSn(
+          deviceSns,
+          options,
+        );
+        return existing.map((d) => d.deviceSn);
+      }
+      case CATEGORY_4S.TOWER_CRANE: {
+        const existing = await this.towerCraneDevicesService.findManyByDeviceSn(deviceSns, options);
+        return existing.map((d) => d.deviceSn);
+      }
+      case CATEGORY_4S.MOBILE_PLANT_OPERATION: {
+        const existing = await this.mobilePlantDevicesService.findManyByDeviceSn(
+          deviceSns,
+          options,
+        );
+        return existing.map((d) => d.deviceSn);
+      }
+      case CATEGORY_4S.MEWP: {
+        const existing = await this.mewpDevicesService.findManyByDeviceSn(deviceSns, options);
+        return existing.map((d) => d.deviceSn);
+      }
+      case CATEGORY_4S.OTHERS: {
+        const existing = await this.unifiedDevicesService.findManyByDeviceSn(deviceSns, options);
+        return existing.map((d) => d.deviceSn);
+      }
+      default:
+        return [];
+    }
+  }
+
+  /**
    * Validate that there are no existing duplicates in the database
    * for new device creation flows. Checks:
    * - deviceSn per category
@@ -204,41 +296,14 @@ export class DevicesService {
     const duplicateDeviceSnsInDb = new Set<string>();
     const duplicateMachineIdsInDb = new Set<string>();
 
-    // Check deviceSn duplicates per category using existing services
-    if (deviceSnsByCategory[CATEGORY_4S.AI_MONITORING]) {
-      const sns = Array.from(deviceSnsByCategory[CATEGORY_4S.AI_MONITORING]);
-      const existing = await this.aiMonitoringDevicesService.findManyByDeviceSn(sns);
-      existing.forEach((d: any) => duplicateDeviceSnsInDb.add(d.deviceSn));
-    }
-
-    if (deviceSnsByCategory[CATEGORY_4S.CONFINED_SPACE]) {
-      const sns = Array.from(deviceSnsByCategory[CATEGORY_4S.CONFINED_SPACE]);
-      const existing = await this.confinedSpaceDevicesService.findManyByDeviceSn(sns as string[]);
-      existing.forEach((d: any) => duplicateDeviceSnsInDb.add(d.deviceSn));
-    }
-
-    if (deviceSnsByCategory[CATEGORY_4S.SCAFFOLD_COUPLER]) {
-      const sns = Array.from(deviceSnsByCategory[CATEGORY_4S.SCAFFOLD_COUPLER]);
-      const existing = await this.scaffoldCouplerDevicesService.findManyByDeviceSn(sns as string[]);
-      existing.forEach((d: any) => duplicateDeviceSnsInDb.add(d.deviceSn));
-    }
-
-    if (deviceSnsByCategory[CATEGORY_4S.SMART_MONITORING_DEVICE]) {
-      const sns = Array.from(deviceSnsByCategory[CATEGORY_4S.SMART_MONITORING_DEVICE]);
-      const existing = await this.smartMonitoringDevicesService.findManyByDeviceSn(sns as string[]);
-      existing.forEach((d: any) => duplicateDeviceSnsInDb.add(d.deviceSn));
-    }
-
-    if (deviceSnsByCategory[CATEGORY_4S.TOWER_CRANE]) {
-      const sns = Array.from(deviceSnsByCategory[CATEGORY_4S.TOWER_CRANE]);
-      const existing = await this.towerCraneDevicesService.findManyByDeviceSn(sns as string[]);
-      existing.forEach((d: any) => duplicateDeviceSnsInDb.add(d.deviceSn));
-    }
-
-    if (deviceSnsByCategory[CATEGORY_4S.MOBILE_PLANT_OPERATION]) {
-      const sns = Array.from(deviceSnsByCategory[CATEGORY_4S.MOBILE_PLANT_OPERATION]);
-      const existing = await this.mobilePlantDevicesService.findManyByDeviceSn(sns as string[]);
-      existing.forEach((d: any) => duplicateDeviceSnsInDb.add(d.deviceSn));
+    for (const category of DevicesService.DEVICE_SN_CATEGORIES) {
+      const snsSet = deviceSnsByCategory[category];
+      if (!snsSet?.size) continue;
+      const existingSns = await this.getExistingDeviceSnsForCategory(
+        category,
+        Array.from(snsSet),
+      );
+      existingSns.forEach((sn) => duplicateDeviceSnsInDb.add(sn));
     }
 
     // Check machineId duplicates for tower-crane and mobile-plant-operation

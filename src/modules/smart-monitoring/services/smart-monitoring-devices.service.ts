@@ -144,20 +144,6 @@ export class SmartMonitoringDevicesService {
   }
 
   /**
-   * Find multiple Smart Monitoring devices by their deviceSn.
-   * This is used by cross-module aggregations such as CMP 3D map devices API.
-   */
-  async findManyByDeviceSn(deviceSnList: string[]): Promise<SmartMonitoringDevice[]> {
-    if (!Array.isArray(deviceSnList) || deviceSnList.length === 0) {
-      return [];
-    }
-
-    return this.smartMonitoringDeviceModel.findAll({
-      where: { deviceSn: deviceSnList },
-    });
-  }
-
-  /**
    * Find device by ID
    */
   async findOne(id: number): Promise<SmartMonitoringDevice> {
@@ -172,13 +158,19 @@ export class SmartMonitoringDevicesService {
 
   /**
    * Find multiple devices by their deviceSn values.
+   * @param options.fields - When provided, only these attributes are selected (e.g. ['deviceSn'] for duplicate checks).
    */
-  async findManyByDeviceSn(deviceSns: string[]): Promise<SmartMonitoringDevice[]> {
+  async findManyByDeviceSn(
+    deviceSns: string[],
+    options?: { fields?: string[] },
+  ): Promise<SmartMonitoringDevice[]> {
     if (!Array.isArray(deviceSns) || deviceSns.length === 0) {
       return [];
     }
+    const attributes = options?.fields?.length ? options.fields : undefined;
     return this.smartMonitoringDeviceModel.findAll({
       where: { deviceSn: deviceSns },
+      ...(attributes && { attributes }),
     });
   }
 

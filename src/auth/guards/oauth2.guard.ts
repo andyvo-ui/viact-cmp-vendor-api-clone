@@ -31,7 +31,7 @@ export class OAuth2Guard extends AuthGuard('bearer') {
     if (bypassAuth) {
       request.user = {
         siteId: 'XPC',
-        cicSiteId: 1001,
+        cicSiteId: 1,
       };
       return true;
     }

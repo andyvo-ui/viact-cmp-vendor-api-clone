@@ -35,26 +35,63 @@ function buildMockPushDevice(overrides: Partial<PushDeviceDto> = {}): PushDevice
 
 describe('DevicesService', () => {
   let service: DevicesService;
-  let aiMonitoringDevicesService: { upsertDevices: jest.Mock };
-  let confinedSpaceDevicesService: { upsertDevices: jest.Mock };
-  let lockKeyDevicesService: { upsertDevices: jest.Mock };
-  let scaffoldCouplerDevicesService: { upsertDevices: jest.Mock };
-  let smartMonitoringDevicesService: { upsertBatch: jest.Mock };
-  let towerCraneDevicesService: { upsertDevices: jest.Mock };
-  let mobilePlantDevicesService: { upsertDevices: jest.Mock };
-  let mewpDevicesService: { upsertDevices: jest.Mock };
-  let unifiedDevicesService: { upsertDevices: jest.Mock };
+  let aiMonitoringDevicesService: { upsertDevices: jest.Mock; findManyByDeviceSn: jest.Mock };
+  let confinedSpaceDevicesService: { upsertDevices: jest.Mock; findManyByDeviceSn: jest.Mock };
+  let lockKeyDevicesService: { upsertDevices: jest.Mock; findManyByDeviceSn: jest.Mock };
+  let scaffoldCouplerDevicesService: { upsertDevices: jest.Mock; findManyByDeviceSn: jest.Mock };
+  let smartMonitoringDevicesService: { upsertBatch: jest.Mock; findManyByDeviceSn: jest.Mock };
+  let towerCraneDevicesService: {
+    upsertDevices: jest.Mock;
+    findManyByDeviceSn: jest.Mock;
+    findManyByMachineId: jest.Mock;
+  };
+  let mobilePlantDevicesService: {
+    upsertDevices: jest.Mock;
+    findManyByDeviceSn: jest.Mock;
+    findManyByMachineId: jest.Mock;
+  };
+  let mewpDevicesService: { upsertDevices: jest.Mock; findManyByDeviceSn: jest.Mock };
+  let unifiedDevicesService: { upsertDevices: jest.Mock; findManyByDeviceSn: jest.Mock };
 
   beforeEach(async () => {
-    aiMonitoringDevicesService = { upsertDevices: jest.fn().mockResolvedValue(undefined) };
-    confinedSpaceDevicesService = { upsertDevices: jest.fn().mockResolvedValue(undefined) };
-    lockKeyDevicesService = { upsertDevices: jest.fn().mockResolvedValue(undefined) };
-    scaffoldCouplerDevicesService = { upsertDevices: jest.fn().mockResolvedValue(undefined) };
-    smartMonitoringDevicesService = { upsertBatch: jest.fn().mockResolvedValue(undefined) };
-    towerCraneDevicesService = { upsertDevices: jest.fn().mockResolvedValue(undefined) };
-    mobilePlantDevicesService = { upsertDevices: jest.fn().mockResolvedValue(undefined) };
-    mewpDevicesService = { upsertDevices: jest.fn().mockResolvedValue(undefined) };
-    unifiedDevicesService = { upsertDevices: jest.fn().mockResolvedValue(undefined) };
+    aiMonitoringDevicesService = {
+      upsertDevices: jest.fn().mockResolvedValue(undefined),
+      findManyByDeviceSn: jest.fn().mockResolvedValue([]),
+    };
+    confinedSpaceDevicesService = {
+      upsertDevices: jest.fn().mockResolvedValue(undefined),
+      findManyByDeviceSn: jest.fn().mockResolvedValue([]),
+    };
+    lockKeyDevicesService = {
+      upsertDevices: jest.fn().mockResolvedValue(undefined),
+      findManyByDeviceSn: jest.fn().mockResolvedValue([]),
+    };
+    scaffoldCouplerDevicesService = {
+      upsertDevices: jest.fn().mockResolvedValue(undefined),
+      findManyByDeviceSn: jest.fn().mockResolvedValue([]),
+    };
+    smartMonitoringDevicesService = {
+      upsertBatch: jest.fn().mockResolvedValue(undefined),
+      findManyByDeviceSn: jest.fn().mockResolvedValue([]),
+    };
+    towerCraneDevicesService = {
+      upsertDevices: jest.fn().mockResolvedValue(undefined),
+      findManyByDeviceSn: jest.fn().mockResolvedValue([]),
+      findManyByMachineId: jest.fn().mockResolvedValue([]),
+    };
+    mobilePlantDevicesService = {
+      upsertDevices: jest.fn().mockResolvedValue(undefined),
+      findManyByDeviceSn: jest.fn().mockResolvedValue([]),
+      findManyByMachineId: jest.fn().mockResolvedValue([]),
+    };
+    mewpDevicesService = {
+      upsertDevices: jest.fn().mockResolvedValue(undefined),
+      findManyByDeviceSn: jest.fn().mockResolvedValue([]),
+    };
+    unifiedDevicesService = {
+      upsertDevices: jest.fn().mockResolvedValue(undefined),
+      findManyByDeviceSn: jest.fn().mockResolvedValue([]),
+    };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -87,6 +124,24 @@ describe('DevicesService', () => {
 
     it('should throw BadRequestException when devices is undefined', async () => {
       await expect(service.pushDevices(undefined as unknown as PushDeviceDto[])).rejects.toThrow(BadRequestException);
+    });
+  });
+
+  describe('createDevices', () => {
+    it('should throw BadRequestException when deviceSn already exists in database', async () => {
+      const deviceSn = 'SN-create-dup-db';
+      const raw = buildMockPushDevice({
+        category4S: CATEGORY_4S.AI_MONITORING,
+        deviceProperties: { deviceSn, deviceName: 'Device' },
+      });
+      let findManyCallCount = 0;
+      aiMonitoringDevicesService.findManyByDeviceSn = jest.fn().mockImplementation(() => {
+        findManyCallCount += 1;
+        return Promise.resolve(findManyCallCount > 1 ? [{ deviceSn }] : []);
+      });
+      await service.createDevices([raw]);
+      await expect(service.createDevices([raw])).rejects.toThrow(BadRequestException);
+      await expect(service.createDevices([raw])).rejects.toThrow(/already exist/);
     });
   });
 
