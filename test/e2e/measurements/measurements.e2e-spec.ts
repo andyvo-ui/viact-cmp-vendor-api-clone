@@ -87,6 +87,7 @@ function getDeviceSnForMeasurementCategory(category4S: string): string {
 function buildDevicePayloadForMeasurementCategory(
   category4S: string,
   deviceSn: string,
+  options: { machineId?: string } = {},
 ): Record<string, unknown> {
   const base = {
     siteId: 'XPC',
@@ -95,6 +96,9 @@ function buildDevicePayloadForMeasurementCategory(
     category4S,
   };
   const name = `e2e measurement ${category4S}`;
+  const machineId =
+    options.machineId ??
+    `${Date.now()}-${Math.floor(Math.random() * 1_000_000)}`.padStart(6, '0');
   switch (category4S) {
     case CATEGORY_4S_IOT_DEVICE.SMART_MONITORING_DEVICE:
       return {
@@ -106,21 +110,21 @@ function buildDevicePayloadForMeasurementCategory(
       return {
         ...base,
         deviceProperties: { deviceSn, deviceName: name },
-        machineProperties: { machineType: '182', machineId: '139209320' },
+        machineProperties: { machineType: '182', machineId },
         additionalProperties: { streamUrl: 'https://xxxx.flv', locationDesc: 'e2e' },
       };
     case CATEGORY_4S_IOT_DEVICE.TOWER_CRANE:
       return {
         ...base,
         deviceProperties: { deviceSn, deviceName: name },
-        machineProperties: { machineType: '182', machineId: '139209320' },
+        machineProperties: { machineType: '182', machineId },
         additionalProperties: { streamUrl: 'https://xxxx.flv' },
       };
     case CATEGORY_4S_IOT_DEVICE.MOBILE_PLANT_OPERATION:
       return {
         ...base,
         deviceProperties: { deviceSn, deviceName: name },
-        machineProperties: { machineType: '182', machineId: '139209320' },
+        machineProperties: { machineType: '182', machineId },
         additionalProperties: { streamUrl: 'https://xxxx.flv' },
       };
     case CATEGORY_4S_IOT_DEVICE.CONFINED_SPACE:
@@ -416,6 +420,15 @@ describe('Measurements (CIC v0.12) E2E', () => {
       expect(res.body).toHaveProperty('code');
     });
 
+    it('should return 400 when pushAt is non-ISO date string (TC-327 Invalid Date Format)', async () => {
+      const body = [buildMeasurement()];
+      (body[0] as Record<string, unknown>).pushAt = '05-03-2026 01:03:00';
+      const res = await postRequest(app, apiPath(prefix, 'measurements'), body);
+      expect(res.status).toBe(400);
+      expect(res.body).toHaveProperty('code');
+      expect(res.body).toHaveProperty('msg');
+    });
+
     it('should return 400 when both siteId and cicSiteId are missing', async () => {
       const body = [buildMeasurement()];
       const item = body[0] as Record<string, unknown>;
@@ -514,6 +527,29 @@ describe('Measurements (CIC v0.12) E2E', () => {
       const res = await postRequest(app, apiPath(prefix, 'measurements'), body);
       expect(res.status).toBe(400);
       expect(res.body).toHaveProperty('code');
+    });
+
+    it('should accept and coerce value when dataType is number but value is string (TC-328 Data Type Mismatch)', async () => {
+      const body = [buildMeasurement()];
+      const item = (body[0] as any).measurements[0];
+      item.dataType = 'number';
+      item.value = '123.45';
+      const res = await postRequest(app, apiPath(prefix, 'measurements'), body);
+      expect(res.status).toBe(200);
+      expect(res.body.code).toBe(RESPONSE_CODES.SUCCESS);
+      expect(res.body.msg).toBe('success');
+    });
+
+    it('should return 400 when cicSiteId is invalid (TC-329 Invalid Site ID)', async () => {
+      const invalidIds = [-1, 999999];
+      for (const invalidId of invalidIds) {
+        const body = [buildMeasurement()];
+        (body[0] as Record<string, unknown>).cicSiteId = invalidId;
+        const res = await postRequest(app, apiPath(prefix, 'measurements'), body);
+        expect(res.status).toBe(400);
+        expect(res.body).toHaveProperty('code');
+        expect(res.body).toHaveProperty('msg');
+      }
     });
 
     it('should return 401 when Authorization header is missing', async () => {

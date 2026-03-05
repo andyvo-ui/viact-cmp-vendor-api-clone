@@ -11,6 +11,7 @@ import { ScaffoldCouplerMeasurementsService } from '../../scaffold-coupler-monit
 import { PushAiMonitoringMeasurementDto } from 'src/modules/ai-monitoring/dto/push.ai-monitoring-measurement.param.dto';
 import { PushMeasurementDto as SmartMonitoringPushMeasurementDto } from 'src/modules/smart-monitoring/dto/push.measurement.param.dto';
 import { LatestMeasurementsService, LatestMeasurementPayload } from './latest-measurements.service';
+import { SitesService } from 'src/modules/sites/sites.service';
 
 /**
  * Service for handling unified measurement push from SP vendor
@@ -29,6 +30,7 @@ export class MeasurementsService {
     private readonly lockKeyMeasurementsService: LockKeyMeasurementsService,
     private readonly scaffoldCouplerMeasurementsService: ScaffoldCouplerMeasurementsService,
     private readonly latestMeasurementsService: LatestMeasurementsService,
+    private readonly sitesService: SitesService,
   ) {}
 
   /**
@@ -38,6 +40,17 @@ export class MeasurementsService {
   async pushMeasurements(measurements: PushMeasurementDto[]): Promise<void> {
     if (!Array.isArray(measurements) || measurements.length === 0) {
       throw new BadRequestException('Request body must be a non-empty array of measurements');
+    }
+
+    const uniqueCicSiteIds = [
+      ...new Set(
+        measurements
+          .map((dto) => dto.cicSiteId)
+          .filter((id): id is number => id !== undefined && id !== null),
+      ),
+    ];
+    if (uniqueCicSiteIds.length > 0) {
+      await this.sitesService.validateCicSiteIds(uniqueCicSiteIds);
     }
 
     // Group measurements by category4S
@@ -88,6 +101,30 @@ export class MeasurementsService {
   }
 
   /**
+   * Coerce measurement value based on dataType
+   */
+  private coerceMeasurementValue(rawValue: unknown, dataType: string): string | number {
+    const normalized = (dataType || '').toLowerCase();
+    if (normalized === 'number' || normalized === 'integer') {
+      if (typeof rawValue === 'number') {
+        return rawValue;
+      }
+      const num = Number(rawValue);
+      return num;
+    }
+    if (normalized === 'string') {
+      if (rawValue === null || rawValue === undefined) {
+        return '';
+      }
+      return String(rawValue);
+    }
+    if (rawValue === null || rawValue === undefined) {
+      return '';
+    }
+    return String(rawValue);
+  }
+
+  /**
    * Group measurements by category4S
    */
   private groupMeasurementsByCategory(
@@ -126,7 +163,7 @@ export class MeasurementsService {
               measurement: {
                 type: item.metricType,
                 dataType: item.dataType,
-                value: String(item.value),
+                value: this.coerceMeasurementValue(item.value, item.dataType),
                 unit: item.unit,
               },
             }) as SmartMonitoringPushMeasurementDto,
@@ -150,7 +187,7 @@ export class MeasurementsService {
         measurement: {
           type: item.metricType,
           dataType: item.dataType,
-          value: String(item.value),
+          value: this.coerceMeasurementValue(item.value, item.dataType),
           unit: item.unit,
         },
       })),
@@ -176,7 +213,7 @@ export class MeasurementsService {
         measurement: {
           type: item.metricType,
           dataType: item.dataType,
-          value: String(item.value),
+          value: this.coerceMeasurementValue(item.value, item.dataType),
           unit: item.unit,
         },
       })),
@@ -200,7 +237,7 @@ export class MeasurementsService {
         measurement: {
           type: item.metricType,
           dataType: item.dataType,
-          value: String(item.value),
+          value: this.coerceMeasurementValue(item.value, item.dataType),
           unit: item.unit,
         },
       })),
@@ -226,7 +263,7 @@ export class MeasurementsService {
         measurement: {
           type: item.metricType,
           dataType: item.dataType,
-          value: String(item.value),
+          value: this.coerceMeasurementValue(item.value, item.dataType),
           unit: item.unit,
         },
       })),
@@ -250,7 +287,7 @@ export class MeasurementsService {
         measurement: {
           type: item.metricType,
           dataType: item.dataType,
-          value: String(item.value),
+          value: this.coerceMeasurementValue(item.value, item.dataType),
           unit: item.unit,
         },
       })),
@@ -276,7 +313,7 @@ export class MeasurementsService {
         measurement: {
           type: item.metricType,
           dataType: item.dataType,
-          value: String(item.value),
+          value: this.coerceMeasurementValue(item.value, item.dataType),
           unit: item.unit,
         },
       })),
@@ -296,7 +333,7 @@ export class MeasurementsService {
         observedAt: item.observedAt ? new Date(item.observedAt) : null,
         measurementType: item.metricType,
         dataType: item.dataType,
-        value: String(item.value),
+        value: this.coerceMeasurementValue(item.value, item.dataType),
         unit: item.unit,
         metadata: undefined,
       })),

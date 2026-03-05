@@ -11,7 +11,7 @@ export interface LatestMeasurementPayload {
   observedAt?: Date | null;
   measurementType: string;
   dataType: string;
-  value: string;
+  value: string | number;
   unit: string;
   metadata?: Record<string, unknown> | null;
 }

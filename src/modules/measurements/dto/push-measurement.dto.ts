@@ -9,6 +9,7 @@ import {
   IsArray,
   ArrayMinSize,
   IsObject,
+  IsISO8601,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
@@ -64,6 +65,7 @@ export class PushMeasurementDto {
   })
   @IsString()
   @IsNotEmpty()
+  @IsISO8601({}, { message: 'pushAt must be a valid ISO 8601 date string' })
   pushAt: string;
 
   @ApiProperty({

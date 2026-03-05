@@ -13,6 +13,7 @@ import { HttpModule } from '@nestjs/axios';
 import { SequelizeModule } from '@nestjs/sequelize';
 import { DeviceLatestMeasurement } from 'src/database/models/device-latest-measurement.model';
 import { LatestMeasurementsService } from './services/latest-measurements.service';
+import { SitesModule } from 'src/modules/sites/sites.module';
 
 /**
  * Module for unified measurement push from SP vendor
@@ -28,6 +29,7 @@ import { LatestMeasurementsService } from './services/latest-measurements.servic
     ConfinedSpaceMonitoringModule,
     LockKeySystemModule,
     ScaffoldCouplerMonitoringModule,
+    SitesModule,
     HttpModule,
   ],
   controllers: [MeasurementsController, MeasurementsLatestWorker],

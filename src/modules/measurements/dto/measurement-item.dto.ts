@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty } from 'class-validator';
+import { IsString, IsNotEmpty, IsISO8601 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 /**
@@ -42,6 +42,7 @@ export class MeasurementItemDto {
   })
   @IsString()
   @IsNotEmpty()
+  @IsISO8601({}, { message: 'observedAt must be a valid ISO 8601 date string' })
   observedAt: string;
 }
 
