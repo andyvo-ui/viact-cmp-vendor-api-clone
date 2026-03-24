@@ -26,6 +26,10 @@ import { DevicesModule } from './modules/devices/devices.module';
 import { MeasurementsModule } from './modules/measurements/measurements.module';
 import { SoftwareModule } from './modules/software/software.module';
 import { SpVendorModule } from './sp-vendor/sp-vendor.module';
+import { AppController } from './app.controller';
+import { GroupingUnitModule } from './modules/grouping-unit/grouping-unit.module';
+import { CompanyModule } from './modules/company/company.module';
+import { MaintenanceModule } from './modules/maintenance/maintenance.module';
 
 import { PayloadSizeGuard } from './common/guards/payload-size.guard';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
@@ -78,8 +82,12 @@ import { RedisConfig } from './config/redis.config';
     MeasurementsModule,
     SoftwareModule,
     SpVendorModule,
+    GroupingUnitModule,
+    CompanyModule,
+    MaintenanceModule,
     HealthModule,
   ],
+  controllers: [AppController],
   providers: [
     {
       provide: APP_GUARD,

@@ -30,6 +30,9 @@ import { SiteSpVendorKey } from './models/site-sp-vendor-key.model';
 import { SiteSpVendorSyncState } from './models/site-sp-vendor-sync-state.model';
 import { DeviceLatestMeasurement } from './models/device-latest-measurement.model';
 import { UnifiedDevice } from './models/unified-device.model';
+import { GroupingUnit } from './models/grouping-unit.model';
+import { GroupingUnitCompany } from './models/grouping-unit-company.model';
+import { GroupingLevel } from './models/grouping-level.model';
 
 @Module({
   imports: [
@@ -72,6 +75,9 @@ import { UnifiedDevice } from './models/unified-device.model';
           SiteSpVendorSyncState,
           DeviceLatestMeasurement,
           UnifiedDevice,
+          GroupingUnit,
+          GroupingUnitCompany,
+          GroupingLevel,
         ],
         autoLoadModels: configService.get<string>('NODE_ENV') === 'development' ? true : false,
         synchronize: configService.get<boolean>('DB_SYNC', false),
