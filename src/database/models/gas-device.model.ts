@@ -15,7 +15,7 @@ export class GasDevice extends Model<GasDevice> {
 
   @Column({
     type: DataType.STRING,
-    field: 'company_code', // Map to DB column company_code
+    field: 'company_code', // Map ECMP company_code to siteId
   })
   siteId: string;
 

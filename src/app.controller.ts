@@ -1,14 +1,18 @@
 import {
   Controller,
   Get,
+  Put,
+  Body,
   HttpStatus,
   Request,
   UseGuards,
   UnauthorizedException,
+  BadRequestException,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { GroupingUnitService } from './modules/grouping-unit/grouping-unit.service';
 import { UmsAuthGuard } from './auth/guards/ums.auth.guard';
+import { RawResponse } from './common/decorators/raw-response.decorator';
 
 @ApiTags('App')
 @ApiBearerAuth()
@@ -16,8 +20,9 @@ import { UmsAuthGuard } from './auth/guards/ums.auth.guard';
 export class AppController {
   constructor(private readonly groupingUnitService: GroupingUnitService) {}
 
-  @Get('authenticated-with-grouping-unit')
+  @Get('v1/authenticated-with-grouping-unit')
   @UseGuards(UmsAuthGuard)
+  @RawResponse()
   @ApiOperation({
     summary: 'Get authenticated user profile with grouping unit hierarchy',
     description:
@@ -41,7 +46,42 @@ export class AppController {
     );
   }
 
+  @Put('v2/switch-company')
+  @UseGuards(UmsAuthGuard)
+  @RawResponse()
+  @ApiOperation({
+    summary: 'Switch company or grouping unit for the current user',
+    description: 'Updates the active company_code and/or grouping_unit_id for the authenticated user in UMS',
+  })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Switched successfully' })
+  async switchCompany(
+    @Request() req,
+    @Body('company_code') companyCode?: string,
+    @Body('grouping_unit_id') groupingUnitId?: string,
+  ): Promise<any> {
+    const token = req.headers.authorization?.split(' ')[1];
+    if (!token) throw new UnauthorizedException('No token provided');
+
+    const username = req.user?.username;
+    if (!username) throw new UnauthorizedException('User not identified');
+
+    if (!companyCode && !groupingUnitId) {
+      throw new BadRequestException('company_code or grouping_unit_id is required');
+    }
+
+    const currentCompanyCode = req.user?.company_code;
+
+    return await this.groupingUnitService.switchCompany(
+      username,
+      token,
+      companyCode,
+      groupingUnitId,
+      currentCompanyCode,
+    );
+  }
+
   @Get('verify-expiry')
+  @RawResponse()
   @ApiOperation({
     summary: 'Verify license expiry',
     description: 'Check if the current license is expired',

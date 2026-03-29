@@ -39,6 +39,10 @@ export class CompaniesUsers extends Model implements ICompaniesUsers {
   })
   company_code: string; // email + company_code = unique pare!
 
+  get siteId(): string {
+    return this.company_code;
+  }
+
   @Column({
     allowNull: true,
     defaultValue: 'admin',

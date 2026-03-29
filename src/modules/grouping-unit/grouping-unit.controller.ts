@@ -35,6 +35,7 @@ import { GroupingUnit } from 'src/database/models/grouping-unit.model';
 import { Company } from 'src/database/models/company.model';
 import { GroupingLevel } from 'src/database/models/grouping-level.model';
 import { UmsAuthGuard } from 'src/auth/guards/ums.auth.guard';
+import { RawResponse } from 'src/common/decorators/raw-response.decorator';
 
 @ApiTags('Grouping Unit')
 @ApiBearerAuth()
@@ -44,6 +45,7 @@ export class GroupingUnitController {
   constructor(private readonly groupingUnitService: GroupingUnitService) {}
 
   @Post()
+  @RawResponse()
   @ApiOperation({
     summary: 'Create a new grouping unit',
     description: 'Creates a new grouping unit in the hierarchy',
@@ -68,6 +70,7 @@ export class GroupingUnitController {
   }
 
   @Get('unit/:unitId')
+  @RawResponse()
   @ApiOperation({
     summary: 'Get grouping unit tree from a unit',
     description:
@@ -99,6 +102,7 @@ export class GroupingUnitController {
   }
 
   @Get('unit/:unitId/root')
+  @RawResponse()
   @ApiOperation({
     summary: 'Get root unit of a grouping unit',
     description:
@@ -226,6 +230,7 @@ export class GroupingUnitController {
   }
 
   @Get('companies/:id')
+  @RawResponse()
   @ApiOperation({
     summary: 'Get companies by grouping unit ID',
     description:
@@ -257,6 +262,7 @@ export class GroupingUnitController {
   }
 
   @Get('roots')
+  @RawResponse()
   @ApiOperation({
     summary: 'List root grouping units',
     description: 'Returns all active root-level grouping units',
@@ -274,6 +280,7 @@ export class GroupingUnitController {
   }
 
   @Get('levels')
+  @RawResponse()
   @ApiOperation({
     summary: 'List grouping levels',
     description: 'Returns the available grouping levels ordered by hierarchy',
@@ -473,6 +480,7 @@ export class GroupingUnitController {
   }
 
   @Get(':id')
+  @RawResponse()
   @ApiOperation({
     summary: 'Get grouping unit by ID',
     description: 'Returns detailed information about a specific grouping unit',
@@ -614,5 +622,24 @@ export class GroupingUnitController {
       result[key] = value;
     }
     return result;
+  }
+
+  @Get(':id/feature-flags')
+  @RawResponse()
+  @ApiOperation({ summary: 'Get aggregated feature flags for a grouping unit' })
+  @ApiQuery({
+    name: 'keys',
+    description: 'Comma-separated list of company_settings keys',
+    required: true,
+  })
+  async getFeatureFlags(
+    @Param('id') id: string,
+    @Query('keys') keys: string,
+  ): Promise<Record<string, boolean>> {
+    const keyList = (keys || '')
+      .split(',')
+      .map((k) => k.trim())
+      .filter(Boolean);
+    return this.groupingUnitService.getFeatureFlags(id, keyList);
   }
 }

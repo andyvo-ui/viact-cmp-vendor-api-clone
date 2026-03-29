@@ -26,10 +26,41 @@ import { DevicesModule } from './modules/devices/devices.module';
 import { MeasurementsModule } from './modules/measurements/measurements.module';
 import { SoftwareModule } from './modules/software/software.module';
 import { SpVendorModule } from './sp-vendor/sp-vendor.module';
-import { AppController } from './app.controller';
+import { MonitorsModule } from './modules/monitors/monitors.module';
+import { SiteplansModule } from './modules/siteplans/siteplans.module';
+import { GasDevicesModule } from './modules/gas-devices/gas-devices.module';
 import { GroupingUnitModule } from './modules/grouping-unit/grouping-unit.module';
-import { CompanyModule } from './modules/company/company.module';
+import { EnginesModule } from './modules/engines/engines.module';
+import { WeatherModule } from './modules/weather/weather.module';
 import { MaintenanceModule } from './modules/maintenance/maintenance.module';
+import { CompanyModule } from './modules/company/company.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
+import { CommentsModule } from './modules/comments/comments.module';
+import { ProjectsModule } from './modules/projects/projects.module';
+import { FcmModule } from './modules/fcm/fcm.module';
+import { DashboardModule } from './modules/dashboard/dashboard.module';
+import { CmeModule } from './modules/companies-monitors-engines/cme.module';
+import { StatsModule } from './modules/stats/stats.module';
+import { FileUploadModule } from './modules/file-upload/file-upload.module';
+import { UserPreferenceModule } from './modules/userpreference/userpreference.module';
+import { ForgeModelModule } from './modules/forge-model/forge-model.module';
+import { PermitModule } from './modules/permit/permit.module';
+import { VideoDetectionModule } from './modules/video-detection/video-detection.module';
+import { DetectionModule } from './modules/detection/detection.module';
+import { FloorsModule } from './modules/floors/floors.module';
+import { ObjectsMappingModule } from './modules/objects-mapping/objects-mapping.module';
+import { WorkersModule } from './modules/workers/workers.module';
+import { AttendanceRecordModule } from './modules/attendance-record/attendance-record.module';
+import { LoggerApiModule } from './modules/logger-api/logger-api.module';
+import { DroneAnalysisModule } from './modules/drone-analysis/drone-analysis.module';
+import { SensorsModule } from './modules/sensors/sensors.module';
+import { SmartGateModule } from './modules/smart-gate/smart-gate.module';
+import { SmartEyeGroupsModule } from './modules/smart-eye-groups/smart-eye-groups.module';
+import { BoundariesModule } from './modules/boundaries/boundaries.module';
+import { LayoutsModule } from './modules/layouts/layouts.module';
+import { ReportsModule } from './modules/reports/reports.module';
+import { MobileCaptureModule } from './modules/mobile-capture/mobile-capture.module';
+import { AppController } from './app.controller';
 
 import { PayloadSizeGuard } from './common/guards/payload-size.guard';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
@@ -81,10 +112,41 @@ import { RedisConfig } from './config/redis.config';
     DevicesModule,
     MeasurementsModule,
     SoftwareModule,
-    SpVendorModule,
+    // SpVendorModule,
+    MonitorsModule,
+    SiteplansModule,
+    GasDevicesModule,
     GroupingUnitModule,
-    CompanyModule,
+    EnginesModule,
+    WeatherModule,
     MaintenanceModule,
+    CompanyModule,
+    NotificationsModule,
+    CommentsModule,
+    ProjectsModule,
+    FcmModule,
+    DashboardModule,
+    CmeModule,
+    StatsModule,
+    FileUploadModule,
+    UserPreferenceModule,
+    ForgeModelModule,
+    PermitModule,
+    VideoDetectionModule,
+    DetectionModule,
+    FloorsModule,
+    ObjectsMappingModule,
+    WorkersModule,
+    AttendanceRecordModule,
+    LoggerApiModule,
+    DroneAnalysisModule,
+    SensorsModule,
+    SmartGateModule,
+    SmartEyeGroupsModule,
+    BoundariesModule,
+    LayoutsModule,
+    ReportsModule,
+    MobileCaptureModule,
     HealthModule,
   ],
   controllers: [AppController],

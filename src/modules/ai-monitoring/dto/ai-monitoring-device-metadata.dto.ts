@@ -22,6 +22,22 @@ export class AiMonitoringDeviceMetadataDto {
   streamUrl?: string;
 
   @ApiPropertyOptional({
+    description: 'Sub-stream URL (flv/rtsp/rtmp/hls)',
+    example: 'rtsp://example.com/substream',
+  })
+  @IsString()
+  @IsOptional()
+  subStreamUrl?: string;
+
+  @ApiPropertyOptional({
+    description: 'RTMP stream URL',
+    example: 'rtmp://example.com/live/stream',
+  })
+  @IsString()
+  @IsOptional()
+  rtmpUrl?: string;
+
+  @ApiPropertyOptional({
     description: 'Location description of device',
     example: 'Tower crane #2 - level 10',
   })

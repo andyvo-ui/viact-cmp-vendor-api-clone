@@ -17,6 +17,8 @@ import { getTableName } from '../database.utils';
 export interface AiMonitoringDeviceMetadata {
   remark?: string;
   streamUrl?: string;
+  subStreamUrl?: string;
+  rtmpUrl?: string;
   locationDesc?: string;
 }
 
@@ -105,9 +107,79 @@ export class AiMonitoringDevice extends Model {
   @Column({
     type: DataType.JSON,
     allowNull: true,
-    comment: 'Optional metadata about the device',
+    comment: 'Optional metadata: { remark, streamUrl, subStreamUrl, rtmpUrl, locationDesc }',
   })
   metadata?: AiMonitoringDeviceMetadata;
+
+  // --- Monitor-compatible fields ---
+
+  @Column({ type: DataType.STRING(255), allowNull: true })
+  snapshot?: string;
+
+  @Column({ type: DataType.DATE, allowNull: true })
+  snapshotCreatedAt?: Date;
+
+  @Column({ type: DataType.STRING(255), allowNull: true })
+  type?: string;
+
+  @Column({ type: DataType.STRING(255), allowNull: true, defaultValue: 'blue' })
+  color?: string;
+
+  @Column({ type: DataType.STRING(255), allowNull: true, defaultValue: 'online' })
+  status?: string;
+
+  @Column({ type: DataType.TEXT, allowNull: true, comment: 'JSON array of engine IDs' })
+  engines?: string;
+
+  @Column({ type: DataType.TEXT, allowNull: true, comment: 'JSON array' })
+  enginesRequireApproval?: string;
+
+  @Column({ type: DataType.TEXT, allowNull: true, comment: 'JSON array of zone objects' })
+  zone?: string;
+
+  @Column({ type: DataType.TEXT, allowNull: true, comment: 'JSON array' })
+  pendingEngines?: string;
+
+  @Column({ type: DataType.TEXT, allowNull: true, comment: 'JSON object' })
+  config?: string;
+
+  @Column({ type: DataType.TEXT, allowNull: true, comment: 'JSON object' })
+  graph?: string;
+
+  @Column({ type: DataType.TEXT, allowNull: true, comment: 'JSON array' })
+  rule?: string;
+
+  @Column({ type: DataType.STRING(255), allowNull: true })
+  seqNoFormat?: string;
+
+  @Column({ type: DataType.TEXT, allowNull: true })
+  description?: string;
+
+  @Column({ type: DataType.BOOLEAN, allowNull: true, defaultValue: false })
+  isThermalCamera?: boolean;
+
+  @Column({ type: DataType.BOOLEAN, allowNull: true, defaultValue: false })
+  isVideo?: boolean;
+
+  @Column({ type: DataType.BOOLEAN, allowNull: true, defaultValue: false })
+  isDroneVideo?: boolean;
+
+  @Column({ type: DataType.STRING(255), allowNull: true })
+  cameraIdentification?: string;
+
+  @Column({ type: DataType.STRING(255), allowNull: true })
+  platformDeviceId?: string;
+
+  @Column({ type: DataType.STRING(255), allowNull: true })
+  batteryMonitoringDeviceSn?: string;
+
+  @Column({ type: DataType.FLOAT, allowNull: true })
+  batteryPercentage?: number;
+
+  @Column({ type: DataType.FLOAT, allowNull: true })
+  batteryThreshold?: number;
+
+  // --- Timestamps ---
 
   @CreatedAt
   createdAt: Date;
@@ -123,9 +195,6 @@ export class AiMonitoringDevice extends Model {
   })
   latestMeasurements?: DeviceLatestMeasurement[];
 
-  /**
-   * Custom JSON serialization
-   */
   toJSON() {
     const values = { ...this.get() };
     return values;

@@ -8,10 +8,13 @@ import { InjectModel } from '@nestjs/sequelize';
 import { ConfigService } from '@nestjs/config';
 import { AiMonitoringDeviceAlert } from 'src/database/models/ai-monitoring-alert.model';
 import { AiMonitoringDevice } from 'src/database/models/ai-monitoring-device.model';
+import { Monitor } from 'src/database/models/monitor.model';
+import { Engine } from 'src/database/models/engine.model';
 import { PushAiAlertDto } from '../dto/push.ai-alert.param.dto';
 import { PushAlertVideoDto } from '../dto/push.alert-video.param.dto';
 import { UpdateAiAlertHandlingStatusDto } from '../dto/update.ai-alert-handling-status.param.dto';
 import { QueryAiAlertDto } from '../dto/query.ai-alert.param.dto';
+import { GetDetectionQueryDto } from '../dto/get-detection-query.dto';
 import { AlertStatus } from 'src/common/enums/alert-status.enum';
 import { SitesService } from 'src/modules/sites/sites.service';
 import { Op, Sequelize } from 'sequelize';
@@ -30,6 +33,10 @@ export class AiMonitoringAlertsService {
     private alertModel: typeof AiMonitoringDeviceAlert,
     @InjectModel(AiMonitoringDevice)
     private deviceModel: typeof AiMonitoringDevice,
+    @InjectModel(Monitor)
+    private monitorModel: typeof Monitor,
+    @InjectModel(Engine)
+    private engineModel: typeof Engine,
     private readonly configService: ConfigService,
     private sitesService: SitesService,
   ) { }
@@ -479,5 +486,202 @@ export class AiMonitoringAlertsService {
       name: nameBySn.get(r.deviceSn) ?? r.deviceSn,
       count: parseInt(String(r.count), 10) || 0,
     }));
+  }
+
+  // ---------------------------------------------------------------------------
+  // ECMP UI-compatible methods — return IDetection shape
+  // ---------------------------------------------------------------------------
+
+  private mapAlertStatusToApproved(alertStatus: number): string {
+    return alertStatus === 0 ? 'no' : 'yes';
+  }
+
+  private toDetectionShape(
+    alert: AiMonitoringDeviceAlert,
+    monitor?: Monitor | null,
+    engineDetail?: Engine | null,
+  ): object {
+    return {
+      id: alert.alertId,
+      timestamp: alert.alertTime,
+      approved: this.mapAlertStatusToApproved(alert.alertStatus),
+      alert: true,
+      monitor_id: alert.deviceSn,
+      engine: alert.alertType,
+      image_url: (alert.metadata as any)?.imageUrl ?? '',
+      video_url: alert.videoUrl ?? '',
+      seq_no: alert.seqNo ?? '',
+      status: alert.detectionStatus ?? 'completed',
+      reason: alert.reason ?? '',
+      zone: alert.zone ?? null,
+      attributes: alert.attributes ?? null,
+      license_plate: alert.licensePlate ?? '',
+      type: alert.detectionType ?? '',
+      unread: alert.unread ?? false,
+      approved_by: alert.approvedBy ?? '',
+      cover_closed: alert.coverClosed ?? false,
+      alert_level: alert.alertLevel,
+      alert_message: alert.alertMessage,
+      created_at: alert.createdAt,
+      updated_at: alert.updatedAt,
+      monitor: monitor
+        ? { id: monitor.id, name: monitor.name, status: (monitor as any).status ?? null }
+        : null,
+      engineDetail: engineDetail
+        ? {
+            id: engineDetail.id,
+            name: engineDetail.name,
+            color: engineDetail.color,
+            title: engineDetail.title,
+            show_on_home: engineDetail.show_on_home,
+          }
+        : null,
+    };
+  }
+
+  /**
+   * GET /api/detection — paginated list in ECMP IDetection shape
+   */
+  async findAllAsDetections(
+    company_code: string,
+    query: GetDetectionQueryDto = {},
+  ): Promise<object> {
+    const page = Number(query.page) || 1;
+    const limit = Number(query.limit) || 20;
+    const offset = (page - 1) * limit;
+
+    const where: any = { siteId: company_code };
+
+    if (query.monitor_id) {
+      const monitorIds = query.monitor_id.split(',').filter(Boolean);
+      if (monitorIds.length === 1) {
+        where.deviceSn = monitorIds[0];
+      } else if (monitorIds.length > 1) {
+        where.deviceSn = { [Op.in]: monitorIds };
+      }
+    }
+
+    if (query.engine) {
+      const engines = query.engine.split(',').filter(Boolean);
+      where.alertType = {
+        [Op.and]: [{ [Op.in]: engines }, { [Op.ne]: 'unstable-stream' }],
+      };
+    } else {
+      where.alertType = { [Op.ne]: 'unstable-stream' };
+    }
+
+    if (query.approved !== undefined) {
+      where.alertStatus =
+        query.approved === 'no'
+          ? AlertStatus.UNPROCESSED
+          : { [Op.in]: [AlertStatus.PROCESSING, AlertStatus.PROCESSED] };
+    }
+
+    if (query.status) {
+      const statuses = query.status.split(',').filter(Boolean);
+      where.detectionStatus = statuses.length === 1 ? statuses[0] : { [Op.in]: statuses };
+    }
+
+    if (query.period_from || query.period_to) {
+      where.alertTime = {};
+      if (query.period_from) where.alertTime[Op.gte] = new Date(query.period_from);
+      if (query.period_to) where.alertTime[Op.lte] = new Date(query.period_to);
+    }
+
+    const order: any[] = [['alertTime', query.order === 'ASC' ? 'ASC' : 'DESC']];
+
+    const { rows, count } = await this.alertModel.findAndCountAll({ where, limit, offset, order });
+
+    // Batch-fetch monitors and engines for the page
+    const monitorIds = [...new Set(rows.map((a) => a.deviceSn).filter(Boolean))];
+    const engineIds = [...new Set(rows.map((a) => a.alertType).filter(Boolean))];
+    const [monitors, engines] = await Promise.all([
+      monitorIds.length
+        ? this.monitorModel.findAll({ where: { id: { [Op.in]: monitorIds } }, raw: true })
+        : Promise.resolve([]),
+      engineIds.length
+        ? this.engineModel.findAll({ where: { id: { [Op.in]: engineIds } }, raw: true })
+        : Promise.resolve([]),
+    ]);
+    const monitorMap = Object.fromEntries(monitors.map((m) => [m.id, m]));
+    const engineMap = Object.fromEntries(engines.map((e) => [e.id, e]));
+
+    return {
+      totalCount: count,
+      data: rows.map((a) =>
+        this.toDetectionShape(a, monitorMap[a.deviceSn], engineMap[a.alertType]),
+      ),
+      page: page - 1,
+    };
+  }
+
+  /**
+   * GET /api/detection/:id — single detection by alertId
+   */
+  async findOneAsDetection(alertId: string, company_code: string): Promise<object> {
+    const alert = await this.alertModel.findOne({ where: { alertId, siteId: company_code } });
+    if (!alert) throw new NotFoundException(`Detection ${alertId} not found`);
+    return this.toDetectionShape(alert);
+  }
+
+  /**
+   * GET /api/detection/unauthenticated/:id — public, no auth
+   */
+  async findPublicDetection(alertId: string): Promise<object> {
+    const alert = await this.alertModel.findOne({ where: { alertId } });
+    if (!alert) throw new NotFoundException(`Detection ${alertId} not found`);
+    return this.toDetectionShape(alert);
+  }
+
+  /**
+   * PUT /api/detection/:id — update detection fields
+   */
+  async updateDetection(alertId: string, company_code: string, body: any): Promise<object> {
+    const alert = await this.alertModel.findOne({ where: { alertId, siteId: company_code } });
+    if (!alert) throw new NotFoundException(`Detection ${alertId} not found`);
+
+    const updates: Partial<AiMonitoringDeviceAlert> = {};
+    if (body.approved !== undefined)
+      updates.alertStatus = body.approved === 'no' ? AlertStatus.UNPROCESSED : AlertStatus.PROCESSING;
+    if (body.reason !== undefined) updates.reason = body.reason;
+    if (body.unread !== undefined) updates.unread = body.unread;
+    if (body.approved_by !== undefined) updates.approvedBy = body.approved_by;
+    if (body.status !== undefined) updates.detectionStatus = body.status;
+    if (body.type !== undefined) updates.detectionType = body.type;
+    if (body.cover_closed !== undefined) updates.coverClosed = body.cover_closed;
+
+    await alert.update(updates);
+    return this.toDetectionShape(alert);
+  }
+
+  /**
+   * PATCH /api/detection/multiple — bulk update approved status
+   */
+  async bulkUpdateDetections(
+    ids: string[],
+    status: string,
+    company_code: string,
+  ): Promise<object[]> {
+    if (!Array.isArray(ids) || ids.length === 0) {
+      throw new BadRequestException('ids must be a non-empty array');
+    }
+    const alertStatus = status === 'no' ? AlertStatus.UNPROCESSED : AlertStatus.PROCESSING;
+    await this.alertModel.update(
+      { alertStatus },
+      { where: { alertId: { [Op.in]: ids }, siteId: company_code } },
+    );
+    const updated = await this.alertModel.findAll({
+      where: { alertId: { [Op.in]: ids }, siteId: company_code },
+    });
+    return updated.map((a) => this.toDetectionShape(a));
+  }
+
+  /**
+   * DELETE /api/detection/:id
+   */
+  async deleteDetection(alertId: string, company_code: string): Promise<void> {
+    const alert = await this.alertModel.findOne({ where: { alertId, siteId: company_code } });
+    if (!alert) throw new NotFoundException(`Detection ${alertId} not found`);
+    await alert.destroy();
   }
 }

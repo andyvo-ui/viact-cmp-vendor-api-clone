@@ -9,6 +9,7 @@ import {
   Min,
   Max,
   IsObject,
+  IsBoolean,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
@@ -124,5 +125,71 @@ export class PushAiAlertDto {
   @Type(() => AiAlertMetadataDto)
   @IsOptional()
   metadata?: AiAlertMetadataDto;
+
+  // -------------------------------------------------------------------------
+  // ECMP Detection-compatible fields (optional — SP can push for full compat)
+  // -------------------------------------------------------------------------
+
+  @ApiProperty({
+    description: 'Dynamic detection attributes (GPS, counts, etc.) — maps to ECMP detection.attributes',
+    required: false,
+  })
+  @IsObject()
+  @IsOptional()
+  attributes?: object;
+
+  @ApiProperty({
+    description: 'Zone polygon data — maps to ECMP detection.zone',
+    required: false,
+  })
+  @IsObject()
+  @IsOptional()
+  zone?: object;
+
+  @ApiProperty({
+    description: 'Sequence number — maps to ECMP detection.seq_no',
+    example: 'seq-001',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  seqNo?: string;
+
+  @ApiProperty({
+    description: 'Processing pipeline status — maps to ECMP detection.status',
+    example: 'completed',
+    enum: ['airetraining', 'pending', 'inprogress', 'completed'],
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  detectionStatus?: string;
+
+  @ApiProperty({
+    description: 'Detection category — maps to ECMP detection.type',
+    example: 'intrusion',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  detectionType?: string;
+
+  @ApiProperty({
+    description: 'OCR license plate result — maps to ECMP detection.license_plate',
+    example: 'ABC1234',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  licensePlate?: string;
+
+  @ApiProperty({
+    description: 'Cover/lid closed status — maps to ECMP detection.cover_closed',
+    example: false,
+    required: false,
+  })
+  @IsBoolean()
+  @IsOptional()
+  coverClosed?: boolean;
 }
 

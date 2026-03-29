@@ -49,6 +49,83 @@ export class AiMonitoringDeviceAlert extends BaseAlert {
   })
   handleTime?: Date;
 
+  // -------------------------------------------------------------------------
+  // ECMP Detection-compatible fields (added for /api/detection migration)
+  // -------------------------------------------------------------------------
+
+  @Column({
+    type: DataType.JSON,
+    allowNull: true,
+    comment: 'Dynamic detection attributes (GPS, counts, etc.) — maps to ECMP detection.attributes',
+  })
+  attributes?: object;
+
+  @Column({
+    type: DataType.JSON,
+    allowNull: true,
+    comment: 'Zone polygon data — maps to ECMP detection.zone',
+  })
+  zone?: object;
+
+  @Column({
+    type: DataType.STRING(255),
+    allowNull: true,
+    comment: 'Sequence number — maps to ECMP detection.seq_no',
+  })
+  seqNo?: string;
+
+  @Column({
+    type: DataType.STRING(50),
+    allowNull: true,
+    defaultValue: 'completed',
+    comment: 'Processing pipeline status — maps to ECMP detection.status',
+  })
+  detectionStatus?: string;
+
+  @Column({
+    type: DataType.TEXT,
+    allowNull: true,
+    comment: 'Approval/rejection reason — maps to ECMP detection.reason',
+  })
+  reason?: string;
+
+  @Column({
+    type: DataType.BOOLEAN,
+    allowNull: true,
+    defaultValue: true,
+    comment: 'Read status — maps to ECMP detection.unread',
+  })
+  unread?: boolean;
+
+  @Column({
+    type: DataType.STRING(255),
+    allowNull: true,
+    comment: 'Username who approved — maps to ECMP detection.approved_by',
+  })
+  approvedBy?: string;
+
+  @Column({
+    type: DataType.STRING(255),
+    allowNull: true,
+    comment: 'Detection category — maps to ECMP detection.type',
+  })
+  detectionType?: string;
+
+  @Column({
+    type: DataType.STRING(255),
+    allowNull: true,
+    comment: 'OCR license plate result — maps to ECMP detection.license_plate',
+  })
+  licensePlate?: string;
+
+  @Column({
+    type: DataType.BOOLEAN,
+    allowNull: true,
+    defaultValue: false,
+    comment: 'Cover/lid closed status — maps to ECMP detection.cover_closed',
+  })
+  coverClosed?: boolean;
+
   @BelongsTo(() => AiMonitoringDevice, {
     foreignKey: 'deviceSn',
     targetKey: 'deviceSn',

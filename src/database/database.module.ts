@@ -30,9 +30,28 @@ import { SiteSpVendorKey } from './models/site-sp-vendor-key.model';
 import { SiteSpVendorSyncState } from './models/site-sp-vendor-sync-state.model';
 import { DeviceLatestMeasurement } from './models/device-latest-measurement.model';
 import { UnifiedDevice } from './models/unified-device.model';
+import { Monitor } from './models/monitor.model';
+import { Engine } from './models/engine.model';
+import { Location } from './models/location.model';
+import { Maintenance } from './models/maintenance.model';
+import { Siteplan } from './models/siteplan.model';
+import { GasDevice } from './models/gas-device.model';
+import { GroupingLevel } from './models/grouping-level.model';
 import { GroupingUnit } from './models/grouping-unit.model';
 import { GroupingUnitCompany } from './models/grouping-unit-company.model';
-import { GroupingLevel } from './models/grouping-level.model';
+import { UserNotification } from './models/user-notification.model';
+import { Comment } from './models/comment.model';
+import { Project } from './models/project.model';
+import { FcmDeviceToken } from './models/fcm-device-token.model';
+import { Layout } from './models/layout.model';
+import { CompanySetting } from './models/company-setting.model';
+import { Permit } from './models/permit.model';
+import { PermitTemplate } from './models/permit-template.model';
+import { PermitSignature } from './models/permit-signature.model';
+import { PermitCategory } from './models/permit-category.model';
+import { PermitUser } from './models/permit-user.model';
+import { PermitLog } from './models/permit-log.model';
+import { PermitAiSummary } from './models/permit-ai-summary.model';
 
 @Module({
   imports: [
@@ -75,12 +94,31 @@ import { GroupingLevel } from './models/grouping-level.model';
           SiteSpVendorSyncState,
           DeviceLatestMeasurement,
           UnifiedDevice,
+          Monitor,
+          Siteplan,
+          GasDevice,
+          GroupingLevel,
           GroupingUnit,
           GroupingUnitCompany,
-          GroupingLevel,
+          Engine,
+          Location,
+          Maintenance,
+          UserNotification,
+          Comment,
+          Project,
+          FcmDeviceToken,
+          Layout,
+          CompanySetting,
+          Permit,
+          PermitTemplate,
+          PermitSignature,
+          PermitCategory,
+          PermitUser,
+          PermitLog,
+          PermitAiSummary,
         ],
         autoLoadModels: configService.get<string>('NODE_ENV') === 'development' ? true : false,
-        synchronize: configService.get<boolean>('DB_SYNC', false),
+        synchronize: configService.get<string>('DB_SYNC') === 'true',
         logging: configService.get<string>('DB_LOGGING') === 'true' ? true : false,
         pool: {
           max: 10,

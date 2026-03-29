@@ -73,12 +73,12 @@ export class GroupingUnit extends Model<GroupingUnit> {
   })
   is_active: boolean;
 
-  @BelongsToMany(
-    () => Company,
-    () => GroupingUnitCompany,
-    'grouping_unit_id',
-    'company_code',
-  )
+  @BelongsToMany(() => Company, {
+    through: () => GroupingUnitCompany,
+    foreignKey: 'grouping_unit_id',
+    otherKey: 'company_code',
+    targetKey: 'siteId',
+  })
   companies: Company[];
 
   @Column({

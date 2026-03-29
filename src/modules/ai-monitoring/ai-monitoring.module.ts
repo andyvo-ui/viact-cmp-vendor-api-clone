@@ -9,6 +9,7 @@ import { AiMonitoringMeasurementsController } from './controllers/ai-monitoring-
 import { AiMonitoringAlertsCmpController } from './controllers/ai-monitoring-alerts.cmp.controller';
 import { AiMonitoringDevicesCmpController } from './controllers/ai-monitoring-devices.cmp.controller';
 import { AiMonitoringMeasurementsCmpController } from './controllers/ai-monitoring-measurements.cmp.controller';
+import { AiMonitoringDetectionController } from './controllers/ai-monitoring-detection.controller';
 import { AiMonitoringPullWorker } from './controllers/ai-monitoring.pull.worker';
 import { AiMonitoringDevicesService } from './services/ai-monitoring-devices.service';
 import { AiMonitoringAlertsService } from './services/ai-monitoring-alerts.service';
@@ -17,6 +18,9 @@ import { AiMonitoringDevice } from 'src/database/models/ai-monitoring-device.mod
 import { AiMonitoringDeviceAlert } from 'src/database/models/ai-monitoring-alert.model';
 import { AiMonitoringMeasurement } from 'src/database/models/ai-monitoring-measurement.model';
 import { DeviceLatestMeasurement } from 'src/database/models/device-latest-measurement.model';
+import { Company } from 'src/database/models/company.model';
+import { Monitor } from 'src/database/models/monitor.model';
+import { Engine } from 'src/database/models/engine.model';
 import { AuthModule } from '../../auth/auth.module';
 import { OrganizationsModule } from '../organizations/organizations.module';
 import { SitesModule } from '../sites/sites.module';
@@ -36,6 +40,9 @@ import { AiMonitoringInsertWorker } from './controllers/ai-monitoring.insert.wor
       AiMonitoringDeviceAlert,
       AiMonitoringMeasurement,
       DeviceLatestMeasurement,
+      Company,
+      Monitor,
+      Engine,
     ]),
     HttpModule,
     AuthModule,
@@ -51,6 +58,7 @@ import { AiMonitoringInsertWorker } from './controllers/ai-monitoring.insert.wor
     AiMonitoringAlertsCmpController,
     AiMonitoringDevicesCmpController,
     AiMonitoringMeasurementsCmpController,
+    AiMonitoringDetectionController,
     AiMonitoringPullWorker,
     AiMonitoringInsertWorker,
   ],

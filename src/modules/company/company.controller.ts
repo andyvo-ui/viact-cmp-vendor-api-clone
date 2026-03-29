@@ -34,7 +34,7 @@ export class CompanyController {
       where,
       order: orderBy ? [[orderBy, 'ASC']] : [['name', 'ASC']],
     });
-    return companies.map((c) => ({ ...c.toJSON(), company_code: c.siteId }));
+    return companies;
   }
 
   @Get(':id')
@@ -43,7 +43,7 @@ export class CompanyController {
       where: { [Op.or]: [{ id }, { siteId: id }] },
     });
     if (!company) return null;
-    return { ...company.toJSON(), company_code: company.siteId };
+    return company;
   }
 
   @Post()

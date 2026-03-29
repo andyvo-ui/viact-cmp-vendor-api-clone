@@ -5,7 +5,7 @@ import {
   PrimaryKey,
   DataType,
   HasMany,
-  Index,
+  Unique,
 } from 'sequelize-typescript';
 import { GroupingUnit } from './grouping-unit.model';
 
@@ -21,7 +21,7 @@ export class GroupingLevel extends Model<GroupingLevel> {
   })
   id: string;
 
-  @Index({ unique: true, name: 'idx_grouping_levels_code' })
+  @Unique
   @Column({
     type: DataType.STRING(50),
     allowNull: false,

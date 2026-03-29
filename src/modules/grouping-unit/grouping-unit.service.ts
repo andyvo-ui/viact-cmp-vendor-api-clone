@@ -142,8 +142,24 @@ export class GroupingUnitService {
     rootId: string,
     hasChildren = false,
   ): GroupingUnitResponseDto {
+    console.log('unit', unit);
+    console.log('rootId', rootId);
+    console.log('hasChildren', hasChildren);
     const companies = hasChildren ? undefined : unit.companies ?? [];
-
+    console.log('companies', companies);
+    //handle if companies is undefined
+    if (companies === undefined) {
+      return {
+        id: unit.id,
+        name: unit.name,
+        root_id: rootId,
+        parent_id: unit.parent_id ?? undefined,
+        metadata: unit.metadata,
+        sort_order: unit.level?.sort_order ?? 0,
+        children: [],
+        companies: [],
+      };
+    }
     return {
       id: unit.id,
       name: unit.name,
@@ -155,8 +171,8 @@ export class GroupingUnitService {
       companies: companies.map((c) => ({
         id: c.id,
         name: c.name,
-        company_code: c.siteId,
-        status: (c as any).status,
+        company_code: c.company_code,
+        status: undefined,
       })),
     };
   }
@@ -423,7 +439,8 @@ export class GroupingUnitService {
     }
 
     // Extract unique company codes from user's company assignments
-    const companyCodes = userCompanies.map((uc) => uc.company_code);
+    console.log('userCompanies', userCompanies);
+    const companyCodes = userCompanies.map((uc) => uc.siteId);
     return Array.from(new Set(companyCodes));
   }
 
@@ -779,15 +796,21 @@ export class GroupingUnitService {
       ? new Set(allowedCompanyCodes)
       : null;
 
-    const targetUnit = await GroupingUnit.findByPk(unitId, {
-      include: [
-        {
-          model: GroupingLevel,
-          as: 'level',
-          attributes: ['id', 'sort_order'],
-        },
-      ],
+    const levelInclude = {
+      model: GroupingLevel,
+      as: 'level',
+      attributes: ['id', 'sort_order'],
+    };
+    let targetUnit = await GroupingUnit.findByPk(unitId, {
+      include: [levelInclude],
     });
+    // Fallback: look up by code (used when grouping_unit_id stores the code field, not UUID)
+    if (!targetUnit) {
+      targetUnit = await GroupingUnit.findOne({
+        where: { code: unitId },
+        include: [levelInclude],
+      });
+    }
 
     if (!targetUnit) {
       throw new NotFoundException(`Grouping unit with ID ${unitId} not found`);
@@ -824,7 +847,7 @@ export class GroupingUnitService {
           model: Company,
           as: 'company',
           required: false,
-          attributes: ['id', 'name', 'siteId', 'status'],
+          attributes: ['id', 'name', 'siteId'],
         },
       ],
     });
@@ -947,7 +970,7 @@ export class GroupingUnitService {
           model: Company,
           as: 'company',
           required: false,
-          attributes: ['id', 'name', 'siteId', 'status'],
+          attributes: ['id', 'name', 'siteId'],
         },
       ],
     });
@@ -964,11 +987,11 @@ export class GroupingUnitService {
               id: item.company.id,
               name: item.company.name,
               company_code: item.company.siteId,
-              status: (item.company as any).status,
+              status: undefined,
             }
           : {
-              id: (item as any).id || "",
-              name: (item as any).name || "",
+              id: '',
+              name: '',
               company_code: item.siteId,
             },
       );
@@ -1000,7 +1023,7 @@ export class GroupingUnitService {
           as: 'companies',
           through: { attributes: [] },
           required: false,
-          attributes: ['id', 'name', 'siteId', 'status'],
+          attributes: ['id', 'name', 'siteId'],
         },
         {
           model: GroupingUnit,
@@ -1027,7 +1050,7 @@ export class GroupingUnitService {
               as: 'companies',
               through: { attributes: [] },
               required: false,
-              attributes: ['id', 'name', 'siteId', 'status'],
+              attributes: ['id', 'name', 'siteId'],
             },
           ],
         },
@@ -1291,7 +1314,7 @@ export class GroupingUnitService {
     );
 
     const allCompanies = await Company.findAll({
-      attributes: ['id', 'name', 'siteId', 'status'],
+      attributes: ['id', 'name', 'siteId'],
     });
 
     return allCompanies.filter((company) => {
@@ -1308,14 +1331,11 @@ export class GroupingUnitService {
   }
 
   async getRootUnitById(unitId: string): Promise<GroupingUnit> {
-    const unit = await GroupingUnit.findByPk(unitId, {
-      include: [
-        {
-          model: GroupingLevel,
-          as: 'level',
-        },
-      ],
-    });
+    const levelInclude = { model: GroupingLevel, as: 'level' };
+    let unit = await GroupingUnit.findByPk(unitId, { include: [levelInclude] });
+    if (!unit) {
+      unit = await GroupingUnit.findOne({ where: { code: unitId }, include: [levelInclude] });
+    }
 
     if (!unit) {
       throw new NotFoundException(`Grouping unit with ID ${unitId} not found`);
@@ -1355,7 +1375,7 @@ export class GroupingUnitService {
           as: 'companies',
           through: { attributes: [] },
           required: false,
-          attributes: ['id', 'name', 'siteId', 'status'],
+          attributes: ['id', 'name', 'siteId'],
         },
       ],
       order: [['name', 'ASC']],
@@ -1649,7 +1669,7 @@ export class GroupingUnitService {
       }) as Promise<any[]>,
       Monitor.findAll({
         where: {
-          siteId: { [Op.in]: companyCodes },
+          company_code: { [Op.in]: companyCodes },
           is_video: {
             [Op.or]: [false, null],
           },
@@ -1948,6 +1968,44 @@ export class GroupingUnitService {
     return this.aggregateStatsForCompanyCodes(companyCodes, statsMaps);
   }
 
+  async switchCompany(
+    username: string,
+    token: string,
+    companyCode?: string,
+    groupingUnitId?: string,
+    currentCompanyCode?: string,
+  ): Promise<any> {
+    const umsUrl = this.configService.get<string>('CMP_UMS_URL');
+    if (!umsUrl) throw new Error('UMS URL is not configured');
+
+    let resolvedCompanyCode = companyCode;
+
+    if (groupingUnitId) {
+      const guc = await GroupingUnitCompany.findOne({
+        where: { grouping_unit_id: groupingUnitId },
+      });
+      resolvedCompanyCode = guc?.siteId || companyCode || currentCompanyCode;
+    }
+
+    const serverSecret =
+      this.configService.get<string>('UMS_SERVER_JWT_SECRET') ||
+      this.configService.get<string>('JWT_SECRET') ||
+      'changeme';
+
+    await firstValueFrom(
+      this.httpService.put(
+        `${umsUrl}/api/v2/internal/users/${username}`,
+        {
+          company_code: resolvedCompanyCode,
+          grouping_unit_id: groupingUnitId ?? null,
+        },
+        { headers: { authorization: `Bearer ${serverSecret}` } },
+      ),
+    );
+
+    return this.fetchProfileWithGroupingUnit(token);
+  }
+
   async fetchProfileWithGroupingUnit(token: string, projectId?: string) {
     const umsUrl = this.configService.get<string>('CMP_UMS_URL');
     if (!umsUrl) {
@@ -1967,24 +2025,7 @@ export class GroupingUnitService {
           headers,
         }),
       );
-
-      // Enrich profile with local company data to prevent frontend crashes (e.g., expires_on)
-      // Fallback to company_code from UMS profile if projectId header not sent by FE
-      const companyIdentifier = projectId || data?.company_code;
-      if (data && companyIdentifier) {
-        const company = await Company.findOne({
-          where: { siteId: companyIdentifier },
-        });
-        if (company) {
-          data.company = company.toJSON();
-        } else if (data.company) {
-          // UMS already returned company data — keep it as-is so expires_on is available
-        } else {
-          // Last resort: provide a safe fallback so FE doesn't crash on .expires_on
-          data.company = { ...data.company, expires_on: null };
-        }
-      }
-
+      console.log('data', data);
       return data;
     } catch (error) {
       this.logger.error(
@@ -1992,5 +2033,40 @@ export class GroupingUnitService {
       );
       throw error;
     }
+  }
+
+  async getFeatureFlags(unitId: string, keys: string[]): Promise<Record<string, boolean>> {
+    if (!keys.length) {
+      throw new BadRequestException('keys query parameter is required');
+    }
+    if (keys.length > 50) {
+      throw new BadRequestException('keys exceeds maximum allowed length of 50');
+    }
+
+    const rows = (await this.sequelize.query(
+      `
+      SELECT cs.\`key\`,
+             MAX(CASE WHEN cs.value = '"true"' OR cs.value = 'true' THEN 1 ELSE 0 END) AS enabled
+      FROM company_settings cs
+      JOIN companies c ON c.id = cs.company_id
+      JOIN grouping_unit_companies guc ON guc.company_code = c.company_code
+      WHERE guc.grouping_unit_id = :unitId
+        AND cs.\`key\` IN (:keys)
+      GROUP BY cs.\`key\`
+      `,
+      {
+        replacements: { unitId, keys },
+        type: QueryTypes.SELECT,
+      },
+    )) as { key: string; enabled: number }[];
+
+    const result: Record<string, boolean> = {};
+    for (const k of keys) {
+      result[k] = false;
+    }
+    for (const row of rows) {
+      result[row.key] = row.enabled === 1;
+    }
+    return result;
   }
 }
