@@ -116,6 +116,102 @@ export class SmartMonitoringDevice extends Model {
     remark?: string;
   };
 
+  // Smart Watch specific columns (added 2026-03-30)
+  @Column({
+    type: DataType.TEXT,
+    allowNull: true,
+    comment: 'Device description',
+  })
+  description?: string;
+
+  @Column({
+    type: DataType.STRING(50),
+    allowNull: true,
+    defaultValue: 'blue',
+    comment: 'UI display color',
+  })
+  color?: string;
+
+  @Column({
+    type: DataType.STRING(100),
+    allowNull: true,
+    defaultValue: 'smart_watch',
+    comment: 'Device type',
+  })
+  type?: string;
+
+  @Column({
+    type: DataType.STRING(100),
+    allowNull: true,
+    comment: 'Device mode',
+  })
+  mode?: string;
+
+  @Column({
+    type: DataType.STRING(255),
+    allowNull: true,
+    comment: 'Location/zone ID',
+  })
+  location_id?: string;
+
+  @Column({
+    type: DataType.INTEGER,
+    allowNull: true,
+    comment: 'Location timeout value',
+  })
+  location_timeout?: number;
+
+  @Column({
+    type: DataType.STRING(20),
+    allowNull: true,
+    defaultValue: 'minutes',
+    comment: 'Timeout unit',
+  })
+  location_timeout_unit?: string;
+
+  @Column({
+    type: DataType.INTEGER,
+    allowNull: true,
+    defaultValue: 10,
+    comment: 'Health event timeout (minutes)',
+  })
+  health_event_timeout?: number;
+
+  @Column({
+    type: DataType.TEXT,
+    allowNull: true,
+    comment: 'Boundary check status (JSON)',
+  })
+  in_boundary?: string;
+
+  @Column({
+    type: DataType.TEXT,
+    allowNull: true,
+    comment: 'Restricted zone data (JSON array)',
+  })
+  restricted_zones?: string;
+
+  @Column({
+    type: DataType.TEXT,
+    allowNull: true,
+    comment: 'Safety zone data (JSON array)',
+  })
+  safety_zones?: string;
+
+  @Column({
+    type: DataType.STRING(100),
+    allowNull: true,
+    comment: 'Latest event type',
+  })
+  latest_event?: string;
+
+  @Column({
+    type: DataType.STRING(50),
+    allowNull: true,
+    comment: 'Device status: ACTIVE/IDLE/INACTIVE',
+  })
+  computed_status?: string;
+
   @CreatedAt
   createdAt: Date;
 

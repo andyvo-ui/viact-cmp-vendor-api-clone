@@ -60,6 +60,7 @@ import { BoundariesModule } from './modules/boundaries/boundaries.module';
 import { LayoutsModule } from './modules/layouts/layouts.module';
 import { ReportsModule } from './modules/reports/reports.module';
 import { MobileCaptureModule } from './modules/mobile-capture/mobile-capture.module';
+import { SmartWatchModule } from './modules/smart-watch/smart-watch.module';
 import { AppController } from './app.controller';
 
 import { PayloadSizeGuard } from './common/guards/payload-size.guard';
@@ -147,6 +148,7 @@ import { RedisConfig } from './config/redis.config';
     LayoutsModule,
     ReportsModule,
     MobileCaptureModule,
+    SmartWatchModule,
     HealthModule,
   ],
   controllers: [AppController],
